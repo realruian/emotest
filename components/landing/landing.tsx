@@ -7,15 +7,17 @@ import { FadeIn } from './fade-in'
  * 结构：顶部 nav + Hero + 核心功能 + 情感独白 + 终态 CTA + Footer
  * 沿用产品设计语言：mesh 背景、液态玻璃卡片、胶囊深灰 CTA、Noto Sans SC
  */
-export function Landing() {
+export function Landing({ isAuthed = false }: { isAuthed?: boolean }) {
+  /* CTA 目标：登录态直达 /chat，未登录走 /auth */
+  const ctaHref = isAuthed ? '/chat' : '/auth'
   return (
     <div className="relative min-h-dvh">
-      <TopNav />
+      <TopNav isAuthed={isAuthed} ctaHref={ctaHref} />
       <main>
-        <HeroSection />
+        <HeroSection isAuthed={isAuthed} ctaHref={ctaHref} />
         <FeaturesSection />
         <EmotionalSection />
-        <FinalCtaSection />
+        <FinalCtaSection isAuthed={isAuthed} ctaHref={ctaHref} />
       </main>
       <Footer />
     </div>
@@ -23,7 +25,7 @@ export function Landing() {
 }
 
 /* ── 顶部导航：透明 + 磨砂背景，滚动跟随 ── */
-function TopNav() {
+function TopNav({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string }) {
   return (
     <header className="fixed inset-x-0 top-0 z-40 backdrop-blur-md bg-white/30 ring-1 ring-inset ring-white/40">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-8 sm:py-4">
@@ -34,14 +36,17 @@ function TopNav() {
           E M O T E S T
         </Link>
         <nav className="flex items-center gap-3 sm:gap-5">
+          {/* 未登录才显示"登录"次级入口，登录态隐藏避免冗余 */}
+          {!isAuthed && (
+            <Link
+              href="/auth"
+              className="text-sm text-muted transition-colors hover:text-text"
+            >
+              登录
+            </Link>
+          )}
           <Link
-            href="/auth"
-            className="text-sm text-muted transition-colors hover:text-text"
-          >
-            登录
-          </Link>
-          <Link
-            href="/auth"
+            href={ctaHref}
             className="rounded-full bg-[#3D3E4C] px-4 sm:px-5 py-2 text-sm font-medium text-white shadow-[0_4px_16px_rgba(0,0,0,0.12)] transition-all duration-150 hover:opacity-90 active:scale-[0.98]"
           >
             进入产品
@@ -53,7 +58,7 @@ function TopNav() {
 }
 
 /* ── Hero：全屏首屏，slogan + 主 CTA ── */
-function HeroSection() {
+function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string }) {
   return (
     <section className="relative flex min-h-dvh flex-col items-center justify-center px-5 pt-24 pb-16 sm:px-8 sm:pt-32">
       <FadeIn className="select-none text-xs font-medium tracking-[0.4em] text-text/40">
@@ -85,17 +90,20 @@ function HeroSection() {
 
       <FadeIn delay={400} className="mt-12 flex flex-col items-center gap-4">
         <Link
-          href="/auth"
+          href={ctaHref}
           className="rounded-full bg-[#3D3E4C] px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-150 hover:opacity-90 active:scale-[0.98]"
         >
-          进入产品 →
+          {isAuthed ? '继续对话 →' : '进入产品 →'}
         </Link>
-        <p className="text-xs text-muted">
-          已经有账号了？{' '}
-          <Link href="/auth" className="text-text/70 hover:text-text">
-            登录
-          </Link>
-        </p>
+        {/* 登录态不再显示"已有账号"提示 */}
+        {!isAuthed && (
+          <p className="text-xs text-muted">
+            已经有账号了？{' '}
+            <Link href="/auth" className="text-text/70 hover:text-text">
+              登录
+            </Link>
+          </p>
+        )}
       </FadeIn>
 
       <FadeIn delay={700} className="absolute bottom-8 left-1/2 -translate-x-1/2">
@@ -196,13 +204,13 @@ function EmotionalSection() {
 }
 
 /* ── 终态 CTA：再邀请一次 ── */
-function FinalCtaSection() {
+function FinalCtaSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string }) {
   return (
     <section className="px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-3xl text-center">
         <FadeIn as="h2">
           <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-text">
-            现在就开始
+            {isAuthed ? '欢迎回来' : '现在就开始'}
           </span>
         </FadeIn>
         <FadeIn
@@ -210,14 +218,16 @@ function FinalCtaSection() {
           className="mt-4 text-base text-muted leading-relaxed"
           as="p"
         >
-          注册大概一分钟。下次再回来，ta 就会记得你。
+          {isAuthed
+            ? 'ta 还记得你上次说过的话。'
+            : '注册大概一分钟。下次再回来，ta 就会记得你。'}
         </FadeIn>
         <FadeIn delay={300}>
           <Link
-            href="/auth"
+            href={ctaHref}
             className="mt-10 inline-block rounded-full bg-[#3D3E4C] px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-150 hover:opacity-90 active:scale-[0.98]"
           >
-            进入产品 →
+            {isAuthed ? '继续对话 →' : '进入产品 →'}
           </Link>
         </FadeIn>
       </div>

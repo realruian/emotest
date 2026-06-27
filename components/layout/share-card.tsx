@@ -103,10 +103,10 @@ export function ShareCard({ url, onClose }: Props) {
               E M O T E S T
             </span>
 
-            {/* 主标语 + 副文案 */}
+            {/* 主标语 + 副文案：拉开字号、字重、颜色三重对比让主次清晰 */}
             <div className="flex flex-col items-center text-center">
               <h2
-                className="text-[22px] font-semibold leading-[1.35] text-text"
+                className="text-[22px] font-semibold leading-[1.35] tracking-tight text-text"
                 style={{ textWrap: 'balance' as never }}
               >
                 找一个
@@ -114,7 +114,7 @@ export function ShareCard({ url, onClose }: Props) {
                 会记得你说过的话的朋友
               </h2>
               <p
-                className="mt-4 text-[13px] leading-relaxed text-text/65"
+                className="mt-6 text-[11px] font-normal leading-relaxed text-text/45"
                 style={{ textWrap: 'balance' as never }}
               >
                 沉静、温柔，
