@@ -42,7 +42,7 @@ function TopNav() {
           </Link>
           <Link
             href="/auth"
-            className="rounded-full bg-[#3D3D3D] px-4 sm:px-5 py-2 text-sm font-medium text-white shadow-[0_4px_16px_rgba(0,0,0,0.12)] transition-all duration-150 hover:opacity-90 active:scale-[0.98]"
+            className="rounded-full bg-[#3D3E4C] px-4 sm:px-5 py-2 text-sm font-medium text-white shadow-[0_4px_16px_rgba(0,0,0,0.12)] transition-all duration-150 hover:opacity-90 active:scale-[0.98]"
           >
             进入产品
           </Link>
@@ -86,7 +86,7 @@ function HeroSection() {
       <FadeIn delay={400} className="mt-12 flex flex-col items-center gap-4">
         <Link
           href="/auth"
-          className="rounded-full bg-[#3D3D3D] px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-150 hover:opacity-90 active:scale-[0.98]"
+          className="rounded-full bg-[#3D3E4C] px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-150 hover:opacity-90 active:scale-[0.98]"
         >
           进入产品 →
         </Link>
@@ -215,7 +215,7 @@ function FinalCtaSection() {
         <FadeIn delay={300}>
           <Link
             href="/auth"
-            className="mt-10 inline-block rounded-full bg-[#3D3D3D] px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-150 hover:opacity-90 active:scale-[0.98]"
+            className="mt-10 inline-block rounded-full bg-[#3D3E4C] px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-150 hover:opacity-90 active:scale-[0.98]"
           >
             进入产品 →
           </Link>

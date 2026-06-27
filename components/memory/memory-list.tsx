@@ -115,7 +115,7 @@ export function MemoryList({ initialMemories, initialHasMore }: Props) {
         <p className="text-sm text-muted">多聊几次，小敏就会开始记住你说的事</p>
         <button
           onClick={() => router.push('/chat')}
-          className="mt-2 rounded-full bg-[#3D3D3D] px-6 py-2.5 text-sm font-medium text-white hover:opacity-90 transition-opacity"
+          className="mt-2 rounded-full bg-[#3D3E4C] px-6 py-2.5 text-sm font-medium text-white hover:opacity-90 transition-opacity"
         >
           去聊聊
         </button>

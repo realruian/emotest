@@ -29,12 +29,21 @@ export async function createClient() {
 }
 
 /**
- * 获取当前登录用户（同一请求内只打一次 Supabase Auth）。
- * 用 React cache() 包裹，避免 layout + page 各自调用 getUser() 时的重复 RTT。
+ * 获取当前登录用户（同一请求内只打一次）。
+ *
+ * 实现细节：
+ * - 使用 `getClaims()` 而非 `getUser()`。前者在项目启用非对称签名密钥后，
+ *   会用 WebCrypto + 缓存的 JWKS endpoint 在本地验证 JWT，省掉一次远端 RTT。
+ * - 用 React cache() 包裹：同一请求内多次调用只跑一次（layout + page 不重复）。
+ * - 返回 `{ id, email }` 形状的轻量 user，兼容原 page 调用方式。
  */
 export const getCachedUser = cache(async () => {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data } = await supabase.auth.getClaims()
+  const claims = data?.claims
+  const user = claims
+    ? { id: claims.sub, email: claims.email ?? '' }
+    : null
   return { supabase, user }
 })
 

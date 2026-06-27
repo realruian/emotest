@@ -177,7 +177,8 @@ export function MessageList({
         <div className="mt-1.5 flex justify-start">
           <div className="flex items-start gap-3">
             <AiAvatar name={aiName} />
-            <div className="rounded-xl bg-ai px-3.5 py-2.5">
+            {/* 不再用容器气泡，三个点裸排紧贴头像，更轻、不与背景冲突 */}
+            <div className="flex h-6 items-center">
               <TypingDots />
             </div>
           </div>
@@ -187,12 +188,12 @@ export function MessageList({
   )
 }
 
-/* AI 头像：首字母 + 三色暖渐变 + 呼吸动画，像「在等你说话」 */
+/* AI 头像：首字母 + 三色暖渐变 */
 function AiAvatar({ name }: { name: string }) {
   const initial = (name?.[0] ?? '✦').toUpperCase()
   return (
     <span
-      className="ai-breathe mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-medium text-white shadow-[0_2px_6px_rgba(0,0,0,0.10)]"
+      className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-medium text-white shadow-[0_2px_6px_rgba(0,0,0,0.10)]"
       style={{
         backgroundImage:
           'linear-gradient(135deg, #F4BCAA 0%, #C8B9D8 55%, #B4D7C5 100%)',

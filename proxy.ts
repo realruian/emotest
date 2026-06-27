@@ -25,10 +25,14 @@ export async function proxy(request: NextRequest) {
     },
   )
 
-  /* 刷新 session（必须在访问 user 之前调用） */
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  /*
+   * 用 getClaims() 替代 getUser()：
+   * - 非对称签名密钥下，JWT 在本地用 WebCrypto + 缓存 JWKS 验证，免去远端 Auth RTT。
+   * - 对称密钥项目会自动 fallback 到等价于 getUser 的远端调用，行为不变。
+   * - proxy 在每个请求都跑，省掉这一刀对体感切换速度影响最大。
+   */
+  const { data: claimsData } = await supabase.auth.getClaims()
+  const user = claimsData?.claims ?? null
 
   const { pathname } = request.nextUrl
 
