@@ -60,7 +60,7 @@ function TopNav({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string }) {
             href={ctaHref}
             className="rounded-full bg-cta px-4 sm:px-5 py-2 text-sm font-medium text-white shadow-[0_4px_16px_rgba(0,0,0,0.12)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
           >
-            {isAuthed ? '打开 EMOTEST' : '免费开始'}
+            {isAuthed ? '打开 EMOTEST' : '静静开始'}
           </Link>
         </nav>
       </div>
@@ -120,19 +120,7 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
           href={ctaHref}
           className="cta-breathe group rounded-full bg-cta px-10 py-4 text-lg font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
         >
-          {isAuthed ? (
-            '继续对话'
-          ) : (
-            <span className="inline-flex items-center gap-2">
-              免费开始
-              <span
-                aria-hidden
-                className="inline-block transition-transform duration-200 group-hover:translate-x-1"
-              >
-                →
-              </span>
-            </span>
-          )}
+          {isAuthed ? '继续对话' : '静静开始'}
         </Link>
         {/* 轻量信任行：替代了原来 Hero 之后那一整块 PrivacyPromise 的占位
             注：原有的"已有账号？登录"副链接已删除——TopNav 已经有「登录」入口，避免重复 */}
@@ -350,19 +338,7 @@ function ProductPreviewSection({
             href={ctaHref}
             className="cta-breathe group rounded-full bg-cta px-10 py-4 text-lg font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
           >
-            {isAuthed ? (
-              '继续对话'
-            ) : (
-              <span className="inline-flex items-center gap-2">
-                免费开始
-                <span
-                  aria-hidden
-                  className="inline-block transition-transform duration-200 group-hover:translate-x-1"
-                >
-                  →
-                </span>
-              </span>
-            )}
+            {isAuthed ? '继续对话' : '静静开始'}
           </Link>
         </FadeIn>
       </div>
@@ -978,19 +954,7 @@ function FinalCtaSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: st
             href={ctaHref}
             className="cta-breathe group mt-10 inline-block rounded-full bg-cta px-10 py-4 text-lg font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
           >
-            {isAuthed ? (
-              '继续对话'
-            ) : (
-              <span className="inline-flex items-center gap-2">
-                免费开始
-                <span
-                  aria-hidden
-                  className="inline-block transition-transform duration-200 group-hover:translate-x-1"
-                >
-                  →
-                </span>
-              </span>
-            )}
+            {isAuthed ? '继续对话' : '静静开始'}
           </Link>
         </FadeIn>
       </div>
