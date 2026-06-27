@@ -14,7 +14,8 @@
   --color-danger:    #E05A5A;      /* 危险操作 */
   --color-border:    #EBEBEB;      /* 分割线 */
 
-  --font-sans: var(--font-sans), 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif;
+  /* 苹方为主，配苹果/Windows/Android 系统中文字体降级 */
+  --font-sans: "PingFang SC", "PingFang TC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Microsoft YaHei", "Hiragino Sans GB", "WenQuanYi Micro Hei", sans-serif;
 }
 
 /* shadcn 组件所需 CSS 变量（light 版） */

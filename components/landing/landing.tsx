@@ -6,8 +6,9 @@ import { FadeIn } from './fade-in'
 
 /**
  * EMOTEST 官网落地页
- * 结构：TopNav + Hero + 隐私承诺 + 产品预览（中段 CTA） + 核心特性 + 竞品对比
- *      + 用户证言 + 情感独白 + FAQ + 终态 CTA + Footer
+ * 结构：TopNav + Hero（含轻量信任行） + 产品预览（中段 CTA） + 核心特性 + 竞品对比
+ *      + 用户证言 + 情感独白 + 隐私承诺 + FAQ + 终态 CTA + Footer
+ * 顺序原则：先展示产品 → 解释 → 差异化 → 证明 → 情绪共鸣 → 决策前再加强信任 → 兜底 → 收单
  * 沿用产品设计语言：mesh 背景、液态玻璃卡片、胶囊深灰 CTA、Noto Sans SC
  */
 export function Landing({ isAuthed = false }: { isAuthed?: boolean }) {
@@ -18,12 +19,12 @@ export function Landing({ isAuthed = false }: { isAuthed?: boolean }) {
       <TopNav isAuthed={isAuthed} ctaHref={ctaHref} />
       <main>
         <HeroSection isAuthed={isAuthed} ctaHref={ctaHref} />
-        <PrivacyPromise />
         <ProductPreviewSection isAuthed={isAuthed} ctaHref={ctaHref} />
         <FeaturesSection />
         <ComparisonSection />
         <TestimonialsSection />
         <EmotionalSection />
+        <PrivacyPromise />
         <FaqSection />
         <FinalCtaSection isAuthed={isAuthed} ctaHref={ctaHref} />
       </main>
@@ -68,7 +69,13 @@ function TopNav({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string }) {
 /* ── Hero：全屏首屏，slogan + 主 CTA ── */
 function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string }) {
   return (
-    <section className="relative flex min-h-dvh flex-col items-center justify-center px-5 pt-24 pb-16 sm:px-8 sm:pt-32">
+    <section className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-5 pt-24 pb-16 sm:px-8 sm:pt-32">
+      {/* 氛围装饰：两个柔光渐变球，绝对定位 + 模糊；-z-10 确保在所有内容之下 */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute -left-32 -top-20 h-[28rem] w-[28rem] rounded-full bg-[#C4B5FD] opacity-30 blur-[110px]" />
+        <div className="absolute -right-28 bottom-10 h-[24rem] w-[24rem] rounded-full bg-[#FBCFE8] opacity-25 blur-[100px]" />
+      </div>
+
       <FadeIn className="select-none text-xs font-medium tracking-[0.3em] sm:tracking-[0.4em] text-text/40">
         E M O T E S T
       </FadeIn>
@@ -103,6 +110,14 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
         >
           {isAuthed ? '继续对话' : '进入产品 →'}
         </Link>
+        {/* 轻量信任行：替代了原来 Hero 之后那一整块 PrivacyPromise 的占位 */}
+        <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-text/45">
+          <span>端到端加密</span>
+          <span aria-hidden className="text-text/25">·</span>
+          <span>记忆可删</span>
+          <span aria-hidden className="text-text/25">·</span>
+          <span>不用于训练</span>
+        </p>
         {/* 登录态不再显示"已有账号"提示 */}
         {!isAuthed && (
           <p className="text-xs text-muted">
@@ -210,8 +225,10 @@ function ProductPreviewSection({
         </FadeIn>
 
         <FadeIn delay={300} className="mt-14">
-          <LiquidCard className="rounded-[2rem] p-6 sm:p-10 shadow-[0_12px_48px_rgba(0,0,0,0.08)]">
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-10">
+          <LiquidCard className="overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.12)]">
+            {/* 浏览器外壳：红黄绿圆点 + 假 URL 栏，让 demo 看起来像真实截图 */}
+            <BrowserChrome url="emotest.app/chat" />
+            <div className="grid grid-cols-1 gap-8 p-6 sm:p-10 lg:grid-cols-[1.4fr_1fr] lg:gap-10">
               {/* 左：跨时间对话流 */}
               <div className="space-y-5">
                 <div>
@@ -313,6 +330,48 @@ function ChatBubble({
         {children}
       </div>
     </div>
+  )
+}
+
+/* 浏览器外壳：模拟桌面浏览器顶栏，让下方 demo 像真实产品截图 */
+function BrowserChrome({ url }: { url: string }) {
+  return (
+    <div className="flex items-center gap-3 border-b border-text/5 bg-white/40 px-4 py-3 sm:px-5">
+      {/* macOS 风格三色圆点 */}
+      <div className="flex gap-1.5">
+        <span className="h-3 w-3 rounded-full bg-[#FF5F57]" aria-hidden />
+        <span className="h-3 w-3 rounded-full bg-[#FEBC2E]" aria-hidden />
+        <span className="h-3 w-3 rounded-full bg-[#28C840]" aria-hidden />
+      </div>
+      {/* 假 URL 栏 */}
+      <div className="ml-2 flex flex-1 items-center gap-2 rounded-md bg-white/60 px-3 py-1.5 ring-1 ring-text/5">
+        <LockIcon />
+        <span className="truncate text-[11px] text-text/50">{url}</span>
+      </div>
+    </div>
+  )
+}
+
+function LockIcon() {
+  return (
+    <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden>
+      <rect
+        x="2"
+        y="5"
+        width="7"
+        height="5"
+        rx="1"
+        stroke="currentColor"
+        strokeWidth="1"
+        className="text-text/40"
+      />
+      <path
+        d="M3.5 5V3.5C3.5 2.4 4.4 1.5 5.5 1.5C6.6 1.5 7.5 2.4 7.5 3.5V5"
+        stroke="currentColor"
+        strokeWidth="1"
+        className="text-text/40"
+      />
+    </svg>
   )
 }
 
