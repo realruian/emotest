@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { LiquidCard } from '@/components/ui/liquid-card'
-import { ShareButton } from '@/components/layout/share-button'
+import { NavLinks } from '@/components/layout/nav-links'
 
 /* App 区域 layout：顶部导航 + 液态玻璃卡片 */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -14,27 +14,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         >
           E M O T E S T
         </Link>
-        <nav className="flex items-center gap-5 sm:gap-7">
-          <Link
-            href="/chat"
-            className="text-sm text-muted transition-colors duration-150 hover:text-text"
-          >
-            对话
-          </Link>
-          <Link
-            href="/memory"
-            className="text-sm text-muted transition-colors duration-150 hover:text-text"
-          >
-            记忆档案
-          </Link>
-          <Link
-            href="/settings"
-            className="text-sm text-muted transition-colors duration-150 hover:text-text"
-          >
-            设置
-          </Link>
-          <ShareButton />
-        </nav>
+        <NavLinks />
       </header>
 
       {/* 液态玻璃卡片容器 */}

@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { cache } from 'react'
 
 /** 服务端 Supabase client（Server Components / Route Handlers / Server Actions 使用） */
 export async function createClient() {
@@ -26,6 +27,16 @@ export async function createClient() {
     },
   )
 }
+
+/**
+ * 获取当前登录用户（同一请求内只打一次 Supabase Auth）。
+ * 用 React cache() 包裹，避免 layout + page 各自调用 getUser() 时的重复 RTT。
+ */
+export const getCachedUser = cache(async () => {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  return { supabase, user }
+})
 
 /** 使用 service_role 的管理端 client（绕过 RLS，仅在 Server Actions 中用） */
 export async function createAdminClient() {

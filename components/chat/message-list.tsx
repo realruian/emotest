@@ -38,7 +38,7 @@ const QUICK_TOPICS = ['介绍一下自己', '聊聊今天', '随便聊聊']
 export function MessageList({
   messages,
   isLoading,
-  aiName: _aiName,
+  aiName,
   userNickname,
   streamingId,
   onQuickTopic,
@@ -49,13 +49,13 @@ export function MessageList({
       <div className="flex flex-col gap-4 pt-2">
         {/* 头像 + 简短问候 + 引导文字 */}
         <div className="flex items-start gap-3">
-          <AiAvatar />
+          <AiAvatar name={aiName} />
           <div>
             <p className="text-[15px] text-text leading-relaxed">
               嗯{userNickname ? `，${userNickname}` : ''}。
             </p>
             <p className="mt-1 text-sm text-muted">
-              今天想聊什么？我在。
+              想说点什么，我都听着。
             </p>
           </div>
         </div>
@@ -112,6 +112,7 @@ export function MessageList({
                 streaming={isStreamingThis}
                 content={msg.content}
                 memoryMap={memoryMap}
+                aiName={aiName}
               />
             ) : (
               <UserBubble>{msg.content}</UserBubble>
@@ -123,7 +124,7 @@ export function MessageList({
       {showTypingDots && (
         <div className="mt-1.5 flex justify-start">
           <div className="flex items-start gap-3">
-            <AiAvatar />
+            <AiAvatar name={aiName} />
             <div className="rounded-xl bg-ai px-3.5 py-2.5">
               <TypingDots />
             </div>
@@ -134,8 +135,21 @@ export function MessageList({
   )
 }
 
-function AiAvatar() {
-  return <span className="mt-1.5 h-3 w-3 shrink-0 rounded-full border border-[#ABABAB]" />
+/* AI 头像：取名字首字符，配三色暖渐变，比之前的空心圆更有「身份感」 */
+function AiAvatar({ name }: { name: string }) {
+  const initial = (name?.[0] ?? '✦').toUpperCase()
+  return (
+    <span
+      className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-medium text-white shadow-[0_2px_6px_rgba(0,0,0,0.10)]"
+      style={{
+        backgroundImage:
+          'linear-gradient(135deg, #F4BCAA 0%, #C8B9D8 55%, #B4D7C5 100%)',
+      }}
+      aria-hidden
+    >
+      {initial}
+    </span>
+  )
 }
 
 function AiBubble({
@@ -143,11 +157,13 @@ function AiBubble({
   showAvatar,
   streaming,
   memoryMap,
+  aiName,
 }: {
   content: string
   showAvatar: boolean
   streaming?: boolean
   memoryMap?: Record<string, string>
+  aiName: string
 }) {
   /* 流式中先不解析（避免半截标记被误删），输出完成后解析 */
   const { clean, refs } = streaming
@@ -160,9 +176,9 @@ function AiBubble({
   return (
     <div className="flex max-w-[80%] items-start gap-3">
       {showAvatar ? (
-        <AiAvatar />
+        <AiAvatar name={aiName} />
       ) : (
-        <span className="mt-1.5 h-3 w-3 shrink-0" />
+        <span className="mt-0.5 h-6 w-6 shrink-0" />
       )}
       <div className="flex flex-col gap-1.5">
         <p className="text-[15px] text-ai-text leading-relaxed whitespace-pre-wrap">

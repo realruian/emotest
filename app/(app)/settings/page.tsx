@@ -1,10 +1,9 @@
-import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { getCachedUser } from '@/lib/supabase/server'
 import { SettingsClient } from './settings-client'
 
 export default async function SettingsPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { supabase, user } = await getCachedUser()
   if (!user) redirect('/auth')
 
   const { data: profile } = await supabase

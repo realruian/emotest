@@ -1,26 +1,30 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { getCachedUser } from '@/lib/supabase/server'
 import { MemoryList } from '@/components/memory/memory-list'
 
+const PAGE_SIZE = 20
+
 export default async function MemoryPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { supabase, user } = await getCachedUser()
   if (!user) redirect('/auth')
 
-  const { data: profile } = await supabase
-    .from('user_profiles')
-    .select('ai_name')
-    .eq('id', user.id)
-    .single()
-
-  const PAGE_SIZE = 20
-
-  const { data: memories, count } = await supabase
-    .from('memories')
-    .select('*', { count: 'exact' })
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
-    .limit(PAGE_SIZE)
+  /* profile 与 memories 查询并行发出 */
+  const [
+    { data: profile },
+    { data: memories, count },
+  ] = await Promise.all([
+    supabase
+      .from('user_profiles')
+      .select('ai_name')
+      .eq('id', user.id)
+      .single(),
+    supabase
+      .from('memories')
+      .select('*', { count: 'exact' })
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(PAGE_SIZE),
+  ])
 
   const total = count ?? 0
 
