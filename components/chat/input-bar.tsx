@@ -76,7 +76,7 @@ export function InputBar({ input, isLoading, aiName, onChange, onSubmit, onStop 
           'rounded-xl sm:rounded-2xl',
           'text-[15px] text-text placeholder:text-muted/70 leading-[1.6]',
           'focus:outline-none focus:ring-2 focus:ring-black/10',
-          'disabled:opacity-40 transition-all duration-200',
+          'disabled:opacity-40 transition-all duration-small ease-soft',
           'max-h-[120px] overflow-y-auto border-0',
         )}
       />
@@ -88,7 +88,7 @@ export function InputBar({ input, isLoading, aiName, onChange, onSubmit, onStop 
           onClick={onStop}
           aria-label="停止生成"
           className={cn(
-            'flex h-10 shrink-0 items-center justify-center px-4 transition-all duration-150',
+            'flex h-10 shrink-0 items-center justify-center px-4 transition-all duration-micro ease-soft',
             'rounded-xl sm:rounded-2xl text-sm',
             'bg-[#3D3D3D] text-white hover:opacity-85 active:scale-[0.97]',
           )}
@@ -104,7 +104,7 @@ export function InputBar({ input, isLoading, aiName, onChange, onSubmit, onStop 
           type="submit"
           disabled={!canSend}
           className={cn(
-            'flex h-10 shrink-0 items-center px-4 font-medium transition-all duration-150',
+            'flex h-10 shrink-0 items-center px-4 font-medium transition-all duration-micro ease-soft',
             'rounded-xl sm:rounded-2xl text-sm',
             canSend
               ? 'bg-[#3D3D3D] text-white hover:opacity-85 active:scale-[0.97]'

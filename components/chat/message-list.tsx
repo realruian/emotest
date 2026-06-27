@@ -187,12 +187,12 @@ export function MessageList({
   )
 }
 
-/* AI 头像：取名字首字符，配三色暖渐变，比之前的空心圆更有「身份感」 */
+/* AI 头像：首字母 + 三色暖渐变 + 呼吸动画，像「在等你说话」 */
 function AiAvatar({ name }: { name: string }) {
   const initial = (name?.[0] ?? '✦').toUpperCase()
   return (
     <span
-      className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-medium text-white shadow-[0_2px_6px_rgba(0,0,0,0.10)]"
+      className="ai-breathe mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-medium text-white shadow-[0_2px_6px_rgba(0,0,0,0.10)]"
       style={{
         backgroundImage:
           'linear-gradient(135deg, #F4BCAA 0%, #C8B9D8 55%, #B4D7C5 100%)',

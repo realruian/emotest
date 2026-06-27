@@ -32,7 +32,7 @@ export function ShareButton() {
     <button
       type="button"
       onClick={handleClick}
-      className="text-sm text-muted transition-colors duration-150 hover:text-text"
+      className="text-sm text-muted transition-colors duration-micro ease-soft hover:text-text"
     >
       {copied ? '已复制 ✓' : '分享'}
     </button>

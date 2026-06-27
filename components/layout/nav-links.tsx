@@ -27,7 +27,7 @@ export function NavLinks() {
             key={href}
             href={href}
             className={cn(
-              'relative text-sm transition-colors duration-150',
+              'relative text-sm transition-colors duration-micro ease-soft',
               active ? 'font-medium text-text' : 'text-muted hover:text-text',
             )}
           >
@@ -35,7 +35,7 @@ export function NavLinks() {
             {/* 底部指示线 */}
             <span
               className={cn(
-                'absolute -bottom-1.5 left-1/2 -translate-x-1/2 h-[2px] rounded-full bg-text transition-all duration-300 ease-out',
+                'absolute -bottom-1.5 left-1/2 -translate-x-1/2 h-[2px] rounded-full bg-text transition-all duration-small ease-spring',
                 active ? 'w-5 opacity-100' : 'w-0 opacity-0',
               )}
             />
