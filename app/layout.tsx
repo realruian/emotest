@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Noto_Sans_SC } from 'next/font/google'
+import { Toaster } from '@/components/ui/sonner'
 import './globals.css'
 
 const notoSansSC = Noto_Sans_SC({
@@ -35,6 +36,7 @@ export default function RootLayout({
     <html lang="zh-CN" className={`${notoSansSC.variable} h-full`}>
       <body className="h-full text-text antialiased font-sans">
         {children}
+        <Toaster />
       </body>
     </html>
   )

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 import type { Memory } from '@/lib/types'
 import { deleteMemory } from '@/app/actions/memory'
 import { EditSheet } from './edit-sheet'
@@ -16,6 +16,10 @@ import {
 
 interface Props {
   memory: Memory
+  /* 删除成功后通知父列表本地移除该项 */
+  onDeleted: (id: string) => void
+  /* 编辑保存成功后通知父列表本地更新该项 */
+  onUpdated: (id: string, title: string, summary: string) => void
 }
 
 /* 格式化日期：同年省略年份 */
@@ -28,8 +32,7 @@ function formatDate(iso: string) {
   return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`
 }
 
-export function MemoryCard({ memory }: Props) {
-  const router = useRouter()
+export function MemoryCard({ memory, onDeleted, onUpdated }: Props) {
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
@@ -43,9 +46,10 @@ export function MemoryCard({ memory }: Props) {
       try {
         await deleteMemory(memory.id)
         setDeleteOpen(false)
-        router.refresh()
+        onDeleted(memory.id)
       } catch {
         setDeleteError('删除失败，请重试')
+        toast.error('删除失败')
       }
     })
   }
@@ -123,7 +127,7 @@ export function MemoryCard({ memory }: Props) {
         memory={memory}
         open={editOpen}
         onOpenChange={setEditOpen}
-        onSaved={() => router.refresh()}
+        onSaved={(title, summary) => onUpdated(memory.id, title, summary)}
       />
 
       {/* 删除确认 Dialog */}

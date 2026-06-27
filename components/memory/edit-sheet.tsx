@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { toast } from 'sonner'
 import type { Memory } from '@/lib/types'
 import { updateMemory } from '@/app/actions/memory'
 import {
@@ -14,26 +15,28 @@ interface Props {
   memory: Memory
   open: boolean
   onOpenChange: (open: boolean) => void
-  onSaved: () => void
+  /* 保存成功后回传新值，让父组件本地更新对应记忆 */
+  onSaved: (title: string, summary: string) => void
 }
 
 export function EditSheet({ memory, open, onOpenChange, onSaved }: Props) {
   const [title, setTitle] = useState(memory.title)
   const [summary, setSummary] = useState(memory.summary)
-  const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
 
   const canSave = title.trim().length > 0 && summary.trim().length > 0
 
   function handleSave() {
-    setError(null)
     startTransition(async () => {
+      const trimmedTitle = title.trim()
+      const trimmedSummary = summary.trim()
       try {
-        await updateMemory(memory.id, title.trim(), summary.trim())
+        await updateMemory(memory.id, trimmedTitle, trimmedSummary)
+        toast.success('已保存')
         onOpenChange(false)
-        onSaved()
+        onSaved(trimmedTitle, trimmedSummary)
       } catch {
-        setError('保存失败，请重试')
+        toast.error('保存失败，请重试')
       }
     })
   }
@@ -43,7 +46,6 @@ export function EditSheet({ memory, open, onOpenChange, onSaved }: Props) {
     if (!open) {
       setTitle(memory.title)
       setSummary(memory.summary)
-      setError(null)
     }
     onOpenChange(open)
   }
@@ -75,8 +77,6 @@ export function EditSheet({ memory, open, onOpenChange, onSaved }: Props) {
             className={`${inputCls} resize-none`}
           />
           <p className="text-right text-xs text-muted">{summary.length}/300</p>
-
-          {error && <p className="text-sm text-danger">{error}</p>}
 
           <div className="flex gap-3 pt-1">
             <button

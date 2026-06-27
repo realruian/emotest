@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { cn } from '@/lib/utils'
 
 interface Message {
@@ -15,6 +16,20 @@ interface Props {
   streamingId?: string | null
   /* 空状态快捷话题点击 */
   onQuickTopic?: (text: string) => void
+  /* 记忆 id → 标题映射，AI 消息中检测到 <<memory:id>> 标记时显示 chip */
+  memoryMap?: Record<string, string>
+}
+
+/* 解析 AI 输出文本中的 <<memory:id>> 标记，返回干净内容 + 引用的 ids */
+const MEMORY_TAG_RE = /<<memory:([^>\s]+)>>/g
+function parseMemoryRefs(content: string): { clean: string; refs: string[] } {
+  const refs: string[] = []
+  let m: RegExpExecArray | null
+  while ((m = MEMORY_TAG_RE.exec(content)) !== null) {
+    if (m[1]) refs.push(m[1])
+  }
+  const clean = content.replace(MEMORY_TAG_RE, '').trimEnd()
+  return { clean, refs }
 }
 
 /* 空状态快捷话题：点击直接发送 */
@@ -27,6 +42,7 @@ export function MessageList({
   userNickname,
   streamingId,
   onQuickTopic,
+  memoryMap,
 }: Props) {
   if (messages.length === 0) {
     return (
@@ -91,9 +107,12 @@ export function MessageList({
             )}
           >
             {msg.role === 'assistant' ? (
-              <AiBubble showAvatar={showAvatar} streaming={isStreamingThis}>
-                {msg.content}
-              </AiBubble>
+              <AiBubble
+                showAvatar={showAvatar}
+                streaming={isStreamingThis}
+                content={msg.content}
+                memoryMap={memoryMap}
+              />
             ) : (
               <UserBubble>{msg.content}</UserBubble>
             )}
@@ -120,14 +139,24 @@ function AiAvatar() {
 }
 
 function AiBubble({
-  children,
+  content,
   showAvatar,
   streaming,
+  memoryMap,
 }: {
-  children: React.ReactNode
+  content: string
   showAvatar: boolean
   streaming?: boolean
+  memoryMap?: Record<string, string>
 }) {
+  /* 流式中先不解析（避免半截标记被误删），输出完成后解析 */
+  const { clean, refs } = streaming
+    ? { clean: content, refs: [] as string[] }
+    : parseMemoryRefs(content)
+
+  /* 只显示在 memoryMap 里能找到的引用（避免模型胡编 id） */
+  const validRefs = refs.filter((id) => memoryMap?.[id])
+
   return (
     <div className="flex max-w-[80%] items-start gap-3">
       {showAvatar ? (
@@ -135,10 +164,30 @@ function AiBubble({
       ) : (
         <span className="mt-1.5 h-3 w-3 shrink-0" />
       )}
-      <p className="text-[15px] text-ai-text leading-relaxed whitespace-pre-wrap">
-        {children}
-        {streaming && <span className="streaming-cursor" aria-hidden>▌</span>}
-      </p>
+      <div className="flex flex-col gap-1.5">
+        <p className="text-[15px] text-ai-text leading-relaxed whitespace-pre-wrap">
+          {clean}
+          {streaming && <span className="streaming-cursor" aria-hidden>▌</span>}
+        </p>
+        {validRefs.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {validRefs.map((id) => (
+              <Link
+                key={id}
+                href="/memory"
+                className={cn(
+                  'inline-flex items-center gap-1 rounded-full bg-memory/10 px-2.5 py-0.5',
+                  'text-[11px] text-memory ring-1 ring-inset ring-memory/20',
+                  'transition-colors hover:bg-memory/15',
+                )}
+              >
+                <span className="opacity-60">想起了 ·</span>
+                <span className="font-medium">{memoryMap![id]}</span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

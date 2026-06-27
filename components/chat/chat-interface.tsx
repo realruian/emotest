@@ -3,6 +3,7 @@
 import { useChat } from '@ai-sdk/react'
 import { TextStreamChatTransport, generateId, type UIMessage } from 'ai'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { MessageList } from './message-list'
 import { InputBar } from './input-bar'
 import { MemoryBanner } from './memory-banner'
@@ -12,6 +13,8 @@ interface Props {
   aiName: string
   userNickname: string | null
   initialMessages: Array<{ role: 'user' | 'assistant'; content: string }>
+  /* 记忆 id → 标题的映射，供 AiBubble 渲染「想起了·X」chip */
+  memoryMap: Record<string, string>
 }
 
 function toUIMessages(msgs: Array<{ role: 'user' | 'assistant'; content: string }>): UIMessage[] {
@@ -29,7 +32,7 @@ function extractText(msg: UIMessage): string {
     .join('')
 }
 
-export function ChatInterface({ aiName, userNickname, initialMessages }: Props) {
+export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap }: Props) {
   const bottomRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const [isAtBottom, setIsAtBottom] = useState(true)
@@ -42,9 +45,13 @@ export function ChatInterface({ aiName, userNickname, initialMessages }: Props) 
 
   const initMsgs = useMemo(() => toUIMessages(initialMessages), [])  // eslint-disable-line
 
-  const { messages, sendMessage, status, error } = useChat({
+  const { messages, sendMessage, status } = useChat({
     transport: new TextStreamChatTransport({ api: '/api/chat' }),
     messages: initMsgs,
+    onError(err) {
+      console.error('[chat] 错误:', err)
+      toast.error('发送失败，请重试')
+    },
     onFinish() {
       sessionTurnRef.current += 1
       /* 每轮都尝试提炼；本会话首次保存成功时弹 banner */
@@ -137,6 +144,7 @@ export function ChatInterface({ aiName, userNickname, initialMessages }: Props) 
           userNickname={userNickname}
           streamingId={streamingId}
           onQuickTopic={handleQuickTopic}
+          memoryMap={memoryMap}
         />
         <div ref={bottomRef} />
       </div>
@@ -152,11 +160,6 @@ export function ChatInterface({ aiName, userNickname, initialMessages }: Props) 
         >
           ↓ {newMsgCount} 条新消息
         </button>
-      )}
-
-      {/* 错误提示 */}
-      {error && (
-        <p className="px-6 py-2 text-center text-sm text-danger">发送失败，请重试</p>
       )}
 
       {/* 输入栏 */}

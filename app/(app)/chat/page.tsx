@@ -26,11 +26,22 @@ export default async function ChatPage() {
     .reverse()
     .map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content }))
 
+  /* 拉记忆 id+title 用于显示「想起了·X」chip */
+  const { data: memorySummary } = await supabase
+    .from('memories')
+    .select('id, title')
+    .eq('user_id', user.id)
+
+  const memoryMap = Object.fromEntries(
+    (memorySummary ?? []).map((m) => [m.id, m.title]),
+  )
+
   return (
     <ChatInterface
       aiName={profile?.ai_name ?? '小敏'}
       userNickname={profile?.nickname ?? null}
       initialMessages={initialMessages}
+      memoryMap={memoryMap}
     />
   )
 }

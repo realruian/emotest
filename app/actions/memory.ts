@@ -105,6 +105,30 @@ export async function updateMemory(id: string, title: string, summary: string) {
   if (error) throw new Error(error.message)
 }
 
+/**
+ * 分页加载更多记忆（用游标分页，避免 OFFSET 漂移）
+ * @param beforeCreatedAt 已有列表末尾的 created_at，拉取比它更早的
+ */
+export async function loadMoreMemories(beforeCreatedAt: string, limit = 20) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return []
+
+  const { data, error } = await supabase
+    .from('memories')
+    .select('*')
+    .eq('user_id', user.id)
+    .lt('created_at', beforeCreatedAt)
+    .order('created_at', { ascending: false })
+    .limit(limit)
+
+  if (error) {
+    console.error('[loadMoreMemories] 失败:', error)
+    return []
+  }
+  return data ?? []
+}
+
 export async function deleteMemory(id: string) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase/client'
 import { Switch } from '@/components/ui/switch'
 
@@ -25,7 +26,6 @@ export function SettingsClient({
   const [memoryEnabled, setMemoryEnabled] = useState(initialMemoryEnabled)
   const [editingAiName, setEditingAiName] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [saveError, setSaveError] = useState<string | null>(null)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [deleteEmail, setDeleteEmail] = useState('')
   const [isPending, startTransition] = useTransition()
@@ -33,17 +33,17 @@ export function SettingsClient({
   async function saveAiName() {
     if (!aiName.trim()) return
     setSaving(true)
-    setSaveError(null)
     try {
       const { data: { user } } = await supabase.auth.getUser()
       if (user) {
         const { error } = await supabase.from('user_profiles').update({ ai_name: aiName.trim() }).eq('id', user.id)
         if (error) throw error
       }
+      toast.success('已保存')
       setEditingAiName(false)
       router.refresh()
     } catch {
-      setSaveError('保存失败，请重试')
+      toast.error('保存失败，请重试')
     } finally {
       setSaving(false)
     }
@@ -111,7 +111,7 @@ export function SettingsClient({
                 <div className="flex items-center gap-2">
                   <input
                     value={aiName}
-                    onChange={(e) => { setAiName(e.target.value.slice(0, 10)); setSaveError(null) }}
+                    onChange={(e) => setAiName(e.target.value.slice(0, 10))}
                     onKeyDown={(e) => e.key === 'Enter' && saveAiName()}
                     className="w-24 rounded-lg border border-border bg-surface px-2 py-1 text-sm text-text focus:outline-none focus:ring-1 focus:ring-accent/50"
                     autoFocus
@@ -119,11 +119,10 @@ export function SettingsClient({
                   <button onClick={saveAiName} disabled={saving} className="text-xs text-accent">
                     {saving ? '…' : '保存'}
                   </button>
-                  <button onClick={() => { setAiName(initialAiName); setEditingAiName(false); setSaveError(null) }} className="text-xs text-muted">
+                  <button onClick={() => { setAiName(initialAiName); setEditingAiName(false) }} className="text-xs text-muted">
                     取消
                   </button>
                 </div>
-                {saveError && <p className="text-xs text-danger">{saveError}</p>}
               </div>
             ) : (
               <button onClick={() => setEditingAiName(true)} className="flex items-center gap-1 text-sm text-muted">
