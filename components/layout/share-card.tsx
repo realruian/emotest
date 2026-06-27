@@ -113,13 +113,8 @@ export function ShareCard({ url, onClose }: Props) {
                 <br />
                 会记得你说过的话的朋友
               </h2>
-              <p
-                className="mt-6 text-[11px] font-normal leading-relaxed text-text/45"
-                style={{ textWrap: 'balance' as never }}
-              >
-                沉静、温柔，
-                <br />
-                像一个值得信任的老朋友。
+              <p className="mt-6 whitespace-nowrap text-[11px] font-normal leading-relaxed text-text/45">
+                沉静、温柔，像一个值得信任的老朋友。
               </p>
             </div>
 
