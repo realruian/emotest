@@ -5,12 +5,21 @@ import { LiquidCard } from '@/components/ui/liquid-card'
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      {/* 顶部全局导航 */}
+      {/* 顶部全局导航。logo 也作为返回聊天的入口 */}
       <header className="flex shrink-0 items-center justify-between px-5 py-4 sm:px-10 sm:py-5">
-        <span className="select-none text-xs font-medium tracking-[0.3em] text-text/40">
+        <Link
+          href="/chat"
+          className="select-none text-xs font-medium tracking-[0.3em] text-text/40 transition-colors duration-150 hover:text-text"
+        >
           E M O T E S T
-        </span>
+        </Link>
         <nav className="flex items-center gap-5 sm:gap-7">
+          <Link
+            href="/chat"
+            className="text-sm text-muted transition-colors duration-150 hover:text-text"
+          >
+            对话
+          </Link>
           <Link
             href="/memory"
             className="text-sm text-muted transition-colors duration-150 hover:text-text"

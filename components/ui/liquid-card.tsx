@@ -106,7 +106,7 @@ export function LiquidCard({ children, className }: Props) {
       {/* 半透明白色玻璃底色——用 inline rgba 写死，避免 Tailwind v4 非默认刻度 /N 编译不出 */}
       <div
         className="pointer-events-none absolute inset-0 z-0"
-        style={{ backgroundColor: 'rgba(255, 255, 255, 0.80)' }}
+        style={{ backgroundColor: 'rgba(255, 255, 255, 0.60)' }}
       />
       {/* 顶边高光：环境光在玻璃顶面的反射 */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-px bg-gradient-to-r from-transparent via-white/95 to-transparent" />
