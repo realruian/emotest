@@ -61,6 +61,8 @@ export function LiquidCard({ children, className }: Props) {
   const outerRef = useRef<HTMLDivElement>(null)
   const filterLayerRef = useRef<HTMLDivElement>(null)
   const supportsRef = useRef<boolean | null>(null)
+  /* 缓存上一次的宽高，相同则跳过重建 SVG，避免 1px 抖动导致圆角闪烁 */
+  const lastSizeRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 })
 
   useEffect(() => {
     supportsRef.current = checkBackdropFilterUrl()
@@ -72,6 +74,9 @@ export function LiquidCard({ children, className }: Props) {
       const w = Math.round(outer!.offsetWidth)
       const h = Math.round(outer!.offsetHeight)
       if (w < 10 || h < 10) return
+      /* 宽高完全一致就跳过；防止 ResizeObserver 同尺寸反复触发 */
+      if (w === lastSizeRef.current.w && h === lastSizeRef.current.h) return
+      lastSizeRef.current = { w, h }
 
       /* 圆角与 layout 保持一致：sm(640px) 用 40px，窄屏用 32px */
       const r = w >= 640 ? 40 : 32
@@ -96,7 +101,13 @@ export function LiquidCard({ children, className }: Props) {
   }, [])
 
   return (
-    <div ref={outerRef} className={cn('relative overflow-hidden', className)}>
+    <div
+      ref={outerRef}
+      className={cn('relative overflow-hidden', className)}
+      /* translateZ(0) 把卡片提升到独立 GPU 合成层，避免外部动画引起的子像素重栅格化导致圆角抖动；
+         contain: paint 把绘制范围限制在自身，背景动画不再触发卡片重绘 */
+      style={{ transform: 'translateZ(0)', contain: 'paint' }}
+    >
       {/* 折射/磨砂层。SSR 首屏初始值不加 brightness，避免白化 */}
       <div
         ref={filterLayerRef}

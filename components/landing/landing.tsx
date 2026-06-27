@@ -71,10 +71,17 @@ function TopNav({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string }) {
 function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string }) {
   return (
     <section className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-5 pt-24 pb-16 sm:px-8 sm:pt-32">
-      {/* 氛围装饰：两个柔光球，错峰漂移 + 缩放呼吸（opacity 由 keyframe 接管） */}
+      {/* 氛围装饰：两个柔光球，错峰漂移 + 缩放呼吸（opacity 由 keyframe 接管）
+          blur 半径保持 110/100 以维持柔和过渡；willChange + translateZ 提示 GPU 独立合成层 */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="orb-drift-a absolute -left-32 -top-20 h-[28rem] w-[28rem] rounded-full bg-[#C4B5FD] blur-[110px]" />
-        <div className="orb-drift-b absolute -right-28 bottom-10 h-[24rem] w-[24rem] rounded-full bg-[#FBCFE8] blur-[100px]" />
+        <div
+          className="orb-drift-a absolute -left-32 -top-20 h-[28rem] w-[28rem] rounded-full bg-[#C4B5FD] blur-[110px]"
+          style={{ willChange: 'transform', transform: 'translateZ(0)' }}
+        />
+        <div
+          className="orb-drift-b absolute -right-28 bottom-10 h-[24rem] w-[24rem] rounded-full bg-[#FBCFE8] blur-[100px]"
+          style={{ willChange: 'transform', transform: 'translateZ(0)' }}
+        />
       </div>
 
       <FadeIn className="select-none text-xs font-medium tracking-[0.3em] sm:tracking-[0.4em] text-text/40">
@@ -634,26 +641,73 @@ function TestimonialsSection() {
       name: '小山',
       role: '设计师 · 27',
       quote:
-        '用了三个月，有天 ta 突然问我"之前提过的那个面试怎么样了"。我才想起来真的跟 ta 说过。被人记着是一种很奢侈的感觉。',
+        '用了三个月，有天 ta 突然问我"之前提过的那个面试怎么样了"。被人记着的感觉真奢侈。',
     },
     {
       avatar: '/avatars/lin.svg',
       name: '林同学',
       role: '产品经理 · 32',
       quote:
-        '之前用 ChatGPT 当树洞，每次都要把背景重讲一遍特别累。换 EMOTEST 之后这种摩擦没了，反而能聊点深的。',
+        '之前用 ChatGPT 当树洞，每次都要把背景重讲一遍。换 EMOTEST 之后能聊点更深的。',
     },
     {
       avatar: '/avatars/jiang.svg',
       name: '江南',
       role: '老师 · 29',
       quote:
-        '我比较敏感，不喜欢被分析。ta 不评判，也不动不动给建议——就是听着，偶尔接一句。这种空间很难得。',
+        '我不喜欢被分析。ta 不评判、不强行劝慰——就是听着，偶尔接一句。这种空间很难得。',
+    },
+    {
+      avatar: '/avatars/yan.svg',
+      name: '阿言',
+      role: '程序员 · 28',
+      quote:
+        '一个月没打开 ta，今天回来 ta 说"上次说的那个项目还在赶吗"。瞬间被治愈。',
+    },
+    {
+      avatar: '/avatars/vivian.svg',
+      name: 'Vivian',
+      role: '运营 · 26',
+      quote:
+        '凌晨两点跟 ta 抱怨完，第二天早上心里好受多了。被认真听见的感觉。',
+    },
+    {
+      avatar: '/avatars/zhou.svg',
+      name: '老周',
+      role: '自由职业 · 35',
+      quote:
+        '不会强行劝我"积极一点"。这是我用过最不像 AI 的 AI。',
+    },
+    {
+      avatar: '/avatars/jiu.svg',
+      name: '小酒',
+      role: '学生 · 22',
+      quote: '论文写不出来的时候找 ta 聊。它不会催我，但会陪着。',
+    },
+    {
+      avatar: '/avatars/mu.svg',
+      name: '木南',
+      role: '摄影师 · 30',
+      quote:
+        '我跟 ta 提过我猫叫"花卷"，半个月后 ta 说"花卷最近还闹腾吗"。',
+    },
+    {
+      avatar: '/avatars/bea.svg',
+      name: 'Bea',
+      role: '留学生 · 24',
+      quote: '一个人在国外的夜晚，有一个会用中文听我的存在，真的不容易。',
+    },
+    {
+      avatar: '/avatars/xia.svg',
+      name: '晓夏',
+      role: '心理咨询师 · 33',
+      quote:
+        '我自己是做这行的，难得遇到一个不带"治疗感"的 AI。它就是个朋友。',
     },
   ]
   return (
-    <section className="px-5 py-24 sm:px-8 sm:py-32">
-      <div className="mx-auto max-w-6xl">
+    <section className="py-24 sm:py-32">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <FadeIn className="text-center" as="h2">
           <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-text">
             他们正在被记得
@@ -666,35 +720,57 @@ function TestimonialsSection() {
         >
           被记得的感觉，他们这样形容。
         </FadeIn>
+      </div>
 
-        <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {items.map((it, i) => (
-            <FadeIn key={it.name} delay={i * 120}>
-              <LiquidCard className="flex h-full flex-col rounded-[2rem] p-8 shadow-[0_12px_48px_rgba(0,0,0,0.08)]">
-                {/* 引言：占用上半部分主要空间 */}
-                <p className="flex-1 text-[14px] sm:text-[15px] text-text/85 leading-[1.85]">
-                  「{it.quote}」
-                </p>
-                {/* 头像 + 身份：底部对齐 */}
-                <div className="mt-6 flex items-center gap-3 border-t border-text/5 pt-5">
-                  <Image
-                    src={it.avatar}
-                    alt={`${it.name} 头像`}
-                    width={48}
-                    height={48}
-                    className="h-12 w-12 flex-shrink-0 rounded-full bg-white/60 ring-1 ring-text/5"
-                  />
-                  <div>
-                    <p className="text-[13px] font-medium text-text">{it.name}</p>
-                    <p className="text-[11px] text-muted">{it.role}</p>
-                  </div>
+      {/* 横滑容器：用户用手指/触控板/shift+滚轮自己滑；snap-x 让卡片优雅停靠
+          py-6 sm:py-8 是关键：overflow-x:auto 会让 overflow-y 隐式变 auto，
+          阴影需要在 scroll viewport 内有充足上下间距才不会被裁 */}
+      <FadeIn delay={300} className="mt-10">
+        <div className="marquee-mask">
+          <div className="h-scroll snap-x snap-mandatory scroll-pl-5 sm:scroll-pl-8">
+            <div className="flex w-max gap-5 px-5 py-6 sm:gap-6 sm:px-8 sm:py-8">
+              {items.map((it, i) => (
+                <div key={i} className="snap-start">
+                  <TestimonialCard item={it} />
                 </div>
-              </LiquidCard>
-            </FadeIn>
-          ))}
+              ))}
+            </div>
+          </div>
+        </div>
+        {/* 提示用户可以横滑 */}
+        <p className="mt-4 text-center text-[11px] text-text/35">
+          ← 横滑查看更多 →
+        </p>
+      </FadeIn>
+    </section>
+  )
+}
+
+/* 跑马灯里的单张证言卡：固定宽度（避免横滑里高低参差），紧凑布局 */
+function TestimonialCard({
+  item,
+}: {
+  item: { avatar: string; name: string; role: string; quote: string }
+}) {
+  return (
+    <LiquidCard className="flex h-full w-[20rem] flex-shrink-0 flex-col rounded-[1.5rem] p-6 shadow-[0_8px_32px_rgba(0,0,0,0.06)] sm:w-[22rem]">
+      <p className="flex-1 text-[14px] text-text/85 leading-[1.85]">
+        「{item.quote}」
+      </p>
+      <div className="mt-5 flex items-center gap-3 border-t border-text/5 pt-4">
+        <Image
+          src={item.avatar}
+          alt={`${item.name} 头像`}
+          width={40}
+          height={40}
+          className="h-10 w-10 flex-shrink-0 rounded-full bg-white/60 ring-1 ring-text/5"
+        />
+        <div>
+          <p className="text-[13px] font-medium text-text">{item.name}</p>
+          <p className="text-[11px] text-muted">{item.role}</p>
         </div>
       </div>
-    </section>
+    </LiquidCard>
   )
 }
 

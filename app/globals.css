@@ -192,19 +192,14 @@ body {
   animation: cta-breathe 4s ease-in-out infinite;
 }
 
-/* 证言横滑跑马灯：items 复制一份，translateX 0→-50% 形成无缝循环。
-   hover 暂停，方便用户停下来读。两侧通过外层 mask 渐隐进出，避免突兀切入。 */
-@keyframes marquee-x {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+/* 证言横滑容器：用户手动滑动；两侧渐隐遮罩 + 隐藏滚动条让视觉干净 */
+.h-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee-x 60s linear infinite;
-}
-.marquee-container:hover .marquee-track {
-  animation-play-state: paused;
+.h-scroll::-webkit-scrollbar {
+  display: none;
 }
 /* 左右淡出遮罩，让卡片从边缘"飘进飘出"而不是被硬切 */
 .marquee-mask {
@@ -228,8 +223,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .orb-drift-a,
   .orb-drift-b,
-  .cta-breathe,
-  .marquee-track {
+  .cta-breathe {
     animation: none !important;
   }
 }
