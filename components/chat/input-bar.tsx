@@ -59,7 +59,7 @@ export function InputBar({ input, isLoading, aiName, onChange, onSubmit, onStop 
           'flex-1 h-10 resize-none bg-black/5 px-4 py-2',
           'rounded-full',
           'text-[15px] text-text placeholder:text-muted/70 leading-[1.5]',
-          'focus:outline-none focus:ring-2 focus:ring-black/10',
+          'focus:outline-none',
           'disabled:opacity-40 transition-all duration-small ease-soft',
           'overflow-y-auto border-0',
         )}

@@ -70,10 +70,19 @@ function TopNav({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string }) {
 function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string }) {
   return (
     <section className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-5 pt-24 pb-16 sm:px-8 sm:pt-32">
-      {/* 氛围装饰：两个柔光渐变球，绝对定位 + 模糊；-z-10 确保在所有内容之下 */}
+      {/* 背景：Unsplash 暖光窗景 + 白色 overlay 保文字可读；残留柔光球叠加避免照片显呆 */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -left-32 -top-20 h-[28rem] w-[28rem] rounded-full bg-[#C4B5FD] opacity-30 blur-[110px]" />
-        <div className="absolute -right-28 bottom-10 h-[24rem] w-[24rem] rounded-full bg-[#FBCFE8] opacity-25 blur-[100px]" />
+        <Image
+          src="/images/hero-warm.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover opacity-35"
+        />
+        <div className="absolute inset-0 bg-white/55" />
+        <div className="absolute -left-24 -top-16 h-[24rem] w-[24rem] rounded-full bg-[#C4B5FD] opacity-25 blur-[110px]" />
+        <div className="absolute -right-20 bottom-20 h-[20rem] w-[20rem] rounded-full bg-[#FBCFE8] opacity-20 blur-[100px]" />
       </div>
 
       <FadeIn className="select-none text-xs font-medium tracking-[0.3em] sm:tracking-[0.4em] text-text/40">
@@ -697,13 +706,26 @@ function TestimonialsSection() {
   )
 }
 
-/* ── 情感独白段：一段独白文字 ── */
+/* ── 情感独白段：暗夜微光照背景 + 独白文字，呼应「凌晨四点」mood ── */
 function EmotionalSection() {
   return (
-    <section className="px-5 py-24 sm:px-8 sm:py-32">
+    <section className="relative overflow-hidden px-5 py-24 sm:px-8 sm:py-32">
+      {/* 背景：Unsplash 暗夜微光照 + 深色 overlay 营造夜色氛围 */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <Image
+          src="/images/night-quiet.jpg"
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover opacity-90"
+        />
+        {/* 浅色 overlay：保持卡片仍有玻璃透出感，又让照片不喧宾夺主 */}
+        <div className="absolute inset-0 bg-white/50" />
+      </div>
+
       <div className="mx-auto max-w-3xl">
         <FadeIn>
-          <LiquidCard className="rounded-[2rem] sm:rounded-[2.5rem] px-8 py-14 sm:px-16 sm:py-20 shadow-[0_12px_48px_rgba(0,0,0,0.08)]">
+          <LiquidCard className="rounded-[2rem] sm:rounded-[2.5rem] px-8 py-14 sm:px-16 sm:py-20 shadow-[0_12px_48px_rgba(0,0,0,0.12)]">
             <div className="space-y-6 text-[17px] sm:text-lg text-text/85 leading-[1.9]">
               <p>凌晨四点想找人说话的时候，</p>
               <p>工作群里不能说的那些事，</p>
