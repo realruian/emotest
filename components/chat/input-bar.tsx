@@ -43,12 +43,13 @@ export function InputBar({ input, isLoading, aiName, onChange, onSubmit, onStop 
         disabled={isLoading}
         rows={1}
         className={cn(
-          'flex-1 h-10 resize-none bg-black/5 px-4 py-2',
+          /* 半透白磨砂底，与右上角清除按钮同款质感 */
+          'flex-1 h-10 resize-none bg-white/40 border border-border px-4 py-2',
           'rounded-full',
           'text-[15px] text-text placeholder:text-muted/70 leading-[1.5]',
-          'focus:outline-none',
+          'focus:outline-none focus:bg-white/55',
           'disabled:opacity-40 transition-all duration-small ease-soft',
-          'overflow-y-auto border-0',
+          'overflow-y-auto',
         )}
       />
 

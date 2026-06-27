@@ -183,17 +183,6 @@ body {
 .orb-drift-a { animation: orb-drift-a 14s ease-in-out infinite; }
 .orb-drift-b { animation: orb-drift-b 18s ease-in-out infinite; }
 
-/* Hero 主标题单字浮现：每字 inline-block，延迟由内联 style 控制 */
-@keyframes hero-char-rise {
-  0%   { opacity: 0; transform: translateY(0.4em); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-.hero-char {
-  display: inline-block;
-  opacity: 0;
-  animation: hero-char-rise 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
 /* CTA 主按钮呼吸光晕：box-shadow 缓慢扩散，营造"温暖、活的"感觉 */
 @keyframes cta-breathe {
   0%, 100% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.15); }
@@ -207,9 +196,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .orb-drift-a,
   .orb-drift-b,
-  .cta-breathe,
-  .hero-char {
+  .cta-breathe {
     animation: none !important;
   }
-  .hero-char { opacity: 1 !important; }
 }

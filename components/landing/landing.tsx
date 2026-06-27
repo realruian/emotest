@@ -81,31 +81,18 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
         E M O T E S T
       </FadeIn>
 
-      {/* 主标题：单字 stagger 浮现，每字 70ms 延迟。
-          注意：bg-clip-text 必须放在每个字 span 上，因为父级 text-transparent 会让
-          inline-block 子 span 的文字也透明，但子 span 没有自己的背景渐变 → 一片空白。
-          因此把渐变下放到每个 .hero-char，每个字独立做 bg-clip-text。 */}
-      <h1 className="mt-8 max-w-4xl text-center" aria-label="一个会记得你说过的话的朋友">
+      <FadeIn delay={100} className="mt-8 max-w-4xl text-center" as="h1">
         <span
-          className="block text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.15] tracking-tight"
-          style={{ textWrap: 'balance' as never }}
+          className="block text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.15] tracking-tight bg-clip-text text-transparent"
+          style={{
+            backgroundImage:
+              'linear-gradient(135deg, #2C2C2C 0%, #6B5A7C 50%, #2C2C2C 100%)',
+            textWrap: 'balance' as never,
+          }}
         >
-          {Array.from('一个会记得你说过的话的朋友').map((ch, i) => (
-            <span
-              key={i}
-              aria-hidden
-              className="hero-char bg-clip-text text-transparent"
-              style={{
-                animationDelay: `${200 + i * 70}ms`,
-                backgroundImage:
-                  'linear-gradient(135deg, #2C2C2C 0%, #6B5A7C 50%, #2C2C2C 100%)',
-              }}
-            >
-              {ch}
-            </span>
-          ))}
+          一个会记得你说过的话的朋友
         </span>
-      </h1>
+      </FadeIn>
 
       <FadeIn
         delay={250}

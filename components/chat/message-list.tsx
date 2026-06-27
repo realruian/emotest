@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import Link from 'next/link'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
@@ -53,20 +54,52 @@ function dayLabel(iso: string): string {
   return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`
 }
 
-/* 时段化开场白：4 档（清晨 / 白天 / 晚上 / 深夜） */
-function getGreeting(nickname: string | null): { primary: string; sub: string } {
+/* 时段化开场白：4 档，每档多个备选，进入页面时随机选一句，避免每次都一样 */
+type Greeting = { primary: string; sub: string }
+
+const GREETINGS_MORNING: Greeting[] = [
+  { primary: '早上好{n}。', sub: '新的一天，慢慢开始。' },
+  { primary: '嗯，醒了啊{n}。', sub: '今天有什么打算吗？' },
+  { primary: '早安{n}。', sub: '昨晚睡得还好吗？' },
+  { primary: '{n}，早。', sub: '今天想从哪儿聊起？' },
+]
+const GREETINGS_DAY: Greeting[] = [
+  { primary: '嗯{n}。', sub: '今天还顺利吗？' },
+  { primary: '嗨{n}。', sub: '在忙什么呢？' },
+  { primary: '你来啦{n}。', sub: '今天怎么样？' },
+  { primary: '嗯{n}。', sub: '想说点什么，我都听着。' },
+]
+const GREETINGS_EVENING: Greeting[] = [
+  { primary: '晚上好{n}。', sub: '今天累不累？' },
+  { primary: '你回来啦{n}。', sub: '晚饭吃了吗？' },
+  { primary: '嗨{n}。', sub: '今天过得怎么样？' },
+  { primary: '嗯{n}。', sub: '想找我聊聊吗？' },
+]
+const GREETINGS_NIGHT: Greeting[] = [
+  { primary: '嗯，还醒着{p}。', sub: '想聊聊吗？我在。' },
+  { primary: '夜深了{n}。', sub: '睡不着吗？' },
+  { primary: '{n}，这么晚了。', sub: '有什么放不下的事？' },
+  { primary: '嗨{n}。', sub: '今天还撑得住吗？' },
+]
+
+function pickGreeting(nickname: string | null): Greeting {
   const hour = new Date().getHours()
-  const name = nickname ? `，${nickname}` : ''
-  if (hour >= 5 && hour < 11) {
-    return { primary: `早上好${name}。`, sub: '新的一天，慢慢开始。' }
+  const pool =
+    hour >= 5 && hour < 11
+      ? GREETINGS_MORNING
+      : hour >= 11 && hour < 18
+        ? GREETINGS_DAY
+        : hour >= 18 && hour < 23
+          ? GREETINGS_EVENING
+          : GREETINGS_NIGHT
+  const picked = pool[Math.floor(Math.random() * pool.length)]
+  /* {n} = 昵称（前置逗号）；{p} = 有昵称时附加「呢」语气词 */
+  const n = nickname ? `，${nickname}` : ''
+  const p = nickname ? `呢${n}` : '呢'
+  return {
+    primary: picked.primary.replace('{n}', n).replace('{p}', p),
+    sub: picked.sub,
   }
-  if (hour >= 11 && hour < 18) {
-    return { primary: `嗯${name}。`, sub: '今天还顺利吗？' }
-  }
-  if (hour >= 18 && hour < 23) {
-    return { primary: `晚上好${name}。`, sub: '今天累不累？' }
-  }
-  return { primary: `嗯，还醒着${name ? '呢' : ''}。`, sub: '想聊聊吗？我在。' }
 }
 
 export function MessageList({
@@ -78,8 +111,10 @@ export function MessageList({
   onQuickTopic,
   memoryMap,
 }: Props) {
+  /* mount 时随机选一句开场白并锁住，避免每次重渲染都换 */
+  const greeting = useMemo(() => pickGreeting(userNickname), [userNickname])
+
   if (messages.length === 0) {
-    const greeting = getGreeting(userNickname)
     return (
       <div className="flex flex-col gap-4 pt-2">
         {/* 头像 + 时段化问候 */}
