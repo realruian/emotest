@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
 
@@ -11,8 +11,11 @@ type Mode = 'signin' | 'signup'
 export function AuthForm() {
   const router = useRouter()
   const supabase = createClient()
+  const searchParams = useSearchParams()
 
-  const [mode, setMode] = useState<Mode>('signin')
+  /* 由 URL ?mode= 决定初始表单模式：落地页"免费开始"按钮带 mode=signup 直接进注册 */
+  const initialMode: Mode = searchParams.get('mode') === 'signup' ? 'signup' : 'signin'
+  const [mode, setMode] = useState<Mode>(initialMode)
   const [step, setStep] = useState<Step>('auth')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

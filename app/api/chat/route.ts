@@ -1,6 +1,7 @@
 import { streamText, convertToModelMessages, type UIMessage } from 'ai'
 import { chatModel } from '@/lib/ai/model'
 import { buildSystemPrompt } from '@/lib/ai/prompts'
+import { tagEmotionAsync } from '@/lib/ai/tag-emotion'
 import { getAuthUser } from '@/lib/supabase/server'
 import type { AiGender, AiPersona } from '@/lib/types'
 
@@ -70,11 +71,28 @@ export async function POST(req: Request) {
       .map((p) => (p as { type: 'text'; text: string }).text)
       .join('')
     if (text) {
+      /*
+       * insert 返回新行 id，方便后续异步打情绪标签。
+       * 整条链路全部 fire-and-forget，不阻塞 streamText：
+       *   1. insert → 拿 id
+       *   2. tagEmotionAsync → 用 Kimi 判一下情绪 → update 同一条
+       * 即使中间失败，emotion 留 null，长期情绪统计自然少一格，不影响功能。
+       */
       supabase
         .from('messages')
         .insert({ user_id: user.id, role: 'user', content: text })
-        .then(({ error }) => {
-          if (error) console.error('[chat] 保存用户消息失败:', error)
+        .select('id')
+        .single()
+        .then(({ data, error }) => {
+          if (error) {
+            console.error('[chat] 保存用户消息失败:', error)
+            return
+          }
+          if (data?.id) {
+            tagEmotionAsync(supabase, data.id, text).catch((e) =>
+              console.error('[chat] 情绪打标启动失败:', e),
+            )
+          }
         })
     }
   }

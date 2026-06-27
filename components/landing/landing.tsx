@@ -13,8 +13,9 @@ import { Typewriter } from './typewriter'
  * 沿用产品设计语言：mesh 背景、液态玻璃卡片、胶囊深灰 CTA、Noto Sans SC
  */
 export function Landing({ isAuthed = false }: { isAuthed?: boolean }) {
-  /* CTA 目标：登录态直达 /chat，未登录走 /auth */
-  const ctaHref = isAuthed ? '/chat' : '/auth'
+  /* 主 CTA 目标：登录态直达 /chat，未登录引导到注册（signup）；
+     登录次级链接独立走 /auth（默认 signin 模式） */
+  const ctaHref = isAuthed ? '/chat' : '/auth?mode=signup'
   return (
     <div className="noise-overlay relative min-h-dvh">
       <TopNav isAuthed={isAuthed} ctaHref={ctaHref} />
@@ -59,7 +60,7 @@ function TopNav({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string }) {
             href={ctaHref}
             className="rounded-full bg-cta px-4 sm:px-5 py-2 text-sm font-medium text-white shadow-[0_4px_16px_rgba(0,0,0,0.12)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
           >
-            进入产品
+            {isAuthed ? '打开 EMOTEST' : '免费开始'}
           </Link>
         </nav>
       </div>
@@ -123,7 +124,7 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
             '继续对话'
           ) : (
             <span className="inline-flex items-center gap-2">
-              进入产品
+              免费开始
               <span
                 aria-hidden
                 className="inline-block transition-transform duration-200 group-hover:translate-x-1"
@@ -133,7 +134,8 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
             </span>
           )}
         </Link>
-        {/* 轻量信任行：替代了原来 Hero 之后那一整块 PrivacyPromise 的占位 */}
+        {/* 轻量信任行：替代了原来 Hero 之后那一整块 PrivacyPromise 的占位
+            注：原有的"已有账号？登录"副链接已删除——TopNav 已经有「登录」入口，避免重复 */}
         <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-text/45">
           <span>端到端加密</span>
           <span aria-hidden className="text-text/25">·</span>
@@ -141,15 +143,6 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
           <span aria-hidden className="text-text/25">·</span>
           <span>不用于训练</span>
         </p>
-        {/* 登录态不再显示"已有账号"提示 */}
-        {!isAuthed && (
-          <p className="text-xs text-muted">
-            已经有账号了？{' '}
-            <Link href="/auth" className="text-text/70 hover:text-text">
-              登录
-            </Link>
-          </p>
-        )}
       </FadeIn>
 
       <FadeIn delay={700} className="absolute bottom-8 left-1/2 -translate-x-1/2">
@@ -361,7 +354,7 @@ function ProductPreviewSection({
               '继续对话'
             ) : (
               <span className="inline-flex items-center gap-2">
-                试试看
+                免费开始
                 <span
                   aria-hidden
                   className="inline-block transition-transform duration-200 group-hover:translate-x-1"
@@ -989,7 +982,7 @@ function FinalCtaSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: st
               '继续对话'
             ) : (
               <span className="inline-flex items-center gap-2">
-                进入产品
+                免费开始
                 <span
                   aria-hidden
                   className="inline-block transition-transform duration-200 group-hover:translate-x-1"
