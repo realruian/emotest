@@ -3,11 +3,13 @@
 import { useChat } from '@ai-sdk/react'
 import { TextStreamChatTransport, generateId, type UIMessage } from 'ai'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { MessageList } from './message-list'
 import { InputBar } from './input-bar'
 import { MemoryBanner } from './memory-banner'
 import { extractMemory } from '@/app/actions/memory'
+import { clearAllMessages } from '@/app/actions/chat'
 
 interface Props {
   aiName: string
@@ -51,13 +53,16 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
   /* 本次对话中已经显示过 banner 吗——只在首次保存时显示一次，避免反复打扰 */
   const bannerShownRef = useRef(false)
   const [savedMemoryTitle, setSavedMemoryTitle] = useState<string | null>(null)
+  const [showClearConfirm, setShowClearConfirm] = useState(false)
+  const [clearing, setClearing] = useState(false)
+  const router = useRouter()
 
   const { ui: initMsgs, createdAtMap: initialCreatedAtMap } = useMemo(
     () => toUIMessages(initialMessages),
     [],  // eslint-disable-line
   )
 
-  const { messages, sendMessage, status, stop } = useChat({
+  const { messages, sendMessage, status, stop, setMessages } = useChat({
     transport: new TextStreamChatTransport({ api: '/api/chat' }),
     messages: initMsgs,
     onError(err) {
@@ -99,6 +104,24 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
   const lastMsg = displayMessages[displayMessages.length - 1]
   const streamingId =
     status === 'streaming' && lastMsg?.role === 'assistant' ? lastMsg.id : null
+
+  /* 清除聊天记录：DB 删消息 + 当前会话 UI 清空（记忆档案保留） */
+  async function handleClear() {
+    setClearing(true)
+    try {
+      await clearAllMessages()
+      setMessages([])
+      bannerShownRef.current = false
+      sessionTurnRef.current = 0
+      router.refresh()
+      toast.success('聊天记录已清除')
+      setShowClearConfirm(false)
+    } catch {
+      toast.error('清除失败，请重试')
+    } finally {
+      setClearing(false)
+    }
+  }
 
   /* 快捷话题：点击直接发送 */
   const handleQuickTopic = useCallback(
@@ -143,6 +166,50 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
     <div className="relative flex h-full flex-col">
       {/* 记忆写入提示条幅 */}
       <MemoryBanner title={savedMemoryTitle} onClose={() => setSavedMemoryTitle(null)} />
+
+      {/* 卡片右上角：清除聊天记录按钮 */}
+      <button
+        type="button"
+        onClick={() => setShowClearConfirm(true)}
+        aria-label="清除聊天记录"
+        title="清除聊天记录"
+        className="absolute top-3 right-3 z-30 flex h-8 w-8 items-center justify-center rounded-full text-text/40 transition-colors duration-micro ease-soft hover:text-danger hover:bg-white/40"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <polyline points="3 6 5 6 21 6" />
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+          <path d="M10 11v6M14 11v6" />
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+        </svg>
+      </button>
+
+      {/* 清除确认弹层 */}
+      {showClearConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4" onClick={() => !clearing && setShowClearConfirm(false)}>
+          <div className="w-full max-w-sm rounded-2xl bg-raised border border-border p-6 space-y-4" onClick={(e) => e.stopPropagation()}>
+            <h2 className="font-semibold text-text">清除聊天记录？</h2>
+            <p className="text-sm text-muted">
+              所有对话内容会被永久删除，但{aiName}的记忆档案会保留——ta 还是会记得你。
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowClearConfirm(false)}
+                disabled={clearing}
+                className="flex-1 rounded-xl border border-border py-2.5 text-sm text-muted"
+              >
+                取消
+              </button>
+              <button
+                onClick={handleClear}
+                disabled={clearing}
+                className="flex-1 rounded-xl bg-cta py-2.5 text-sm font-medium text-white disabled:opacity-40"
+              >
+                {clearing ? '清除中…' : '确认清除'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 消息列表：顶部/底部渐隐遮罩，避免内容在卡片圆角处被硬切 */}
       <div

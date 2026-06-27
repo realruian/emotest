@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase/client'
 import { Switch } from '@/components/ui/switch'
-import { clearAllMessages } from '@/app/actions/chat'
 import type { AiGender, AiPersona } from '@/lib/types'
 
 const PERSONA_OPTIONS: Array<{ value: AiPersona; label: string; hint: string }> = [
@@ -60,8 +59,6 @@ export function SettingsClient({
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [deleteEmail, setDeleteEmail] = useState('')
   const [isPending, startTransition] = useTransition()
-  const [showClearConfirm, setShowClearConfirm] = useState(false)
-  const [clearing, setClearing] = useState(false)
 
   async function changeGender(next: AiGender) {
     if (next === aiGender) return
@@ -158,20 +155,6 @@ export function SettingsClient({
       toast.error('保存失败，请重试')
     } finally {
       setAboutMeSaving(false)
-    }
-  }
-
-  async function handleClearMessages() {
-    setClearing(true)
-    try {
-      await clearAllMessages()
-      toast.success('聊天记录已清除')
-      setShowClearConfirm(false)
-      router.refresh()
-    } catch {
-      toast.error('清除失败，请重试')
-    } finally {
-      setClearing(false)
     }
   }
 
@@ -428,19 +411,6 @@ export function SettingsClient({
           </div>
         </div>
 
-        {/* 对话设置：清除聊天记录（保留记忆档案） */}
-        <div className={sectionCls}>
-          <button
-            onClick={() => setShowClearConfirm(true)}
-            className={`${rowCls} w-full text-left`}
-          >
-            <div>
-              <span className="text-sm text-text">清除聊天记录</span>
-              <p className="text-xs text-muted mt-0.5">记忆档案不会被删除</p>
-            </div>
-          </button>
-        </div>
-
         {/* 危险区 */}
         <div className={sectionCls}>
           <button onClick={handleSignOut} className={`${rowCls} w-full text-left`}>
@@ -452,33 +422,6 @@ export function SettingsClient({
         </div>
       </div>
 
-      {/* 清除聊天记录确认弹层 */}
-      {showClearConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-          <div className="w-full max-w-sm rounded-2xl bg-raised border border-border p-6 space-y-4">
-            <h2 className="font-semibold text-text">清除聊天记录？</h2>
-            <p className="text-sm text-muted">
-              所有对话内容会被永久删除，但小敏的记忆档案会保留——ta 还是会记得你。
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setShowClearConfirm(false)}
-                disabled={clearing}
-                className="flex-1 rounded-xl border border-border py-2.5 text-sm text-muted"
-              >
-                取消
-              </button>
-              <button
-                onClick={handleClearMessages}
-                disabled={clearing}
-                className="flex-1 rounded-xl bg-cta py-2.5 text-sm font-medium text-white disabled:opacity-40"
-              >
-                {clearing ? '清除中…' : '确认清除'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* 删除账号确认弹层 */}
       {showDeleteConfirm && (

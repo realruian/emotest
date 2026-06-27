@@ -70,10 +70,10 @@ function TopNav({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string }) {
 function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string }) {
   return (
     <section className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-5 pt-24 pb-16 sm:px-8 sm:pt-32">
-      {/* 氛围装饰：两个柔光渐变球，绝对定位 + 模糊；-z-10 确保在所有内容之下 */}
+      {/* 氛围装饰：两个柔光球，错峰漂移 + 缩放呼吸（opacity 由 keyframe 接管） */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -left-32 -top-20 h-[28rem] w-[28rem] rounded-full bg-[#C4B5FD] opacity-30 blur-[110px]" />
-        <div className="absolute -right-28 bottom-10 h-[24rem] w-[24rem] rounded-full bg-[#FBCFE8] opacity-25 blur-[100px]" />
+        <div className="orb-drift-a absolute -left-32 -top-20 h-[28rem] w-[28rem] rounded-full bg-[#C4B5FD] blur-[110px]" />
+        <div className="orb-drift-b absolute -right-28 bottom-10 h-[24rem] w-[24rem] rounded-full bg-[#FBCFE8] blur-[100px]" />
       </div>
 
       <FadeIn className="select-none text-xs font-medium tracking-[0.3em] sm:tracking-[0.4em] text-text/40">
