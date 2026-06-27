@@ -116,15 +116,16 @@ export function SettingsClient({
     })
   }
 
-  const sectionCls = 'divide-y divide-border rounded-xl border border-border overflow-hidden'
-  const rowCls = 'flex items-center justify-between px-4 py-4 bg-raised'
+  /* 沿用记忆档案的磨砂玻璃小卡片语言，统一视觉 */
+  const sectionCls = 'divide-y divide-black/5 rounded-2xl bg-white/50 backdrop-blur-sm ring-1 ring-inset ring-black/[0.04] shadow-[0_2px_8px_rgba(0,0,0,0.03)] overflow-hidden'
+  const rowCls = 'flex items-center justify-between px-5 py-4'
   const labelCls = 'text-sm text-text'
   const valueCls = 'text-sm text-muted'
 
   return (
     <div className="h-full overflow-y-auto">
       <header className="border-b border-border px-6 py-5">
-        <h1 className="font-semibold text-text">我的</h1>
+        <h1 className="font-semibold text-text">设置</h1>
       </header>
 
       <div className="space-y-4 px-6 py-6">
