@@ -36,8 +36,8 @@ function parseMemoryRefs(content: string): { clean: string; refs: string[] } {
   return { clean, refs }
 }
 
-/* 空状态快捷话题：点击直接发送 */
-const QUICK_TOPICS = ['介绍一下自己', '聊聊今天', '随便聊聊']
+/* 空状态快捷话题：点击直接发送。三个话题分别覆盖「好奇 / 陪伴 / 倾诉」三类动机 */
+const QUICK_TOPICS = ['介绍一下自己', '想找人说说话', '今天有点累']
 
 /* 给一个 ISO 时间戳算「今天 / 昨天 / X月X日」分组 label */
 function dayLabel(iso: string): string {
