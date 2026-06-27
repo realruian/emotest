@@ -75,7 +75,7 @@ export function MessageList({ messages, isLoading, aiName, userNickname }: Props
 }
 
 function AiAvatar() {
-  return <span className="mt-1.5 h-3 w-3 shrink-0 rounded-full bg-[#B0B0B0]" />
+  return <span className="mt-1.5 h-3 w-3 shrink-0 rounded-full border border-[#ABABAB]" />
 }
 
 function AiBubble({ children, showAvatar }: { children: React.ReactNode; showAvatar: boolean }) {
@@ -95,7 +95,7 @@ function AiBubble({ children, showAvatar }: { children: React.ReactNode; showAva
 
 function UserBubble({ children }: { children: React.ReactNode }) {
   return (
-    <div className="max-w-[78%] rounded-2xl rounded-tr-sm bg-user px-4 py-2.5 text-[15px] text-white leading-relaxed whitespace-pre-wrap">
+    <div className="max-w-[78%] rounded-[1.4rem] bg-user px-4 py-2.5 text-[15px] text-white leading-relaxed whitespace-pre-wrap">
       {children}
     </div>
   )

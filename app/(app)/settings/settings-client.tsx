@@ -25,6 +25,7 @@ export function SettingsClient({
   const [memoryEnabled, setMemoryEnabled] = useState(initialMemoryEnabled)
   const [editingAiName, setEditingAiName] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [deleteEmail, setDeleteEmail] = useState('')
   const [isPending, startTransition] = useTransition()
@@ -32,13 +33,20 @@ export function SettingsClient({
   async function saveAiName() {
     if (!aiName.trim()) return
     setSaving(true)
-    const { data: { user } } = await supabase.auth.getUser()
-    if (user) {
-      await supabase.from('user_profiles').update({ ai_name: aiName.trim() }).eq('id', user.id)
+    setSaveError(null)
+    try {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (user) {
+        const { error } = await supabase.from('user_profiles').update({ ai_name: aiName.trim() }).eq('id', user.id)
+        if (error) throw error
+      }
+      setEditingAiName(false)
+      router.refresh()
+    } catch {
+      setSaveError('保存失败，请重试')
+    } finally {
+      setSaving(false)
     }
-    setSaving(false)
-    setEditingAiName(false)
-    router.refresh()
   }
 
   async function toggleMemory(enabled: boolean) {
@@ -75,11 +83,11 @@ export function SettingsClient({
 
   return (
     <div className="h-full overflow-y-auto">
-      <header className="border-b border-border px-4 py-3">
+      <header className="border-b border-border px-6 py-5">
         <h1 className="font-semibold text-text">我的</h1>
       </header>
 
-      <div className="space-y-4 px-4 py-4">
+      <div className="space-y-4 px-6 py-6">
         {/* 账号信息 */}
         <div className={sectionCls}>
           <div className={rowCls}>
@@ -99,19 +107,23 @@ export function SettingsClient({
           <div className={rowCls}>
             <span className={labelCls}>AI 名字</span>
             {editingAiName ? (
-              <div className="flex items-center gap-2">
-                <input
-                  value={aiName}
-                  onChange={(e) => setAiName(e.target.value.slice(0, 10))}
-                  className="w-24 rounded-lg border border-border bg-surface px-2 py-1 text-sm text-text focus:outline-none focus:ring-1 focus:ring-accent/50"
-                  autoFocus
-                />
-                <button onClick={saveAiName} disabled={saving} className="text-xs text-accent">
-                  {saving ? '…' : '保存'}
-                </button>
-                <button onClick={() => { setAiName(initialAiName); setEditingAiName(false) }} className="text-xs text-muted">
-                  取消
-                </button>
+              <div className="flex flex-col items-end gap-1">
+                <div className="flex items-center gap-2">
+                  <input
+                    value={aiName}
+                    onChange={(e) => { setAiName(e.target.value.slice(0, 10)); setSaveError(null) }}
+                    onKeyDown={(e) => e.key === 'Enter' && saveAiName()}
+                    className="w-24 rounded-lg border border-border bg-surface px-2 py-1 text-sm text-text focus:outline-none focus:ring-1 focus:ring-accent/50"
+                    autoFocus
+                  />
+                  <button onClick={saveAiName} disabled={saving} className="text-xs text-accent">
+                    {saving ? '…' : '保存'}
+                  </button>
+                  <button onClick={() => { setAiName(initialAiName); setEditingAiName(false); setSaveError(null) }} className="text-xs text-muted">
+                    取消
+                  </button>
+                </div>
+                {saveError && <p className="text-xs text-danger">{saveError}</p>}
               </div>
             ) : (
               <button onClick={() => setEditingAiName(true)} className="flex items-center gap-1 text-sm text-muted">

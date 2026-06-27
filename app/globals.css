@@ -46,15 +46,33 @@ html {
   height: 100%;
 }
 
+/* 可动画的渐变中心点坐标。布局：g1 暖橙左下 / g2 淡绿右中 / g3 淡紫中上 */
+@property --g1x { syntax: '<percentage>'; inherits: false; initial-value: 12%; }
+@property --g1y { syntax: '<percentage>'; inherits: false; initial-value: 62%; }
+@property --g2x { syntax: '<percentage>'; inherits: false; initial-value: 90%; }
+@property --g2y { syntax: '<percentage>'; inherits: false; initial-value: 55%; }
+@property --g3x { syntax: '<percentage>'; inherits: false; initial-value: 55%; }
+@property --g3y { syntax: '<percentage>'; inherits: false; initial-value: 28%; }
+
+@keyframes bgFloat {
+  0%   { --g1x: 12%; --g1y: 62%; --g2x: 90%; --g2y: 55%; --g3x: 55%; --g3y: 28%; }
+  33%  { --g1x: 15%; --g1y: 58%; --g2x: 86%; --g2y: 60%; --g3x: 58%; --g3y: 25%; }
+  66%  { --g1x: 10%; --g1y: 66%; --g2x: 92%; --g2y: 50%; --g3x: 52%; --g3y: 32%; }
+  100% { --g1x: 12%; --g1y: 62%; --g2x: 90%; --g2y: 55%; --g3x: 55%; --g3y: 28%; }
+}
+
 body {
   height: 100%;
-  /* 三色 Mesh 渐变背景（粉左、绿右、薰衣草中） */
-  background-color: #F3F2F8;
+  /* 三色 Mesh 渐变背景（暖粉橙左下、淡绿右、淡紫中），缓慢漂移。
+     注意：每条渐变的终止色必须是「同色 + alpha 0」，不要用 transparent——
+     transparent = rgba(0,0,0,0)，与彩色 lerp 会经过深灰过渡区，造成生硬边界 */
+  background-color: #FBF5F2;
   background-image:
-    radial-gradient(ellipse 65% 85% at 3% 48%,  rgba(255, 174, 158, 0.55) 0%, transparent 68%),
-    radial-gradient(ellipse 55% 65% at 97% 46%,  rgba(148, 208, 170, 0.50) 0%, transparent 68%),
-    radial-gradient(ellipse 75% 95% at 52% 52%,  rgba(197, 190, 225, 0.38) 0%, transparent 78%);
+    radial-gradient(ellipse 65% 80% at var(--g1x) var(--g1y), rgba(244, 188, 170, 0.95) 0%, rgba(244, 188, 170, 0) 55%),
+    radial-gradient(ellipse 60% 70% at var(--g2x) var(--g2y), rgba(180, 215, 200, 0.85) 0%, rgba(180, 215, 200, 0) 55%),
+    radial-gradient(ellipse 85% 95% at var(--g3x) var(--g3y), rgba(200, 185, 220, 0.80) 0%, rgba(200, 185, 220, 0) 60%);
   background-attachment: fixed;
+  animation: bgFloat 24s ease-in-out infinite;
   color: #2C2C2C;
 }
 
@@ -65,4 +83,23 @@ body {
 
 .h-screen-safe {
   height: 100dvh;
+}
+
+/* 聊天滚动区：细滚动条，半透明，不抢视觉 */
+.chat-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+}
+.chat-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.chat-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.chat-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.15);
+  border-radius: 3px;
+}
+.chat-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.25);
 }

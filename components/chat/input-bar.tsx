@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, type ChangeEvent, type FormEvent } from 'react'
+import { useRef, useEffect, type ChangeEvent, type FormEvent } from 'react'
 import { cn } from '@/lib/utils'
 
 interface Props {
@@ -13,6 +13,14 @@ interface Props {
 
 export function InputBar({ input, isLoading, aiName, onChange, onSubmit }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  /* 挂载时初始化高度，避免 rows={1} 在各浏览器中的差异 */
+  useEffect(() => {
+    const el = textareaRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px'
+  }, [])
 
   function handleChange(e: ChangeEvent<HTMLTextAreaElement>) {
     onChange(e)
@@ -36,12 +44,12 @@ export function InputBar({ input, isLoading, aiName, onChange, onSubmit }: Props
   return (
     <form
       onSubmit={onSubmit}
-      className="flex items-center gap-3 border-t border-border px-4 py-3"
+      className="flex items-center gap-2.5 p-5 sm:p-6"
     >
-      {/* 左侧 + 圆形按钮（占位，暂无功能） */}
+      {/* + 圆形按钮：h-10=40px */}
       <button
         type="button"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border text-muted transition-colors hover:border-text/30 hover:text-text"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border text-muted transition-colors hover:border-text/30 hover:text-text"
         tabIndex={-1}
         aria-hidden
       >
@@ -51,35 +59,37 @@ export function InputBar({ input, isLoading, aiName, onChange, onSubmit }: Props
         </svg>
       </button>
 
-      {/* 输入框 */}
-      <div className="relative flex-1">
-        <textarea
-          ref={textareaRef}
-          value={input}
-          onChange={handleChange}
-          onKeyDown={handleKeyDown}
-          placeholder={`和${aiName}说点什么…`}
-          maxLength={500}
-          disabled={isLoading}
-          rows={1}
-          className={cn(
-            'w-full resize-none rounded-2xl border border-border bg-raised px-4 py-2.5',
-            'text-[15px] text-text placeholder:text-muted/60 leading-relaxed',
-            'focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent/30',
-            'disabled:opacity-40 transition-all duration-200',
-            'max-h-[120px] overflow-y-auto',
-          )}
-        />
-      </div>
+      {/* 输入框：flex-1 直接作为 flex 子元素，min-h-10 保证最小 40px，无 wrapper */}
+      <textarea
+        ref={textareaRef}
+        value={input}
+        onChange={handleChange}
+        onKeyDown={handleKeyDown}
+        placeholder={`和${aiName}说点什么…`}
+        maxLength={500}
+        disabled={isLoading}
+        rows={1}
+        className={cn(
+          'flex-1 min-h-10 resize-none bg-black/5 px-4 py-2',
+          'rounded-xl sm:rounded-2xl',
+          'text-[15px] text-text placeholder:text-muted/70 leading-[1.6]',
+          'focus:outline-none focus:ring-2 focus:ring-black/10',
+          'disabled:opacity-40 transition-all duration-200',
+          'max-h-[120px] overflow-y-auto border-0',
+        )}
+      />
 
-      {/* 发送按钮（文字版，匹配截图） */}
+      {/* 发送按钮：h-10=40px */}
       <button
         type="submit"
         disabled={!canSend}
         className={cn(
-          'shrink-0 rounded-2xl px-4 py-2.5 text-sm font-medium transition-all duration-150',
-          'bg-[#3D3D3D] text-white',
-          canSend ? 'hover:opacity-85 active:scale-[0.97]' : 'opacity-35 cursor-not-allowed',
+          'flex h-10 shrink-0 items-center px-4 font-medium transition-all duration-150',
+          'rounded-xl sm:rounded-2xl text-sm',
+          canSend || isLoading
+            ? 'bg-[#3D3D3D] text-white'
+            : 'bg-black/10 text-muted cursor-not-allowed',
+          canSend && 'hover:opacity-85 active:scale-[0.97]',
         )}
       >
         {isLoading ? (

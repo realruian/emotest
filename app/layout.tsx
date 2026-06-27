@@ -33,7 +33,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-CN" className={`${notoSansSC.variable} h-full`}>
-      <body className="h-full bg-surface text-text antialiased font-sans">
+      <body className="h-full text-text antialiased font-sans">
         {children}
       </body>
     </html>

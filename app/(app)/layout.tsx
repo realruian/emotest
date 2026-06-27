@@ -1,15 +1,16 @@
 import Link from 'next/link'
+import { LiquidCard } from '@/components/ui/liquid-card'
 
-/* App 区域 layout：顶部导航 + 居中白色卡片 */
+/* App 区域 layout：顶部导航 + 液态玻璃卡片 */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex h-dvh flex-col overflow-hidden">
       {/* 顶部全局导航 */}
-      <header className="flex shrink-0 items-center justify-between px-10 py-5">
+      <header className="flex shrink-0 items-center justify-between px-5 py-4 sm:px-10 sm:py-5">
         <span className="select-none text-xs font-medium tracking-[0.3em] text-text/40">
           E M O T E S T
         </span>
-        <nav className="flex items-center gap-7">
+        <nav className="flex items-center gap-5 sm:gap-7">
           <Link
             href="/memory"
             className="text-sm text-muted transition-colors duration-150 hover:text-text"
@@ -25,14 +26,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </nav>
       </header>
 
-      {/* 居中白色卡片容器 */}
-      <main className="flex flex-1 items-center justify-center px-10 pb-10">
-        <div
-          className="w-full max-w-[640px] overflow-hidden rounded-3xl bg-surface shadow-[0_2px_32px_rgba(0,0,0,0.07)]"
-          style={{ height: 'calc(100dvh - 112px)' }}
-        >
+      {/* 液态玻璃卡片容器 */}
+      <main className="flex flex-1 min-h-0 flex-col items-center p-5 sm:p-14">
+        <LiquidCard className="flex w-full flex-1 min-h-0 max-w-[640px] rounded-[2rem] sm:rounded-[2.5rem] shadow-[0_12px_48px_rgba(0,0,0,0.10)]">
           {children}
-        </div>
+        </LiquidCard>
       </main>
     </div>
   )

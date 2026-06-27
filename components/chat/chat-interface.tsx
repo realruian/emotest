@@ -43,9 +43,8 @@ export function ChatInterface({ aiName, userNickname, initialMessages }: Props) 
     messages: initMsgs,
     onFinish() {
       sessionTurnRef.current += 1
-      if (sessionTurnRef.current % 5 === 0) {
-        extractMemory().catch(() => {})
-      }
+      /* 每轮都尝试提炼，由模型 should_save 决定是否落库；错误不静默 */
+      extractMemory().catch((e) => console.error('[extractMemory] 调用失败:', e))
       if (!isAtBottom) {
         setNewMsgCount((c) => c + 1)
       }
@@ -92,8 +91,17 @@ export function ChatInterface({ aiName, userNickname, initialMessages }: Props) 
 
   return (
     <div className="relative flex h-full flex-col">
-      {/* 消息列表 */}
-      <div ref={listRef} className="flex-1 overflow-y-auto px-6 py-6">
+      {/* 消息列表：顶部/底部渐隐遮罩，避免内容在卡片圆角处被硬切 */}
+      <div
+        ref={listRef}
+        className="chat-scroll flex-1 overflow-y-auto px-6 pt-8 pb-4"
+        style={{
+          maskImage:
+            'linear-gradient(to bottom, transparent 0, black 28px, black calc(100% - 16px), transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, transparent 0, black 28px, black calc(100% - 16px), transparent 100%)',
+        }}
+      >
         <MessageList
           messages={displayMessages}
           isLoading={isLoading}

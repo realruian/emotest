@@ -146,6 +146,7 @@ export function AuthForm() {
           placeholder="小敏"
           value={aiName}
           onChange={(e) => setAiName(e.target.value.slice(0, 10))}
+          onKeyDown={(e) => e.key === 'Enter' && setStep('onboarding-user-name')}
           className={cn(inputCls, 'text-center text-lg')}
           autoFocus
         />

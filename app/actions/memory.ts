@@ -6,12 +6,14 @@ import { extractModel } from '@/lib/ai/model'
 import { buildExtractionPrompt } from '@/lib/ai/prompts'
 import { createClient } from '@/lib/supabase/server'
 
-/* 记忆提炼结果 schema */
+/* 记忆提炼结果 schema。
+   - source_quote 允许 nullable：很多模型返回 null 而非省略，optional() 拒收会让整个 generateObject 抛错
+   - title/summary 长度放宽：模型偶尔超出，太严会全链路失败 */
 const MemorySchema = z.object({
   should_save: z.boolean(),
-  title: z.string().max(20),
-  summary: z.string().max(300),
-  source_quote: z.string().max(100).optional(),
+  title: z.string().max(50),
+  summary: z.string().max(500),
+  source_quote: z.string().max(200).nullable().optional(),
 })
 
 /**
@@ -19,39 +21,65 @@ const MemorySchema = z.object({
  * 由 chat-interface.tsx 在 onFinish 时调用
  */
 export async function extractMemory() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) {
+      console.error('[extractMemory] 无登录用户')
+      return
+    }
 
-  /* 取最近 10 条消息 */
-  const { data: recentMessages } = await supabase
-    .from('messages')
-    .select('role, content')
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
-    .limit(10)
+    /* 取最近 10 条消息 */
+    const { data: recentMessages, error: msgErr } = await supabase
+      .from('messages')
+      .select('role, content')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(10)
 
-  if (!recentMessages || recentMessages.length < 4) return  /* 消息太少不提炼 */
+    if (msgErr) {
+      console.error('[extractMemory] 读取消息失败:', msgErr)
+      return
+    }
+    if (!recentMessages || recentMessages.length < 2) {
+      console.log('[extractMemory] 消息不足，跳过', { count: recentMessages?.length ?? 0 })
+      return
+    }
 
-  const transcript = recentMessages
-    .reverse()
-    .map((m) => `${m.role === 'user' ? '用户' : 'AI'}：${m.content}`)
-    .join('\n')
+    const transcript = recentMessages
+      .reverse()
+      .map((m) => `${m.role === 'user' ? '用户' : 'AI'}：${m.content}`)
+      .join('\n')
 
-  const { object } = await generateObject({
-    model: extractModel,
-    schema: MemorySchema,
-    prompt: buildExtractionPrompt(transcript),
-  })
+    const { object } = await generateObject({
+      model: extractModel,
+      schema: MemorySchema,
+      prompt: buildExtractionPrompt(transcript),
+    })
 
-  if (!object.should_save) return
+    console.log('[extractMemory] 模型返回:', object)
 
-  await supabase.from('memories').insert({
-    user_id: user.id,
-    title: object.title,
-    summary: object.summary,
-    source_quote: object.source_quote ?? null,
-  })
+    if (!object.should_save) {
+      console.log('[extractMemory] 模型判定无需保存')
+      return
+    }
+
+    const { error: insertError } = await supabase.from('memories').insert({
+      user_id: user.id,
+      title: object.title,
+      summary: object.summary,
+      source_quote: object.source_quote ?? null,
+    })
+
+    if (insertError) {
+      console.error('[extractMemory] 写入数据库失败:', insertError)
+    } else {
+      console.log('[extractMemory] 已保存:', object.title)
+    }
+  } catch (e) {
+    /* 不再静默吞错 */
+    console.error('[extractMemory] 异常:', e)
+  }
 }
 
 /* ── 记忆的 CRUD 操作（供记忆档案页调用） ── */
