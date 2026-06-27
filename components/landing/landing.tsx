@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { LiquidCard } from '@/components/ui/liquid-card'
 import { FadeIn } from './fade-in'
+import { Typewriter } from './typewriter'
 
 /**
  * EMOTEST 官网落地页
@@ -270,7 +271,7 @@ function ProductPreviewSection({
                   </span>
                   <div className="mt-3 space-y-2">
                     <ChatBubble role="ai">
-                      好久没聊了，最近还在加班吗？身体撑得住吗？
+                      <Typewriter text="好久没聊了，最近还在加班吗？身体撑得住吗？" />
                     </ChatBubble>
                   </div>
                 </div>

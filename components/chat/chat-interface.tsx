@@ -175,13 +175,11 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
         onClick={() => setShowClearConfirm(true)}
         aria-label="清除聊天记录"
         title="清除聊天记录"
-        className="absolute top-5 right-5 sm:top-6 sm:right-6 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-border text-muted transition-colors duration-micro ease-soft hover:border-danger/30 hover:text-danger"
+        className="absolute top-5 right-5 sm:top-6 sm:right-6 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-white/40 border border-border text-muted transition-colors duration-micro ease-soft hover:bg-white/60 hover:border-danger/30 hover:text-danger"
       >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <polyline points="3 6 5 6 21 6" />
-          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-          <path d="M10 11v6M14 11v6" />
-          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <line x1="6" y1="6" x2="18" y2="18" />
+          <line x1="6" y1="18" x2="18" y2="6" />
         </svg>
       </button>
 
