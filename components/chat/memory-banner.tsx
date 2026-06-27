@@ -36,11 +36,19 @@ export function MemoryBanner({ title, duration = 3500, onClose }: Props) {
   return (
     <div
       className={cn(
-        'pointer-events-none absolute inset-x-4 top-3 z-20 flex justify-center transition-all duration-300',
-        phase === 'enter' && 'opacity-0 -translate-y-2',
-        phase === 'visible' && 'opacity-100 translate-y-0',
-        phase === 'exit' && 'opacity-0 -translate-y-2',
+        'pointer-events-none absolute inset-x-4 top-3 z-20 flex justify-center transition-all',
+        phase === 'enter' && 'opacity-0 -translate-y-3 scale-95',
+        phase === 'visible' && 'opacity-100 translate-y-0 scale-100',
+        phase === 'exit' && 'opacity-0 -translate-y-2 scale-95',
       )}
+      style={{
+        transitionDuration: phase === 'exit' ? '260ms' : '420ms',
+        transitionTimingFunction:
+          phase === 'exit'
+            ? 'cubic-bezier(0.4, 0, 1, 1)'
+            : /* 进场带轻微 overshoot 的 spring */
+              'cubic-bezier(0.34, 1.56, 0.64, 1)',
+      }}
     >
       <div className="pointer-events-auto flex items-center gap-2 rounded-full bg-white/70 px-4 py-1.5 backdrop-blur-sm ring-1 ring-inset ring-black/5 shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
         <span className="text-[13px] text-text">我记住了你说的话 ✨</span>

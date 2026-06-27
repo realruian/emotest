@@ -26,6 +26,22 @@ export function MemoryList({ initialMemories, initialHasMore }: Props) {
     setHasMore(initialHasMore)
   }, [initialMemories, initialHasMore])
 
+  /* 处理从聊天 chip 跳转过来的 hash：滚动定位 + 短暂高亮 */
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const hash = window.location.hash
+    if (!hash) return
+    /* 微小延迟等列表渲染完毕 */
+    const t = setTimeout(() => {
+      const el = document.getElementById(hash.slice(1))
+      if (!el) return
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      el.classList.add('memory-flash')
+      setTimeout(() => el.classList.remove('memory-flash'), 2100)
+    }, 50)
+    return () => clearTimeout(t)
+  }, [list])
+
   /* 触底加载更多：sentinel 进入视口时拉下一页 */
   useEffect(() => {
     if (!hasMore || loading) return

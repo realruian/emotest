@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 
 interface Message {
@@ -174,25 +175,28 @@ function AiBubble({
   const validRefs = refs.filter((id) => memoryMap?.[id])
 
   return (
-    <div className="flex max-w-[80%] items-start gap-3">
+    <div className="group/bubble flex max-w-[80%] items-start gap-3">
       {showAvatar ? (
         <AiAvatar name={aiName} />
       ) : (
         <span className="mt-0.5 h-6 w-6 shrink-0" />
       )}
       <div className="flex flex-col gap-1.5">
-        <p className="text-[15px] text-ai-text leading-relaxed whitespace-pre-wrap">
-          {clean}
-          {streaming && <span className="streaming-cursor" aria-hidden>▌</span>}
-        </p>
+        <div className="relative">
+          <p className="text-[15px] text-ai-text leading-relaxed whitespace-pre-wrap">
+            {clean}
+            {streaming && <span className="streaming-cursor" aria-hidden>▌</span>}
+          </p>
+          {!streaming && clean && <CopyButton text={clean} />}
+        </div>
         {validRefs.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {validRefs.map((id) => (
               <Link
                 key={id}
-                href="/memory"
+                href={`/memory#mem-${id}`}
                 className={cn(
-                  'inline-flex items-center gap-1 rounded-full bg-memory/10 px-2.5 py-0.5',
+                  'chip-enter inline-flex items-center gap-1 rounded-full bg-memory/10 px-2.5 py-0.5',
                   'text-[11px] text-memory ring-1 ring-inset ring-memory/20',
                   'transition-colors hover:bg-memory/15',
                 )}
@@ -208,11 +212,46 @@ function AiBubble({
   )
 }
 
-function UserBubble({ children }: { children: React.ReactNode }) {
+function UserBubble({ children }: { children: string }) {
   return (
-    <div className="max-w-[78%] rounded-[1.4rem] bg-user px-4 py-2.5 text-[15px] text-white leading-relaxed whitespace-pre-wrap">
-      {children}
+    <div className="group/bubble relative max-w-[78%]">
+      <div className="rounded-[1.4rem] bg-user px-4 py-2.5 text-[15px] text-white leading-relaxed whitespace-pre-wrap">
+        {children}
+      </div>
+      <CopyButton text={children} variant="onDark" />
     </div>
+  )
+}
+
+/* hover/长按显示的复制按钮。沿用胶囊小圆形；onDark 模式给用户气泡用 */
+function CopyButton({ text, variant = 'onLight' }: { text: string; variant?: 'onLight' | 'onDark' }) {
+  async function handleCopy(e: React.MouseEvent) {
+    e.stopPropagation()
+    try {
+      await navigator.clipboard.writeText(text)
+      toast.success('已复制')
+    } catch {
+      toast.error('复制失败')
+    }
+  }
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      aria-label="复制消息"
+      className={cn(
+        'absolute -bottom-2 right-0 flex h-6 w-6 items-center justify-center rounded-full',
+        'opacity-0 transition-opacity duration-150 group-hover/bubble:opacity-100 focus:opacity-100',
+        variant === 'onLight'
+          ? 'bg-white/80 text-text/70 ring-1 ring-inset ring-black/5 shadow-[0_2px_8px_rgba(0,0,0,0.06)] hover:text-text'
+          : 'bg-white/95 text-text/70 ring-1 ring-inset ring-black/5 shadow-[0_2px_8px_rgba(0,0,0,0.10)] hover:text-text',
+      )}
+    >
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </svg>
+    </button>
   )
 }
 

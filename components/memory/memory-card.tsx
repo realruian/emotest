@@ -56,7 +56,7 @@ export function MemoryCard({ memory, onDeleted, onUpdated }: Props) {
 
   return (
     <>
-      <div className="px-4 py-4">
+      <div id={`mem-${memory.id}`} className="px-4 py-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">

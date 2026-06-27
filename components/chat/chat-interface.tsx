@@ -45,7 +45,7 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
 
   const initMsgs = useMemo(() => toUIMessages(initialMessages), [])  // eslint-disable-line
 
-  const { messages, sendMessage, status } = useChat({
+  const { messages, sendMessage, status, stop } = useChat({
     transport: new TextStreamChatTransport({ api: '/api/chat' }),
     messages: initMsgs,
     onError(err) {
@@ -169,6 +169,7 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
         aiName={aiName}
         onChange={handleChange}
         onSubmit={handleSubmit}
+        onStop={stop}
       />
     </div>
   )

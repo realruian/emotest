@@ -9,9 +9,11 @@ interface Props {
   aiName: string
   onChange: (e: ChangeEvent<HTMLTextAreaElement>) => void
   onSubmit: (e: FormEvent<HTMLFormElement>) => void
+  /* 流式中点这个停止生成 */
+  onStop?: () => void
 }
 
-export function InputBar({ input, isLoading, aiName, onChange, onSubmit }: Props) {
+export function InputBar({ input, isLoading, aiName, onChange, onSubmit, onStop }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   /* 挂载时初始化高度，避免 rows={1} 在各浏览器中的差异 */
@@ -79,33 +81,51 @@ export function InputBar({ input, isLoading, aiName, onChange, onSubmit }: Props
         )}
       />
 
-      {/* 发送按钮：h-10=40px */}
-      <button
-        type="submit"
-        disabled={!canSend}
-        className={cn(
-          'flex h-10 shrink-0 items-center px-4 font-medium transition-all duration-150',
-          'rounded-xl sm:rounded-2xl text-sm',
-          canSend || isLoading
-            ? 'bg-[#3D3D3D] text-white'
-            : 'bg-black/10 text-muted cursor-not-allowed',
-          canSend && 'hover:opacity-85 active:scale-[0.97]',
-        )}
-      >
-        {isLoading ? (
-          <span className="flex items-center gap-1">
-            {[0, 1, 2].map((i) => (
-              <span
-                key={i}
-                className="h-1.5 w-1.5 rounded-full bg-current animate-bounce"
-                style={{ animationDelay: `${i * 0.15}s` }}
-              />
-            ))}
+      {/* 发送/停止按钮：流式中变成停止；提交按钮和停止按钮分离避免 type 冲突 */}
+      {isLoading && onStop ? (
+        <button
+          type="button"
+          onClick={onStop}
+          aria-label="停止生成"
+          className={cn(
+            'flex h-10 shrink-0 items-center justify-center px-4 transition-all duration-150',
+            'rounded-xl sm:rounded-2xl text-sm',
+            'bg-[#3D3D3D] text-white hover:opacity-85 active:scale-[0.97]',
+          )}
+        >
+          {/* 实心方块图标 + 文字 */}
+          <span className="flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-[2px] bg-current" />
+            <span className="text-[13px]">停止</span>
           </span>
-        ) : (
-          '发送'
-        )}
-      </button>
+        </button>
+      ) : (
+        <button
+          type="submit"
+          disabled={!canSend}
+          className={cn(
+            'flex h-10 shrink-0 items-center px-4 font-medium transition-all duration-150',
+            'rounded-xl sm:rounded-2xl text-sm',
+            canSend
+              ? 'bg-[#3D3D3D] text-white hover:opacity-85 active:scale-[0.97]'
+              : 'bg-black/10 text-muted cursor-not-allowed',
+          )}
+        >
+          {isLoading ? (
+            <span className="flex items-center gap-1">
+              {[0, 1, 2].map((i) => (
+                <span
+                  key={i}
+                  className="h-1.5 w-1.5 rounded-full bg-current animate-bounce"
+                  style={{ animationDelay: `${i * 0.15}s` }}
+                />
+              ))}
+            </span>
+          ) : (
+            '发送'
+          )}
+        </button>
+      )}
     </form>
   )
 }
