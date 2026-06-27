@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase/client'
 import { Switch } from '@/components/ui/switch'
 import { clearAllMessages } from '@/app/actions/chat'
-import type { AiPersona } from '@/lib/types'
+import type { AiGender, AiPersona } from '@/lib/types'
 
 const PERSONA_OPTIONS: Array<{ value: AiPersona; label: string; hint: string }> = [
   { value: 'gentle', label: '温柔', hint: '话尾留余、不堆表情' },
@@ -15,12 +15,20 @@ const PERSONA_OPTIONS: Array<{ value: AiPersona; label: string; hint: string }> 
   { value: 'crisp', label: '干练', hint: '直接给建议、不绕弯' },
 ]
 
+const GENDER_OPTIONS: Array<{ value: AiGender; label: string }> = [
+  { value: 'unspecified', label: '不指定' },
+  { value: 'female', label: '女' },
+  { value: 'male', label: '男' },
+]
+
 interface Props {
   aiName: string
   nickname: string | null
   memoryEnabled: boolean
   aboutMe: string
   aiPersona: AiPersona
+  aiGender: AiGender
+  aiCustom: string
   email: string
 }
 
@@ -30,6 +38,8 @@ export function SettingsClient({
   memoryEnabled: initialMemoryEnabled,
   aboutMe: initialAboutMe,
   aiPersona: initialAiPersona,
+  aiGender: initialAiGender,
+  aiCustom: initialAiCustom,
   email,
 }: Props) {
   const router = useRouter()
@@ -41,6 +51,10 @@ export function SettingsClient({
   const [aboutMeSaving, setAboutMeSaving] = useState(false)
   const aboutMeDirty = aboutMe !== initialAboutMe
   const [aiPersona, setAiPersona] = useState<AiPersona>(initialAiPersona)
+  const [aiGender, setAiGender] = useState<AiGender>(initialAiGender)
+  const [aiCustom, setAiCustom] = useState(initialAiCustom)
+  const [aiCustomSaving, setAiCustomSaving] = useState(false)
+  const aiCustomDirty = aiCustom !== initialAiCustom
   const [editingAiName, setEditingAiName] = useState(false)
   const [saving, setSaving] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
@@ -48,6 +62,55 @@ export function SettingsClient({
   const [isPending, startTransition] = useTransition()
   const [showClearConfirm, setShowClearConfirm] = useState(false)
   const [clearing, setClearing] = useState(false)
+
+  async function changeGender(next: AiGender) {
+    if (next === aiGender) return
+    const prev = aiGender
+    setAiGender(next)
+    try {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('no-user')
+      const { data, error } = await supabase
+        .from('user_profiles')
+        .upsert(
+          { id: user.id, ai_gender: next },
+          { onConflict: 'id' },
+        )
+        .select('ai_gender')
+      if (error) throw error
+      if (!data || data.length === 0) throw new Error('no-row-affected')
+      router.refresh()
+    } catch (e) {
+      console.error('[changeGender] 失败:', e)
+      setAiGender(prev)
+      toast.error('保存失败')
+    }
+  }
+
+  async function saveAiCustom() {
+    setAiCustomSaving(true)
+    try {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('no-user')
+      const trimmed = aiCustom.trim()
+      const { data, error } = await supabase
+        .from('user_profiles')
+        .upsert(
+          { id: user.id, ai_custom_prompt: trimmed },
+          { onConflict: 'id' },
+        )
+        .select('ai_custom_prompt')
+      if (error) throw error
+      if (!data || data.length === 0) throw new Error('no-row-affected')
+      toast.success('已保存')
+      router.refresh()
+    } catch (e) {
+      console.error('[saveAiCustom] 失败:', e)
+      toast.error('保存失败，请重试')
+    } finally {
+      setAiCustomSaving(false)
+    }
+  }
 
   async function changePersona(next: AiPersona) {
     if (next === aiPersona) return
@@ -271,35 +334,85 @@ export function SettingsClient({
           </div>
         </div>
 
-        {/* AI 基调：4 选 1，点 chip 即时保存 */}
+        {/* AI 人设：性别 + 基调 + 自定义补充 */}
         <div className={sectionCls}>
-          <div className="px-5 py-4 space-y-3">
+          <div className="px-5 py-4 space-y-5">
             <div>
-              <span className={labelCls}>{aiName} 的基调</span>
+              <span className={labelCls}>{aiName} 的人设</span>
               <p className="text-xs text-muted mt-0.5">
-                决定 ta 说话的节奏和语气，随时可以换。
+                决定 ta 是谁、说话的节奏和语气，随时可以换。
               </p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {PERSONA_OPTIONS.map(({ value, label, hint }) => {
-                const active = aiPersona === value
-                return (
-                  <button
-                    key={value}
-                    onClick={() => changePersona(value)}
-                    className={`flex flex-col items-start gap-0.5 rounded-2xl px-4 py-2.5 text-left transition-all duration-small ease-soft ${
-                      active
-                        ? 'bg-[#3D3E4C] text-white ring-1 ring-inset ring-transparent shadow-[0_4px_14px_rgba(61,62,76,0.18)]'
-                        : 'bg-white/60 text-text ring-1 ring-inset ring-black/[0.06] hover:bg-white/85'
-                    }`}
-                  >
-                    <span className="text-sm font-medium">{label}</span>
-                    <span className={`text-[11px] ${active ? 'text-white/70' : 'text-muted'}`}>
-                      {hint}
-                    </span>
-                  </button>
-                )
-              })}
+
+            {/* 性别 */}
+            <div className="space-y-2">
+              <p className="text-[11px] font-medium tracking-[0.2em] text-text/45">性别</p>
+              <div className="flex flex-wrap gap-2">
+                {GENDER_OPTIONS.map(({ value, label }) => {
+                  const active = aiGender === value
+                  return (
+                    <button
+                      key={value}
+                      onClick={() => changeGender(value)}
+                      className={`rounded-full px-4 py-1.5 text-sm transition-all duration-small ease-soft ${
+                        active
+                          ? 'bg-[#3D3E4C] text-white shadow-[0_4px_14px_rgba(61,62,76,0.18)]'
+                          : 'bg-white/60 text-text ring-1 ring-inset ring-black/[0.06] hover:bg-white/85'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* 基调 */}
+            <div className="space-y-2">
+              <p className="text-[11px] font-medium tracking-[0.2em] text-text/45">基调</p>
+              <div className="flex flex-wrap gap-2">
+                {PERSONA_OPTIONS.map(({ value, label, hint }) => {
+                  const active = aiPersona === value
+                  return (
+                    <button
+                      key={value}
+                      onClick={() => changePersona(value)}
+                      className={`flex flex-col items-start gap-0.5 rounded-2xl px-4 py-2.5 text-left transition-all duration-small ease-soft ${
+                        active
+                          ? 'bg-[#3D3E4C] text-white shadow-[0_4px_14px_rgba(61,62,76,0.18)]'
+                          : 'bg-white/60 text-text ring-1 ring-inset ring-black/[0.06] hover:bg-white/85'
+                      }`}
+                    >
+                      <span className="text-sm font-medium">{label}</span>
+                      <span className={`text-[11px] ${active ? 'text-white/70' : 'text-muted'}`}>
+                        {hint}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* 自定义补充 */}
+            <div className="space-y-2">
+              <p className="text-[11px] font-medium tracking-[0.2em] text-text/45">其他</p>
+              <textarea
+                value={aiCustom}
+                onChange={(e) => setAiCustom(e.target.value.slice(0, 200))}
+                placeholder='例如：喜欢叫我"宝贝"，不要叫"亲爱的"。'
+                rows={2}
+                className="w-full resize-none rounded-xl bg-white/60 px-3.5 py-2.5 text-[14px] text-text placeholder:text-muted/60 ring-1 ring-inset ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#3D3E4C]/30 transition-all duration-small ease-soft"
+              />
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] text-muted">{aiCustom.length}/200</span>
+                <button
+                  onClick={saveAiCustom}
+                  disabled={!aiCustomDirty || aiCustomSaving}
+                  className="rounded-full bg-[#3D3E4C] px-4 py-1.5 text-xs font-medium text-white disabled:opacity-40 transition-opacity duration-micro hover:opacity-90"
+                >
+                  {aiCustomSaving ? '保存中…' : '保存'}
+                </button>
+              </div>
             </div>
           </div>
         </div>

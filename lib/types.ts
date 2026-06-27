@@ -21,6 +21,7 @@ export interface Memory {
 }
 
 export type AiPersona = 'gentle' | 'calm' | 'lively' | 'crisp'
+export type AiGender = 'male' | 'female' | 'unspecified'
 
 export interface UserProfile {
   id: string
@@ -29,5 +30,7 @@ export interface UserProfile {
   memory_enabled: boolean
   about_me: string | null
   ai_persona: AiPersona
+  ai_gender: AiGender
+  ai_custom_prompt: string | null
   created_at: string
 }

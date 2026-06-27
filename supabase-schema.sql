@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS public.user_profiles (
   memory_enabled BOOLEAN NOT NULL DEFAULT true,
   about_me TEXT DEFAULT '',
   ai_persona TEXT NOT NULL DEFAULT 'gentle' CHECK (ai_persona IN ('gentle','calm','lively','crisp')),
+  ai_gender TEXT NOT NULL DEFAULT 'unspecified' CHECK (ai_gender IN ('male','female','unspecified')),
+  ai_custom_prompt TEXT DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -19,6 +21,10 @@ ALTER TABLE public.user_profiles
   ADD COLUMN IF NOT EXISTS about_me TEXT DEFAULT '';
 ALTER TABLE public.user_profiles
   ADD COLUMN IF NOT EXISTS ai_persona TEXT NOT NULL DEFAULT 'gentle';
+ALTER TABLE public.user_profiles
+  ADD COLUMN IF NOT EXISTS ai_gender TEXT NOT NULL DEFAULT 'unspecified';
+ALTER TABLE public.user_profiles
+  ADD COLUMN IF NOT EXISTS ai_custom_prompt TEXT DEFAULT '';
 
 -- 聊天消息表
 CREATE TABLE IF NOT EXISTS public.messages (

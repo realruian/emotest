@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { LiquidCard } from '@/components/ui/liquid-card'
 import { FadeIn } from './fade-in'
@@ -6,7 +7,7 @@ import { FadeIn } from './fade-in'
 /**
  * EMOTEST 官网落地页
  * 结构：TopNav + Hero + 隐私承诺 + 产品预览（中段 CTA） + 核心特性 + 竞品对比
- *      + 情感独白 + FAQ + 终态 CTA + Footer
+ *      + 用户证言 + 情感独白 + FAQ + 终态 CTA + Footer
  * 沿用产品设计语言：mesh 背景、液态玻璃卡片、胶囊深灰 CTA、Noto Sans SC
  */
 export function Landing({ isAuthed = false }: { isAuthed?: boolean }) {
@@ -21,6 +22,7 @@ export function Landing({ isAuthed = false }: { isAuthed?: boolean }) {
         <ProductPreviewSection isAuthed={isAuthed} ctaHref={ctaHref} />
         <FeaturesSection />
         <ComparisonSection />
+        <TestimonialsSection />
         <EmotionalSection />
         <FaqSection />
         <FinalCtaSection isAuthed={isAuthed} ctaHref={ctaHref} />
