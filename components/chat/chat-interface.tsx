@@ -167,15 +167,17 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
       {/* 记忆写入提示条幅 */}
       <MemoryBanner title={savedMemoryTitle} onClose={() => setSavedMemoryTitle(null)} />
 
-      {/* 卡片右上角：清除聊天记录按钮 */}
+      {/* 卡片右上角：清除聊天记录按钮
+          top/right 用 5/6（窄屏 20px / 宽屏 24px）= InputBar 的 p-5 sm:p-6，
+          确保按钮距离上 / 右两边的间距 == 下方加号/发送按钮距离左 / 右两边的间距 */}
       <button
         type="button"
         onClick={() => setShowClearConfirm(true)}
         aria-label="清除聊天记录"
         title="清除聊天记录"
-        className="absolute top-3 right-3 z-30 flex h-8 w-8 items-center justify-center rounded-full text-text/40 transition-colors duration-micro ease-soft hover:text-danger hover:bg-white/40"
+        className="absolute top-5 right-5 sm:top-6 sm:right-6 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-border text-muted transition-colors duration-micro ease-soft hover:border-danger/30 hover:text-danger"
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <polyline points="3 6 5 6 21 6" />
           <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
           <path d="M10 11v6M14 11v6" />

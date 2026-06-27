@@ -80,7 +80,8 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
         E M O T E S T
       </FadeIn>
 
-      <FadeIn delay={100} className="mt-8 max-w-4xl text-center" as="h1">
+      {/* 主标题：单字 stagger 浮现，每字 70ms 延迟；保留 bg-clip-text 渐变（子 span inherit） */}
+      <h1 className="mt-8 max-w-4xl text-center" aria-label="一个会记得你说过的话的朋友">
         <span
           className="block text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.15] tracking-tight bg-clip-text text-transparent"
           style={{
@@ -89,9 +90,18 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
             textWrap: 'balance' as never,
           }}
         >
-          一个会记得你说过的话的朋友
+          {Array.from('一个会记得你说过的话的朋友').map((ch, i) => (
+            <span
+              key={i}
+              aria-hidden
+              className="hero-char"
+              style={{ animationDelay: `${200 + i * 70}ms` }}
+            >
+              {ch}
+            </span>
+          ))}
         </span>
-      </FadeIn>
+      </h1>
 
       <FadeIn
         delay={250}
@@ -106,7 +116,7 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
       <FadeIn delay={400} className="mt-12 flex flex-col items-center gap-4">
         <Link
           href={ctaHref}
-          className="rounded-full bg-cta px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
+          className="cta-breathe rounded-full bg-cta px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
         >
           {isAuthed ? '继续对话' : '进入产品 →'}
         </Link>
@@ -299,7 +309,7 @@ function ProductPreviewSection({
         <FadeIn delay={500} className="mt-12 flex justify-center">
           <Link
             href={ctaHref}
-            className="rounded-full bg-cta px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
+            className="cta-breathe rounded-full bg-cta px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
           >
             {isAuthed ? '继续对话' : '试试看 →'}
           </Link>
@@ -832,7 +842,7 @@ function FinalCtaSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: st
         <FadeIn delay={300}>
           <Link
             href={ctaHref}
-            className="mt-10 inline-block rounded-full bg-cta px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
+            className="cta-breathe mt-10 inline-block rounded-full bg-cta px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
           >
             {isAuthed ? '继续对话' : '进入产品 →'}
           </Link>
