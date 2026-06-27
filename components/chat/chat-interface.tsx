@@ -175,7 +175,7 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
         onClick={() => setShowClearConfirm(true)}
         aria-label="清除聊天记录"
         title="清除聊天记录"
-        className="absolute top-5 right-5 sm:top-6 sm:right-6 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-white/40 border border-border text-muted transition-colors duration-micro ease-soft hover:bg-white/60 hover:border-danger/30 hover:text-danger"
+        className="absolute top-5 right-5 sm:top-6 sm:right-6 z-30 flex h-10 w-10 items-center justify-center rounded-full bg-white/40 border border-border text-muted transition-colors duration-micro ease-soft hover:bg-white/55"
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <line x1="6" y1="6" x2="18" y2="18" />

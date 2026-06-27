@@ -32,19 +32,6 @@ export function InputBar({ input, isLoading, aiName, onChange, onSubmit, onStop 
       onSubmit={onSubmit}
       className="flex items-center gap-2.5 p-5 sm:p-6"
     >
-      {/* + 圆形按钮：h-10=40px */}
-      <button
-        type="button"
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border text-muted transition-colors hover:border-text/30 hover:text-text"
-        tabIndex={-1}
-        aria-hidden
-      >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-          <line x1="12" y1="5" x2="12" y2="19" />
-          <line x1="5" y1="12" x2="19" y2="12" />
-        </svg>
-      </button>
-
       {/* 输入框：固定单行高度 h-10，长内容内部水平滚动，不自动撑高 */}
       <textarea
         ref={textareaRef}
