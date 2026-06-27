@@ -54,32 +54,35 @@ function dayLabel(iso: string): string {
   return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`
 }
 
-/* 时段化开场白：4 档，每档多个备选，进入页面时随机选一句，避免每次都一样 */
+/* 时段化开场白：4 档，每档多句备选。
+   模板占位：
+     {NB} = 昵称在开头（「XX，」），无昵称时空
+     {NA} = 昵称跟在句中或尾（「，XX」），无昵称时空 */
 type Greeting = { primary: string; sub: string }
 
 const GREETINGS_MORNING: Greeting[] = [
-  { primary: '早上好{n}。', sub: '新的一天，慢慢开始。' },
-  { primary: '嗯，醒了啊{n}。', sub: '今天有什么打算吗？' },
-  { primary: '早安{n}。', sub: '昨晚睡得还好吗？' },
-  { primary: '{n}，早。', sub: '今天想从哪儿聊起？' },
+  { primary: '{NB}早安呀。', sub: '新的一天，慢慢开始。' },
+  { primary: '{NB}早。', sub: '睡得还好吗？' },
+  { primary: '嗨{NA}。', sub: '今天打算做点什么？' },
+  { primary: '{NB}起床啦。', sub: '我在。' },
 ]
 const GREETINGS_DAY: Greeting[] = [
-  { primary: '嗯{n}。', sub: '今天还顺利吗？' },
-  { primary: '嗨{n}。', sub: '在忙什么呢？' },
-  { primary: '你来啦{n}。', sub: '今天怎么样？' },
-  { primary: '嗯{n}。', sub: '想说点什么，我都听着。' },
+  { primary: '{NB}你来啦。', sub: '今天怎么样？' },
+  { primary: '嗯{NA}。', sub: '想说点什么，我都听着。' },
+  { primary: '嗨{NA}。', sub: '在忙什么呢？' },
+  { primary: '{NB}中午好。', sub: '吃了什么？' },
 ]
 const GREETINGS_EVENING: Greeting[] = [
-  { primary: '晚上好{n}。', sub: '今天累不累？' },
-  { primary: '你回来啦{n}。', sub: '晚饭吃了吗？' },
-  { primary: '嗨{n}。', sub: '今天过得怎么样？' },
-  { primary: '嗯{n}。', sub: '想找我聊聊吗？' },
+  { primary: '{NB}你回来啦。', sub: '今天累不累？' },
+  { primary: '晚上好{NA}。', sub: '晚饭吃了吗？' },
+  { primary: '嗨{NA}。', sub: '今天过得怎么样？' },
+  { primary: '{NB}今天辛苦啦。', sub: '想跟我聊聊吗？' },
 ]
 const GREETINGS_NIGHT: Greeting[] = [
-  { primary: '嗯，还醒着{p}。', sub: '想聊聊吗？我在。' },
-  { primary: '夜深了{n}。', sub: '睡不着吗？' },
-  { primary: '{n}，这么晚了。', sub: '有什么放不下的事？' },
-  { primary: '嗨{n}。', sub: '今天还撑得住吗？' },
+  { primary: '{NB}还醒着呢。', sub: '想聊聊吗？我在。' },
+  { primary: '夜深了{NA}。', sub: '睡不着吗？' },
+  { primary: '{NB}这么晚啦。', sub: '有什么放不下的事？' },
+  { primary: '嗨{NA}。', sub: '今天还撑得住吗？' },
 ]
 
 function pickGreeting(nickname: string | null): Greeting {
@@ -93,11 +96,11 @@ function pickGreeting(nickname: string | null): Greeting {
           ? GREETINGS_EVENING
           : GREETINGS_NIGHT
   const picked = pool[Math.floor(Math.random() * pool.length)]
-  /* {n} = 昵称（前置逗号）；{p} = 有昵称时附加「呢」语气词 */
-  const n = nickname ? `，${nickname}` : ''
-  const p = nickname ? `呢${n}` : '呢'
+  /* 有昵称时：NB = "XX，"  NA = "，XX"；没昵称两个都为空，句子退化为通用版本 */
+  const NB = nickname ? `${nickname}，` : ''
+  const NA = nickname ? `，${nickname}` : ''
   return {
-    primary: picked.primary.replace('{n}', n).replace('{p}', p),
+    primary: picked.primary.replace('{NB}', NB).replace('{NA}', NA),
     sub: picked.sub,
   }
 }
