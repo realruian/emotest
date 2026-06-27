@@ -12,17 +12,26 @@ import { extractMemory } from '@/app/actions/memory'
 interface Props {
   aiName: string
   userNickname: string | null
-  initialMessages: Array<{ role: 'user' | 'assistant'; content: string }>
+  initialMessages: Array<{ role: 'user' | 'assistant'; content: string; createdAt?: string }>
   /* 记忆 id → 标题的映射，供 AiBubble 渲染「想起了·X」chip */
   memoryMap: Record<string, string>
 }
 
-function toUIMessages(msgs: Array<{ role: 'user' | 'assistant'; content: string }>): UIMessage[] {
-  return msgs.map((msg) => ({
-    id: generateId(),
-    role: msg.role,
-    parts: [{ type: 'text' as const, text: msg.content }],
-  }))
+/* 把 server 端的历史消息转换为 UIMessage，同时建立 id → createdAt 映射 */
+function toUIMessages(
+  msgs: Array<{ role: 'user' | 'assistant'; content: string; createdAt?: string }>,
+): { ui: UIMessage[]; createdAtMap: Record<string, string> } {
+  const createdAtMap: Record<string, string> = {}
+  const ui = msgs.map((msg) => {
+    const id = generateId()
+    if (msg.createdAt) createdAtMap[id] = msg.createdAt
+    return {
+      id,
+      role: msg.role,
+      parts: [{ type: 'text' as const, text: msg.content }],
+    } as UIMessage
+  })
+  return { ui, createdAtMap }
 }
 
 function extractText(msg: UIMessage): string {
@@ -43,7 +52,10 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
   const bannerShownRef = useRef(false)
   const [savedMemoryTitle, setSavedMemoryTitle] = useState<string | null>(null)
 
-  const initMsgs = useMemo(() => toUIMessages(initialMessages), [])  // eslint-disable-line
+  const { ui: initMsgs, createdAtMap: initialCreatedAtMap } = useMemo(
+    () => toUIMessages(initialMessages),
+    [],  // eslint-disable-line
+  )
 
   const { messages, sendMessage, status, stop } = useChat({
     transport: new TextStreamChatTransport({ api: '/api/chat' }),
@@ -75,7 +87,13 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
     .filter((m): m is UIMessage & { role: 'user' | 'assistant' } =>
       m.role === 'user' || m.role === 'assistant'
     )
-    .map((m) => ({ id: m.id, role: m.role, content: extractText(m) }))
+    .map((m) => ({
+      id: m.id,
+      role: m.role,
+      content: extractText(m),
+      /* 新消息没有 createdAt 视为今天；老消息用 initialCreatedAtMap 查 */
+      createdAt: initialCreatedAtMap[m.id] ?? null,
+    }))
 
   /* 流式中的最后一条 AI 消息 id（用于在该气泡末尾显示闪烁光标） */
   const lastMsg = displayMessages[displayMessages.length - 1]

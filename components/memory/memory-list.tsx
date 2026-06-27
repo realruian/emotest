@@ -6,6 +6,22 @@ import type { Memory } from '@/lib/types'
 import { MemoryCard } from './memory-card'
 import { loadMoreMemories } from '@/app/actions/memory'
 
+/* 按 created_at 划分时间组：今天 / 本周 / 本月 / 更早 */
+function groupOf(iso: string): '今天' | '本周' | '本月' | '更早' {
+  const d = new Date(iso)
+  const now = new Date()
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  if (d >= todayStart) return '今天'
+  /* 本周：从本周一 00:00 开始 */
+  const weekday = (now.getDay() + 6) % 7 /* 周一为 0 */
+  const weekStart = new Date(todayStart)
+  weekStart.setDate(todayStart.getDate() - weekday)
+  if (d >= weekStart) return '本周'
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
+  if (d >= monthStart) return '本月'
+  return '更早'
+}
+
 interface Props {
   initialMemories: Memory[]
   initialHasMore: boolean
@@ -107,18 +123,31 @@ export function MemoryList({ initialMemories, initialHasMore }: Props) {
     )
   }
 
+  /* 按时间组渲染：相邻 group 切换时插入 header */
+  let lastGroup: string | null = null
+
   return (
     <>
       <ul className="divide-y divide-border">
-        {list.map((memory) => (
-          <li key={memory.id}>
-            <MemoryCard
-              memory={memory}
-              onDeleted={handleDeleted}
-              onUpdated={handleUpdated}
-            />
-          </li>
-        ))}
+        {list.map((memory) => {
+          const g = groupOf(memory.created_at)
+          const showHeader = g !== lastGroup
+          lastGroup = g
+          return (
+            <li key={memory.id}>
+              {showHeader && (
+                <div className="bg-white/30 px-6 py-2 text-[11px] font-medium tracking-[0.2em] text-text/45">
+                  {g.toUpperCase()}
+                </div>
+              )}
+              <MemoryCard
+                memory={memory}
+                onDeleted={handleDeleted}
+                onUpdated={handleUpdated}
+              />
+            </li>
+          )
+        })}
       </ul>
 
       {hasMore ? (

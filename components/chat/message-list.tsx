@@ -6,6 +6,8 @@ interface Message {
   id: string
   role: 'user' | 'assistant'
   content: string
+  /* 老消息有 createdAt，新生成的没有（视为今天） */
+  createdAt?: string | null
 }
 
 interface Props {
@@ -36,6 +38,37 @@ function parseMemoryRefs(content: string): { clean: string; refs: string[] } {
 /* 空状态快捷话题：点击直接发送 */
 const QUICK_TOPICS = ['介绍一下自己', '聊聊今天', '随便聊聊']
 
+/* 给一个 ISO 时间戳算「今天 / 昨天 / X月X日」分组 label */
+function dayLabel(iso: string): string {
+  const d = new Date(iso)
+  const now = new Date()
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const yesterday = new Date(today)
+  yesterday.setDate(today.getDate() - 1)
+  if (d >= today) return '今天'
+  if (d >= yesterday) return '昨天'
+  if (d.getFullYear() === now.getFullYear()) {
+    return `${d.getMonth() + 1}月${d.getDate()}日`
+  }
+  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`
+}
+
+/* 时段化开场白：4 档（清晨 / 白天 / 晚上 / 深夜） */
+function getGreeting(nickname: string | null): { primary: string; sub: string } {
+  const hour = new Date().getHours()
+  const name = nickname ? `，${nickname}` : ''
+  if (hour >= 5 && hour < 11) {
+    return { primary: `早上好${name}。`, sub: '新的一天，慢慢开始。' }
+  }
+  if (hour >= 11 && hour < 18) {
+    return { primary: `嗯${name}。`, sub: '今天还顺利吗？' }
+  }
+  if (hour >= 18 && hour < 23) {
+    return { primary: `晚上好${name}。`, sub: '今天累不累？' }
+  }
+  return { primary: `嗯，还醒着${name ? '呢' : ''}。`, sub: '想聊聊吗？我在。' }
+}
+
 export function MessageList({
   messages,
   isLoading,
@@ -46,17 +79,18 @@ export function MessageList({
   memoryMap,
 }: Props) {
   if (messages.length === 0) {
+    const greeting = getGreeting(userNickname)
     return (
       <div className="flex flex-col gap-4 pt-2">
-        {/* 头像 + 简短问候 + 引导文字 */}
+        {/* 头像 + 时段化问候 */}
         <div className="flex items-start gap-3">
           <AiAvatar name={aiName} />
           <div>
             <p className="text-[15px] text-text leading-relaxed">
-              嗯{userNickname ? `，${userNickname}` : ''}。
+              {greeting.primary}
             </p>
             <p className="mt-1 text-sm text-muted">
-              想说点什么，我都听着。
+              {greeting.sub}
             </p>
           </div>
         </div>
@@ -89,6 +123,9 @@ export function MessageList({
   const lastMsg = messages[messages.length - 1]
   const showTypingDots = isLoading && lastMsg?.role !== 'assistant'
 
+  /* 分天分隔线：相邻消息的 dayLabel 不同时插入 */
+  let lastDay: string | null = null
+
   return (
     <div className="space-y-1">
       {messages.map((msg, i) => {
@@ -98,26 +135,40 @@ export function MessageList({
         const showAvatar = msg.role === 'assistant' && prevRole !== 'assistant'
         const isStreamingThis = msg.id === streamingId
 
+        /* 当前消息所属的日期 label；新消息无 createdAt 视为今天 */
+        const thisDay = msg.createdAt ? dayLabel(msg.createdAt) : '今天'
+        const showDayDivider = thisDay !== lastDay
+        lastDay = thisDay
+
         return (
-          <div
-            key={msg.id}
-            className={cn(
-              'flex',
-              msg.role === 'user' ? 'justify-end' : 'justify-start',
-              gapClass,
+          <div key={msg.id}>
+            {showDayDivider && (
+              <div className="my-6 flex items-center justify-center">
+                <span className="rounded-full bg-white/40 px-3 py-0.5 text-[11px] text-text/50">
+                  {thisDay}
+                </span>
+              </div>
             )}
-          >
-            {msg.role === 'assistant' ? (
-              <AiBubble
-                showAvatar={showAvatar}
-                streaming={isStreamingThis}
-                content={msg.content}
-                memoryMap={memoryMap}
-                aiName={aiName}
-              />
-            ) : (
-              <UserBubble>{msg.content}</UserBubble>
-            )}
+            <div
+              className={cn(
+                'flex',
+                msg.role === 'user' ? 'justify-end' : 'justify-start',
+                /* 第一条 & 已插入分隔线时不再额外加 gap */
+                !showDayDivider && gapClass,
+              )}
+            >
+              {msg.role === 'assistant' ? (
+                <AiBubble
+                  showAvatar={showAvatar}
+                  streaming={isStreamingThis}
+                  content={msg.content}
+                  memoryMap={memoryMap}
+                  aiName={aiName}
+                />
+              ) : (
+                <UserBubble>{msg.content}</UserBubble>
+              )}
+            </div>
           </div>
         )
       })}
