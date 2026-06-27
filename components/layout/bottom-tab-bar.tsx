@@ -38,19 +38,19 @@ export function BottomTabBar() {
             key={href}
             href={href}
             className={cn(
-              'relative flex flex-1 flex-col items-center gap-1 py-3 text-xs transition-colors duration-200',
+              'relative flex flex-1 flex-col items-center gap-1 py-3 text-xs transition-colors duration-small',
               active ? 'text-accent' : 'text-muted hover:text-text',
             )}
           >
             {/* 顶部激活指示条 */}
             <span
               className={cn(
-                'absolute top-0 left-1/2 -translate-x-1/2 h-0.5 rounded-full bg-accent transition-all duration-300',
+                'absolute top-0 left-1/2 -translate-x-1/2 h-0.5 rounded-full bg-accent transition-all duration-small',
                 active ? 'w-8 opacity-100' : 'w-0 opacity-0',
               )}
             />
             {icon(active)}
-            <span className={cn('transition-all duration-200', active ? 'font-medium' : 'font-normal')}>
+            <span className={cn('transition-all duration-small', active ? 'font-medium' : 'font-normal')}>
               {label}
             </span>
           </Link>

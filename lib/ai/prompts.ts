@@ -1,5 +1,8 @@
 import { type AiGender, type AiPersona, type Memory } from '@/lib/types'
 
+/* prompt 注入只用到 id/title/summary 三个字段，类型放宽以配合 route 里的字段精简查询 */
+type MemoryForPrompt = Pick<Memory, 'id' | 'title' | 'summary'>
+
 const AI_NAME = '小敏'
 
 /* 4 种基调对应的语气指令，注入到 persona 段尾 */
@@ -26,7 +29,7 @@ const GENDER_INSTRUCTIONS: Record<AiGender, string> = {
  * 包含：角色人设 + 用户已知事实（长期记忆）+ 基调指令
  */
 export function buildSystemPrompt(
-  memories: Memory[],
+  memories: MemoryForPrompt[],
   userNickname: string | null,
   aiName: string = AI_NAME,
   aboutMe: string = '',

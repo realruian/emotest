@@ -101,7 +101,7 @@ export function AuthForm() {
           />
 
           {error && (
-            <p className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
+            <p className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">
               {error}
             </p>
           )}
@@ -213,7 +213,7 @@ function StepIndicator({ current, total }: { current: number; total: number }) {
         <span
           key={i}
           className={cn(
-            'h-1.5 rounded-full transition-all duration-300',
+            'h-1.5 rounded-full transition-all duration-small',
             i + 1 === current ? 'w-6 bg-accent' : i + 1 < current ? 'w-4 bg-accent/40' : 'w-4 bg-border'
           )}
         />
@@ -239,7 +239,7 @@ function LoadingDots() {
 
 /* ── 样式常量 ── */
 const inputCls =
-  'w-full rounded-xl border border-border bg-raised px-4 py-3 text-text placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent/40 transition-all duration-200'
+  'w-full rounded-xl border border-border bg-raised px-4 py-3 text-text placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent/40 transition-all duration-small'
 
 const btnPrimary =
-  'w-full rounded-xl bg-accent px-4 py-3 font-medium text-surface transition-all duration-150 disabled:opacity-40 hover:opacity-90 active:scale-[0.98]'
+  'w-full rounded-xl bg-accent px-4 py-3 font-medium text-surface transition-all duration-micro disabled:opacity-40 hover:opacity-90 active:scale-[0.98]'

@@ -10,14 +10,14 @@ export default function AppLoading() {
     <div className="flex h-full w-full flex-col">
       {/* 顶部模拟 header 占位 */}
       <div className="flex items-center justify-between border-b border-border px-6 py-5">
-        <div className="h-4 w-24 animate-pulse rounded-md bg-text/10" />
-        <div className="h-3 w-20 animate-pulse rounded-md bg-text/5" />
+        <div className="h-4 w-24 animate-pulse rounded-xl bg-text/10" />
+        <div className="h-3 w-20 animate-pulse rounded-xl bg-text/5" />
       </div>
       {/* 主体三行骨架，柔和呼吸 */}
       <div className="flex flex-1 flex-col gap-3 p-6">
-        <div className="h-3 w-3/4 animate-pulse rounded-md bg-text/10" />
-        <div className="h-3 w-2/3 animate-pulse rounded-md bg-text/10 [animation-delay:120ms]" />
-        <div className="h-3 w-1/2 animate-pulse rounded-md bg-text/10 [animation-delay:240ms]" />
+        <div className="h-3 w-3/4 animate-pulse rounded-xl bg-text/10" />
+        <div className="h-3 w-2/3 animate-pulse rounded-xl bg-text/10 [animation-delay:120ms]" />
+        <div className="h-3 w-1/2 animate-pulse rounded-xl bg-text/10 [animation-delay:240ms]" />
       </div>
     </div>
   )

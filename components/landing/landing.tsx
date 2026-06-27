@@ -56,7 +56,7 @@ function TopNav({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string }) {
           )}
           <Link
             href={ctaHref}
-            className="rounded-full bg-[#3D3E4C] px-4 sm:px-5 py-2 text-sm font-medium text-white shadow-[0_4px_16px_rgba(0,0,0,0.12)] transition-all duration-150 hover:opacity-90 active:scale-[0.98]"
+            className="rounded-full bg-cta px-4 sm:px-5 py-2 text-sm font-medium text-white shadow-[0_4px_16px_rgba(0,0,0,0.12)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
           >
             进入产品
           </Link>
@@ -106,7 +106,7 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
       <FadeIn delay={400} className="mt-12 flex flex-col items-center gap-4">
         <Link
           href={ctaHref}
-          className="rounded-full bg-[#3D3E4C] px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-150 hover:opacity-90 active:scale-[0.98]"
+          className="rounded-full bg-cta px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
         >
           {isAuthed ? '继续对话' : '进入产品 →'}
         </Link>
@@ -299,7 +299,7 @@ function ProductPreviewSection({
         <FadeIn delay={500} className="mt-12 flex justify-center">
           <Link
             href={ctaHref}
-            className="rounded-full bg-[#3D3E4C] px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-150 hover:opacity-90 active:scale-[0.98]"
+            className="rounded-full bg-cta px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
           >
             {isAuthed ? '继续对话' : '试试看 →'}
           </Link>
@@ -323,7 +323,7 @@ function ChatBubble({
       <div
         className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed ${
           isUser
-            ? 'bg-[#3D3E4C] text-white'
+            ? 'bg-cta text-white'
             : 'bg-white/70 text-text ring-1 ring-text/5'
         }`}
       >
@@ -344,7 +344,7 @@ function BrowserChrome({ url }: { url: string }) {
         <span className="h-3 w-3 rounded-full bg-[#28C840]" aria-hidden />
       </div>
       {/* 假 URL 栏 */}
-      <div className="ml-2 flex flex-1 items-center gap-2 rounded-md bg-white/60 px-3 py-1.5 ring-1 ring-text/5">
+      <div className="ml-2 flex flex-1 items-center gap-2 rounded-xl bg-white/60 px-3 py-1.5 ring-1 ring-text/5">
         <LockIcon />
         <span className="truncate text-[11px] text-text/50">{url}</span>
       </div>
@@ -391,7 +391,7 @@ function MemoryItem({
     <div
       className={`rounded-xl px-4 py-3 transition-all ${
         highlight
-          ? 'bg-[#3D3E4C]/[0.06] ring-1 ring-[#3D3E4C]/15'
+          ? 'bg-cta/[0.06] ring-1 ring-cta/15'
           : 'bg-white/40 ring-1 ring-text/5'
       }`}
     >
@@ -493,14 +493,14 @@ function EditableMemoryItem({
       <div className="ml-3 flex items-center gap-1">
         <span
           aria-hidden
-          className="rounded-md p-1.5 text-text/40"
+          className="rounded-xl p-1.5 text-text/40"
         >
           <PencilIcon />
         </span>
         {deletable && (
           <span
             aria-hidden
-            className="rounded-md bg-[#B85C5C]/10 p-1.5 text-[#B85C5C]"
+            className="rounded-xl bg-danger/10 p-1.5 text-danger"
           >
             <TrashIcon />
           </span>
@@ -605,7 +605,7 @@ function ComparisonSection() {
                       {it.gap}
                     </p>
                   </div>
-                  <div className="mt-1 rounded-xl bg-[#3D3E4C]/[0.06] px-3 py-3 ring-1 ring-[#3D3E4C]/15">
+                  <div className="mt-1 rounded-xl bg-cta/[0.06] px-3 py-3 ring-1 ring-cta/15">
                     <p className="text-[11px] font-medium tracking-wider text-text/60">
                       EMOTEST
                     </p>
@@ -780,7 +780,7 @@ function FaqItem({ question, answer }: { question: string; answer: string }) {
     <details className="group rounded-2xl bg-white/40 ring-1 ring-text/5 backdrop-blur-sm transition-all open:bg-white/55 open:ring-text/10">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-[15px] font-medium text-text">
         <span className="flex-1">{question}</span>
-        <ChevronIcon className="flex-shrink-0 transition-transform duration-200 group-open:rotate-180" />
+        <ChevronIcon className="flex-shrink-0 transition-transform duration-small group-open:rotate-180" />
       </summary>
       <div className="px-6 pb-5 text-[14px] text-muted leading-[1.8]">
         {answer}
@@ -832,7 +832,7 @@ function FinalCtaSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: st
         <FadeIn delay={300}>
           <Link
             href={ctaHref}
-            className="mt-10 inline-block rounded-full bg-[#3D3E4C] px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-150 hover:opacity-90 active:scale-[0.98]"
+            className="mt-10 inline-block rounded-full bg-cta px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
           >
             {isAuthed ? '继续对话' : '进入产品 →'}
           </Link>

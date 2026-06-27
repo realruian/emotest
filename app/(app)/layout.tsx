@@ -10,7 +10,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <header className="flex shrink-0 items-center justify-between px-5 py-4 sm:px-10 sm:py-5">
         <Link
           href="/chat"
-          className="select-none text-xs font-medium tracking-[0.3em] text-text/40 transition-colors duration-150 hover:text-text"
+          className="select-none text-xs font-medium tracking-[0.3em] text-text/40 transition-colors duration-micro hover:text-text"
         >
           E M O T E S T
         </Link>

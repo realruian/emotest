@@ -6,7 +6,8 @@
   --color-raised:    #F7F7F7;      /* 次级背景 */
   --color-ai:        #F2F2F2;      /* AI 气泡背景（极浅灰，仅打字动画用） */
   --color-ai-text:   #2C2C2C;      /* AI 文字 */
-  --color-user:      #3D3E4C;      /* 用户气泡背景（与主 CTA 同色，深蓝灰） */
+  --color-user:      #3D3E4C;      /* 用户气泡背景（与 cta 同色，深蓝灰） */
+  --color-cta:       #3D3E4C;      /* 主 CTA 按钮 / 选中态强调色（产品主色） */
   --color-accent:    #5C5C5C;      /* 强调色（深灰，匹配发送按钮） */
   --color-memory:    #9B8EC4;      /* 记忆标签色 */
   --color-text:      #2C2C2C;      /* 主文字 */

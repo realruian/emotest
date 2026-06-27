@@ -282,7 +282,7 @@ export function SettingsClient({
                     value={aiName}
                     onChange={(e) => setAiName(e.target.value.slice(0, 10))}
                     onKeyDown={(e) => e.key === 'Enter' && saveAiName()}
-                    className="w-24 rounded-lg border border-border bg-surface px-2 py-1 text-sm text-text focus:outline-none focus:ring-1 focus:ring-accent/50"
+                    className="w-24 rounded-xl border border-border bg-surface px-2 py-1 text-sm text-text focus:outline-none focus:ring-1 focus:ring-accent/50"
                     autoFocus
                   />
                   <button onClick={saveAiName} disabled={saving} className="text-xs text-accent">
@@ -319,14 +319,14 @@ export function SettingsClient({
               onChange={(e) => setAboutMe(e.target.value.slice(0, 500))}
               placeholder="例如：我是产品经理，住上海，最近在做一个 AI 陪伴产品。喜欢猫，对甜食毫无抵抗力。"
               rows={4}
-              className="w-full resize-none rounded-xl bg-white/60 px-3.5 py-2.5 text-[14px] text-text placeholder:text-muted/60 ring-1 ring-inset ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#3D3E4C]/30 transition-all duration-small ease-soft"
+              className="w-full resize-none rounded-xl bg-white/60 px-3.5 py-2.5 text-[14px] text-text placeholder:text-muted/60 ring-1 ring-inset ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-cta/30 transition-all duration-small ease-soft"
             />
             <div className="flex items-center justify-between">
               <span className="text-[11px] text-muted">{aboutMe.length}/500</span>
               <button
                 onClick={saveAboutMe}
                 disabled={!aboutMeDirty || aboutMeSaving}
-                className="rounded-full bg-[#3D3E4C] px-4 py-1.5 text-xs font-medium text-white disabled:opacity-40 transition-opacity duration-micro hover:opacity-90"
+                className="rounded-full bg-cta px-4 py-1.5 text-xs font-medium text-white disabled:opacity-40 transition-opacity duration-micro hover:opacity-90"
               >
                 {aboutMeSaving ? '保存中…' : '保存'}
               </button>
@@ -356,7 +356,7 @@ export function SettingsClient({
                       onClick={() => changeGender(value)}
                       className={`rounded-full px-4 py-1.5 text-sm transition-all duration-small ease-soft ${
                         active
-                          ? 'bg-[#3D3E4C] text-white shadow-[0_4px_14px_rgba(61,62,76,0.18)]'
+                          ? 'bg-cta text-white shadow-[0_4px_14px_rgba(61,62,76,0.18)]'
                           : 'bg-white/60 text-text ring-1 ring-inset ring-black/[0.06] hover:bg-white/85'
                       }`}
                     >
@@ -379,7 +379,7 @@ export function SettingsClient({
                       onClick={() => changePersona(value)}
                       className={`flex flex-col items-start gap-0.5 rounded-2xl px-4 py-2.5 text-left transition-all duration-small ease-soft ${
                         active
-                          ? 'bg-[#3D3E4C] text-white shadow-[0_4px_14px_rgba(61,62,76,0.18)]'
+                          ? 'bg-cta text-white shadow-[0_4px_14px_rgba(61,62,76,0.18)]'
                           : 'bg-white/60 text-text ring-1 ring-inset ring-black/[0.06] hover:bg-white/85'
                       }`}
                     >
@@ -401,14 +401,14 @@ export function SettingsClient({
                 onChange={(e) => setAiCustom(e.target.value.slice(0, 200))}
                 placeholder='例如：喜欢叫我"宝贝"，不要叫"亲爱的"。'
                 rows={2}
-                className="w-full resize-none rounded-xl bg-white/60 px-3.5 py-2.5 text-[14px] text-text placeholder:text-muted/60 ring-1 ring-inset ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#3D3E4C]/30 transition-all duration-small ease-soft"
+                className="w-full resize-none rounded-xl bg-white/60 px-3.5 py-2.5 text-[14px] text-text placeholder:text-muted/60 ring-1 ring-inset ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-cta/30 transition-all duration-small ease-soft"
               />
               <div className="flex items-center justify-between">
                 <span className="text-[11px] text-muted">{aiCustom.length}/200</span>
                 <button
                   onClick={saveAiCustom}
                   disabled={!aiCustomDirty || aiCustomSaving}
-                  className="rounded-full bg-[#3D3E4C] px-4 py-1.5 text-xs font-medium text-white disabled:opacity-40 transition-opacity duration-micro hover:opacity-90"
+                  className="rounded-full bg-cta px-4 py-1.5 text-xs font-medium text-white disabled:opacity-40 transition-opacity duration-micro hover:opacity-90"
                 >
                   {aiCustomSaving ? '保存中…' : '保存'}
                 </button>
@@ -471,7 +471,7 @@ export function SettingsClient({
               <button
                 onClick={handleClearMessages}
                 disabled={clearing}
-                className="flex-1 rounded-xl bg-[#3D3E4C] py-2.5 text-sm font-medium text-white disabled:opacity-40"
+                className="flex-1 rounded-xl bg-cta py-2.5 text-sm font-medium text-white disabled:opacity-40"
               >
                 {clearing ? '清除中…' : '确认清除'}
               </button>

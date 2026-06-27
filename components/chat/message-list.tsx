@@ -106,7 +106,7 @@ export function MessageList({
                 disabled={isLoading}
                 className={cn(
                   'rounded-full bg-white/50 px-3.5 py-1.5 text-[13px] text-text/70 ring-1 ring-inset ring-black/5',
-                  'transition-all duration-150 hover:bg-white/80 hover:text-text',
+                  'transition-all duration-micro hover:bg-white/80 hover:text-text',
                   'disabled:opacity-40 disabled:cursor-not-allowed',
                 )}
               >
@@ -293,7 +293,7 @@ function CopyButton({ text, variant = 'onLight' }: { text: string; variant?: 'on
       aria-label="复制消息"
       className={cn(
         'absolute -bottom-2 right-0 flex h-6 w-6 items-center justify-center rounded-full',
-        'opacity-0 transition-opacity duration-150 group-hover/bubble:opacity-100 focus:opacity-100',
+        'opacity-0 transition-opacity duration-micro group-hover/bubble:opacity-100 focus:opacity-100',
         variant === 'onLight'
           ? 'bg-white/80 text-text/70 ring-1 ring-inset ring-black/5 shadow-[0_2px_8px_rgba(0,0,0,0.06)] hover:text-text'
           : 'bg-white/95 text-text/70 ring-1 ring-inset ring-black/5 shadow-[0_2px_8px_rgba(0,0,0,0.10)] hover:text-text',

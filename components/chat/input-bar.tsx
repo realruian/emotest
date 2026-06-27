@@ -74,7 +74,7 @@ export function InputBar({ input, isLoading, aiName, onChange, onSubmit, onStop 
           className={cn(
             'flex h-10 shrink-0 items-center justify-center px-4 transition-all duration-micro ease-soft',
             'rounded-full text-sm',
-            'bg-[#3D3E4C] text-white hover:opacity-85 active:scale-[0.97]',
+            'bg-cta text-white hover:opacity-85 active:scale-[0.97]',
           )}
         >
           {/* 实心方块图标 + 文字 */}
@@ -91,7 +91,7 @@ export function InputBar({ input, isLoading, aiName, onChange, onSubmit, onStop 
             'flex h-10 shrink-0 items-center px-4 font-medium transition-all duration-micro ease-soft',
             'rounded-full text-sm',
             canSend
-              ? 'bg-[#3D3E4C] text-white hover:opacity-85 active:scale-[0.97]'
+              ? 'bg-cta text-white hover:opacity-85 active:scale-[0.97]'
               : 'bg-black/10 text-muted cursor-not-allowed',
           )}
         >

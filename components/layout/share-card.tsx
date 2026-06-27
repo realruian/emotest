@@ -128,7 +128,7 @@ export function ShareCard({ url, onClose }: Props) {
                     className="h-[100px] w-[100px]"
                   />
                 ) : (
-                  <div className="h-[100px] w-[100px] animate-pulse rounded-md bg-black/5" />
+                  <div className="h-[100px] w-[100px] animate-pulse rounded-xl bg-black/5" />
                 )}
               </div>
               <p className="text-[11px] tracking-[0.2em] text-text/55">
@@ -149,7 +149,7 @@ export function ShareCard({ url, onClose }: Props) {
           <button
             onClick={handleSave}
             disabled={downloading || !qrDataUrl}
-            className="flex-1 rounded-full bg-[#3D3E4C] px-5 py-3 text-sm font-medium text-white shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition-all duration-micro hover:opacity-90 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 rounded-full bg-cta px-5 py-3 text-sm font-medium text-white shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition-all duration-micro hover:opacity-90 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {downloading ? '生成中…' : '保存图片'}
           </button>

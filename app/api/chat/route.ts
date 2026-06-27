@@ -2,7 +2,15 @@ import { streamText, convertToModelMessages, type UIMessage } from 'ai'
 import { chatModel } from '@/lib/ai/model'
 import { buildSystemPrompt } from '@/lib/ai/prompts'
 import { getAuthUser } from '@/lib/supabase/server'
-import type { AiGender, AiPersona, Memory } from '@/lib/types'
+import type { AiGender, AiPersona } from '@/lib/types'
+
+/*
+ * 注入到 system prompt 的记忆条数上限。
+ * 模型 prefill 阶段会读完整个 prompt，prompt 越长首 token 越慢；
+ * 当用户长期使用、记忆累积到几百条后，全量注入会让 TTFT 持续恶化。
+ * 取最近 N 条作为简单 cap；后续可换成语义相关度检索 top-N。
+ */
+const MAX_MEMORIES_FOR_PROMPT = 50
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -30,16 +38,24 @@ export async function POST(req: Request) {
       .single(),
     supabase
       .from('memories')
-      .select('*')
+      /* 只取 prompt 注入用得到的字段，省网络传输和反序列化 */
+      .select('id, title, summary')
       .eq('user_id', user.id)
-      .order('created_at', { ascending: false }),
+      .order('created_at', { ascending: false })
+      /* 取最近 N 条，避免 prompt 随记忆累积无限膨胀 */
+      .limit(MAX_MEMORIES_FOR_PROMPT),
   ])
 
   const profile = profileRes.data
-  const memories: Memory[] =
+  const memories =
     profile?.memory_enabled !== false ? (memoriesRes.data ?? []) : []
 
-  /* ── 保存最新用户消息到数据库 ── */
+  /*
+   * 保存最新用户消息到数据库 —— fire and forget。
+   * 这条 insert 跟 streamText 没有依赖关系（assistant 回复在 onFinish 里
+   * 单独写入），不 await 就能省一次 Tokyo RTT，让 AI 首 token 早 100-200ms。
+   * 失败仅记日志，不影响用户拿到回复。
+   */
   const lastMsg = messages[messages.length - 1]
   if (lastMsg?.role === 'user') {
     const text = lastMsg.parts
@@ -47,7 +63,12 @@ export async function POST(req: Request) {
       .map((p) => (p as { type: 'text'; text: string }).text)
       .join('')
     if (text) {
-      await supabase.from('messages').insert({ user_id: user.id, role: 'user', content: text })
+      supabase
+        .from('messages')
+        .insert({ user_id: user.id, role: 'user', content: text })
+        .then(({ error }) => {
+          if (error) console.error('[chat] 保存用户消息失败:', error)
+        })
     }
   }
 
