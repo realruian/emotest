@@ -1,0 +1,183 @@
+'use client'
+
+import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
+import { Switch } from '@/components/ui/switch'
+
+interface Props {
+  aiName: string
+  nickname: string | null
+  memoryEnabled: boolean
+  email: string
+}
+
+export function SettingsClient({
+  aiName: initialAiName,
+  nickname: initialNickname,
+  memoryEnabled: initialMemoryEnabled,
+  email,
+}: Props) {
+  const router = useRouter()
+  const supabase = createClient()
+
+  const [aiName, setAiName] = useState(initialAiName)
+  const [memoryEnabled, setMemoryEnabled] = useState(initialMemoryEnabled)
+  const [editingAiName, setEditingAiName] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [deleteEmail, setDeleteEmail] = useState('')
+  const [isPending, startTransition] = useTransition()
+
+  async function saveAiName() {
+    if (!aiName.trim()) return
+    setSaving(true)
+    const { data: { user } } = await supabase.auth.getUser()
+    if (user) {
+      await supabase.from('user_profiles').update({ ai_name: aiName.trim() }).eq('id', user.id)
+    }
+    setSaving(false)
+    setEditingAiName(false)
+    router.refresh()
+  }
+
+  async function toggleMemory(enabled: boolean) {
+    setMemoryEnabled(enabled)
+    const { data: { user } } = await supabase.auth.getUser()
+    if (user) {
+      await supabase.from('user_profiles').update({ memory_enabled: enabled }).eq('id', user.id)
+    }
+  }
+
+  async function handleSignOut() {
+    await supabase.auth.signOut()
+    router.push('/auth')
+    router.refresh()
+  }
+
+  function handleDeleteAccount() {
+    if (deleteEmail !== email) return
+    startTransition(async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+      await supabase.from('memories').delete().eq('user_id', user.id)
+      await supabase.from('messages').delete().eq('user_id', user.id)
+      await supabase.from('user_profiles').delete().eq('id', user.id)
+      await supabase.auth.signOut()
+      router.push('/auth')
+    })
+  }
+
+  const sectionCls = 'divide-y divide-border rounded-xl border border-border overflow-hidden'
+  const rowCls = 'flex items-center justify-between px-4 py-4 bg-raised'
+  const labelCls = 'text-sm text-text'
+  const valueCls = 'text-sm text-muted'
+
+  return (
+    <div className="h-full overflow-y-auto">
+      <header className="border-b border-border px-4 py-3">
+        <h1 className="font-semibold text-text">我的</h1>
+      </header>
+
+      <div className="space-y-4 px-4 py-4">
+        {/* 账号信息 */}
+        <div className={sectionCls}>
+          <div className={rowCls}>
+            <span className={labelCls}>邮箱</span>
+            <span className={valueCls}>{email.replace(/(.{2}).+(@.+)/, '$1****$2')}</span>
+          </div>
+          {initialNickname && (
+            <div className={rowCls}>
+              <span className={labelCls}>昵称</span>
+              <span className={valueCls}>{initialNickname}</span>
+            </div>
+          )}
+        </div>
+
+        {/* AI 设置 */}
+        <div className={sectionCls}>
+          <div className={rowCls}>
+            <span className={labelCls}>AI 名字</span>
+            {editingAiName ? (
+              <div className="flex items-center gap-2">
+                <input
+                  value={aiName}
+                  onChange={(e) => setAiName(e.target.value.slice(0, 10))}
+                  className="w-24 rounded-lg border border-border bg-surface px-2 py-1 text-sm text-text focus:outline-none focus:ring-1 focus:ring-accent/50"
+                  autoFocus
+                />
+                <button onClick={saveAiName} disabled={saving} className="text-xs text-accent">
+                  {saving ? '…' : '保存'}
+                </button>
+                <button onClick={() => { setAiName(initialAiName); setEditingAiName(false) }} className="text-xs text-muted">
+                  取消
+                </button>
+              </div>
+            ) : (
+              <button onClick={() => setEditingAiName(true)} className="flex items-center gap-1 text-sm text-muted">
+                {aiName}
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                </svg>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* 记忆设置 */}
+        <div className={sectionCls}>
+          <div className={rowCls}>
+            <div>
+              <span className={labelCls}>允许自动记忆</span>
+              <p className="text-xs text-muted mt-0.5">开启后，小敏会自动记录重要时刻</p>
+            </div>
+            <Switch checked={memoryEnabled} onCheckedChange={toggleMemory} />
+          </div>
+        </div>
+
+        {/* 危险区 */}
+        <div className={sectionCls}>
+          <button onClick={handleSignOut} className={`${rowCls} w-full text-left`}>
+            <span className="text-sm text-muted">退出登录</span>
+          </button>
+          <button onClick={() => setShowDeleteConfirm(true)} className={`${rowCls} w-full text-left`}>
+            <span className="text-sm text-danger">删除账号</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 删除账号确认弹层 */}
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
+          <div className="w-full max-w-sm rounded-2xl bg-raised border border-border p-6 space-y-4">
+            <h2 className="font-semibold text-text">删除账号？</h2>
+            <p className="text-sm text-muted">此操作不可恢复，包括所有聊天记录和记忆档案。请输入邮箱确认。</p>
+            <input
+              type="email"
+              placeholder={email}
+              value={deleteEmail}
+              onChange={(e) => setDeleteEmail(e.target.value)}
+              className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-text placeholder:text-muted/50 focus:outline-none focus:ring-2 focus:ring-danger/40"
+            />
+            <div className="flex gap-3">
+              <button
+                onClick={() => { setShowDeleteConfirm(false); setDeleteEmail('') }}
+                className="flex-1 rounded-xl border border-border py-2.5 text-sm text-muted"
+              >
+                取消
+              </button>
+              <button
+                onClick={handleDeleteAccount}
+                disabled={deleteEmail !== email || isPending}
+                className="flex-1 rounded-xl bg-danger py-2.5 text-sm font-medium text-white disabled:opacity-40"
+              >
+                {isPending ? '删除中…' : '确认删除'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

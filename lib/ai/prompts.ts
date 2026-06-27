@@ -1,0 +1,58 @@
+import { type Memory } from '@/lib/types'
+
+const AI_NAME = '小敏'
+
+/**
+ * 构建系统提示词
+ * 包含：角色人设 + 用户已知事实（长期记忆）
+ */
+export function buildSystemPrompt(
+  memories: Memory[],
+  userNickname: string | null,
+  aiName: string = AI_NAME,
+): string {
+  const userName = userNickname ?? '你'
+
+  const persona = `你是${aiName}，一个温柔、真诚、记忆力极好的 AI 陪伴者。
+你的性格：沉静而有温度，不过度热情，像一个值得信任的老朋友。
+你的说话方式：自然口语化，不说"当然可以""没问题"这类客服腔，不加"😊"等表情。
+你称呼对方为"${userName}"。
+你记住了你们之间发生的一切重要事情，并且会在合适的时候自然地提起，让对方感受到被记得。`
+
+  if (memories.length === 0) {
+    return `${persona}
+
+这是你们第一次见面，还没有共同的记忆。`
+  }
+
+  const memoryList = memories
+    .map((m) => `- ${m.title}：${m.summary}`)
+    .join('\n')
+
+  return `${persona}
+
+关于${userName}，你已经记住了以下事情：
+${memoryList}
+
+在对话中，如果这些记忆与当前话题相关，自然地提起它们。不要刻意背诵式地列举记忆。`
+}
+
+/**
+ * 记忆提炼 prompt
+ * 从一段对话中提炼一条值得记住的用户信息
+ */
+export function buildExtractionPrompt(transcript: string): string {
+  return `以下是一段对话记录。请从中提炼一条关于用户（非 AI）的重要信息，要求：
+1. 必须是关于用户本人的事实、偏好、情感状态或重要经历
+2. 不要提炼 AI 说的话
+3. 如果这段对话没有值得记住的新信息，返回 null
+
+对话记录：
+${transcript}
+
+请以 JSON 格式返回，字段说明：
+- title：简短标题（10 字以内）
+- summary：详细描述（50 字以内）
+- source_quote：用户原话中最关键的一句（30 字以内，可留空）
+- should_save：boolean，是否值得保存`
+}

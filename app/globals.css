@@ -1,26 +1,68 @@
 @import "tailwindcss";
 
+/* 浅色主题色彩系统 */
+@theme {
+  --color-surface:   #FFFFFF;      /* 卡片背景（白） */
+  --color-raised:    #F7F7F7;      /* 次级背景 */
+  --color-ai:        #F2F2F2;      /* AI 气泡背景（极浅灰，仅打字动画用） */
+  --color-ai-text:   #2C2C2C;      /* AI 文字 */
+  --color-user:      #3D3D3D;      /* 用户气泡背景（深灰） */
+  --color-accent:    #5C5C5C;      /* 强调色（深灰，匹配发送按钮） */
+  --color-memory:    #9B8EC4;      /* 记忆标签色 */
+  --color-text:      #2C2C2C;      /* 主文字 */
+  --color-muted:     #A8A8A8;      /* 辅助文字 */
+  --color-danger:    #E05A5A;      /* 危险操作 */
+  --color-border:    #EBEBEB;      /* 分割线 */
+
+  --font-sans: var(--font-sans), 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* shadcn 组件所需 CSS 变量（light 版） */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: 0 0% 100%;
+  --foreground: 0 0% 17%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 17%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 17%;
+  --primary: 0 0% 36%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 97%;
+  --secondary-foreground: 0 0% 17%;
+  --muted: 0 0% 97%;
+  --muted-foreground: 0 0% 66%;
+  --accent: 0 0% 36%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 63% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 0 0% 92%;
+  --input: 0 0% 92%;
+  --ring: 0 0% 36%;
+  --radius: 0.75rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  height: 100%;
+  /* 三色 Mesh 渐变背景（粉左、绿右、薰衣草中） */
+  background-color: #F3F2F8;
+  background-image:
+    radial-gradient(ellipse 65% 85% at 3% 48%,  rgba(255, 174, 158, 0.55) 0%, transparent 68%),
+    radial-gradient(ellipse 55% 65% at 97% 46%,  rgba(148, 208, 170, 0.50) 0%, transparent 68%),
+    radial-gradient(ellipse 75% 95% at 52% 52%,  rgba(197, 190, 225, 0.38) 0%, transparent 78%);
+  background-attachment: fixed;
+  color: #2C2C2C;
+}
+
+::selection {
+  background-color: rgba(155, 142, 196, 0.25);
+  color: #2C2C2C;
+}
+
+.h-screen-safe {
+  height: 100dvh;
 }
