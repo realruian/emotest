@@ -156,11 +156,11 @@ body {
   animation: chip-in 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
-/* 记忆档案被跳转定位时的高亮闪烁：背景柔和闪两下后回归 */
+/* 记忆档案被跳转定位时的高亮：用 box-shadow ring 闪烁更适合磨砂卡片样式 */
 @keyframes memory-flash {
-  0%   { background-color: rgba(155, 142, 196, 0); }
-  20%  { background-color: rgba(155, 142, 196, 0.16); }
-  100% { background-color: rgba(155, 142, 196, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(155, 142, 196, 0); }
+  20%  { box-shadow: 0 0 0 4px rgba(155, 142, 196, 0.45); }
+  100% { box-shadow: 0 0 0 0 rgba(155, 142, 196, 0); }
 }
 .memory-flash {
   animation: memory-flash 2000ms ease-out;

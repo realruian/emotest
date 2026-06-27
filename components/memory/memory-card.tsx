@@ -56,12 +56,17 @@ export function MemoryCard({ memory, onDeleted, onUpdated }: Props) {
 
   return (
     <>
-      <div id={`mem-${memory.id}`} className="px-4 py-4">
+      <div
+        id={`mem-${memory.id}`}
+        className="group/card relative rounded-2xl bg-white/50 backdrop-blur-sm px-5 py-4 ring-1 ring-inset ring-black/[0.04] shadow-[0_2px_8px_rgba(0,0,0,0.03)] transition-all duration-small ease-soft hover:bg-white/65 hover:ring-black/[0.06] hover:shadow-[0_6px_18px_rgba(0,0,0,0.06)]"
+      >
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-1">
+            <div className="flex items-center gap-2 mb-1.5">
+              {/* 薰衣草小点：复用 --color-memory 强化"记忆"语义 */}
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-memory" />
               <span className="font-medium text-text truncate">{memory.title}</span>
-              <span className="shrink-0 text-xs text-muted">{formatDate(memory.created_at)}</span>
+              <span className="ml-auto shrink-0 text-[11px] text-text/40">{formatDate(memory.created_at)}</span>
             </div>
 
             {/* 摘要（超 3 行折叠） */}
@@ -94,8 +99,8 @@ export function MemoryCard({ memory, onDeleted, onUpdated }: Props) {
             )}
           </div>
 
-          {/* 操作按钮 */}
-          <div className="flex gap-3 shrink-0">
+          {/* 操作按钮：默认弱化，hover 卡片时浮现，移动端始终可见 */}
+          <div className="flex gap-3 shrink-0 opacity-40 transition-opacity duration-small group-hover/card:opacity-100">
             <button
               onClick={() => setEditOpen(true)}
               className="text-muted hover:text-text transition-colors"

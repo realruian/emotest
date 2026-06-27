@@ -123,40 +123,42 @@ export function MemoryList({ initialMemories, initialHasMore }: Props) {
     )
   }
 
-  /* 按时间组渲染：相邻 group 切换时插入 header */
-  let lastGroup: string | null = null
+  /* 按时间分组：先聚合，再分块渲染。组间大留白，组内卡片小间距 */
+  const groups: Array<{ label: string; items: typeof list }> = []
+  for (const m of list) {
+    const label = groupOf(m.created_at)
+    const last = groups[groups.length - 1]
+    if (last && last.label === label) last.items.push(m)
+    else groups.push({ label, items: [m] })
+  }
 
   return (
-    <>
-      <ul className="divide-y divide-border">
-        {list.map((memory) => {
-          const g = groupOf(memory.created_at)
-          const showHeader = g !== lastGroup
-          lastGroup = g
-          return (
-            <li key={memory.id}>
-              {showHeader && (
-                <div className="bg-white/30 px-6 py-2 text-[11px] font-medium tracking-[0.2em] text-text/45">
-                  {g.toUpperCase()}
-                </div>
-              )}
+    <div className="px-4 py-5 space-y-7">
+      {groups.map(({ label, items }) => (
+        <section key={label}>
+          <h3 className="mb-3 px-2 text-[11px] font-medium tracking-[0.25em] text-text/45">
+            {label.toUpperCase()}
+          </h3>
+          <div className="space-y-2.5">
+            {items.map((memory) => (
               <MemoryCard
+                key={memory.id}
                 memory={memory}
                 onDeleted={handleDeleted}
                 onUpdated={handleUpdated}
               />
-            </li>
-          )
-        })}
-      </ul>
+            ))}
+          </div>
+        </section>
+      ))}
 
       {hasMore ? (
-        <div ref={sentinelRef} className="py-6 text-center text-xs text-muted">
+        <div ref={sentinelRef} className="py-4 text-center text-xs text-muted">
           {loading ? '加载中…' : ''}
         </div>
       ) : list.length > PAGE_SIZE ? (
-        <div className="py-6 text-center text-xs text-muted">— 已经是全部 —</div>
+        <div className="py-4 text-center text-xs text-muted">— 已经是全部 —</div>
       ) : null}
-    </>
+    </div>
   )
 }
