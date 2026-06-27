@@ -35,14 +35,23 @@ export function SettingsClient({
     setSaving(true)
     try {
       const { data: { user } } = await supabase.auth.getUser()
-      if (user) {
-        const { error } = await supabase.from('user_profiles').update({ ai_name: aiName.trim() }).eq('id', user.id)
-        if (error) throw error
-      }
+      if (!user) throw new Error('no-user')
+      /* 用 upsert：行不存在时 insert，行存在时 update。
+         select() 是为了真正验证写入成功——单纯 update 命中 0 行不会报错 */
+      const { data, error } = await supabase
+        .from('user_profiles')
+        .upsert(
+          { id: user.id, ai_name: aiName.trim() },
+          { onConflict: 'id' },
+        )
+        .select('ai_name')
+      if (error) throw error
+      if (!data || data.length === 0) throw new Error('no-row-affected')
       toast.success('已保存')
       setEditingAiName(false)
       router.refresh()
-    } catch {
+    } catch (e) {
+      console.error('[saveAiName] 失败:', e)
       toast.error('保存失败，请重试')
     } finally {
       setSaving(false)
@@ -50,10 +59,24 @@ export function SettingsClient({
   }
 
   async function toggleMemory(enabled: boolean) {
+    /* 乐观更新 UI，失败时回滚 */
     setMemoryEnabled(enabled)
-    const { data: { user } } = await supabase.auth.getUser()
-    if (user) {
-      await supabase.from('user_profiles').update({ memory_enabled: enabled }).eq('id', user.id)
+    try {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('no-user')
+      const { data, error } = await supabase
+        .from('user_profiles')
+        .upsert(
+          { id: user.id, memory_enabled: enabled },
+          { onConflict: 'id' },
+        )
+        .select('memory_enabled')
+      if (error) throw error
+      if (!data || data.length === 0) throw new Error('no-row-affected')
+    } catch (e) {
+      console.error('[toggleMemory] 失败:', e)
+      setMemoryEnabled(!enabled)
+      toast.error('保存失败')
     }
   }
 
