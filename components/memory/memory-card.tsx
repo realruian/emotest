@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { toast } from 'sonner'
-import type { Memory } from '@/lib/types'
+import type { Memory, MemoryType } from '@/lib/types'
 import { deleteMemory } from '@/app/actions/memory'
 import { EditSheet } from './edit-sheet'
 import {
@@ -30,6 +30,25 @@ function formatDate(iso: string) {
     return `${d.getMonth() + 1}月${d.getDate()}日`
   }
   return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`
+}
+
+/* 记忆类型在 UI 上的轻量标签。
+   - 事实是常态，用最弱的灰底
+   - 事件用 accent 色（与"原话引用"同语系）
+   - 近况用 memory 薰衣草（与卡片左侧小圆点呼应） */
+const TYPE_META: Record<MemoryType, { label: string; cls: string }> = {
+  fact: { label: '事实', cls: 'bg-black/[0.04] text-text/55' },
+  event: { label: '事件', cls: 'bg-accent/10 text-accent' },
+  state: { label: '近况', cls: 'bg-memory/15 text-memory' },
+}
+
+function MemoryTypeChip({ type }: { type: MemoryType }) {
+  const meta = TYPE_META[type] ?? TYPE_META.fact
+  return (
+    <span className={`rounded-full px-1.5 py-[1px] text-[10px] leading-[14px] ${meta.cls}`}>
+      {meta.label}
+    </span>
+  )
 }
 
 export function MemoryCard({ memory, onDeleted, onUpdated }: Props) {
@@ -66,7 +85,10 @@ export function MemoryCard({ memory, onDeleted, onUpdated }: Props) {
               {/* 薰衣草小点：复用 --color-memory 强化"记忆"语义 */}
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-memory" />
               <span className="font-medium text-text truncate">{memory.title}</span>
-              <span className="ml-auto shrink-0 text-[11px] text-text/40">{formatDate(memory.created_at)}</span>
+              <span className="ml-auto shrink-0 flex items-center gap-2">
+                <MemoryTypeChip type={memory.memory_type} />
+                <span className="text-[11px] text-text/40">{formatDate(memory.created_at)}</span>
+              </span>
             </div>
 
             {/* 摘要（超 3 行折叠） */}

@@ -39,10 +39,17 @@ export async function POST(req: Request) {
     supabase
       .from('memories')
       /* 只取 prompt 注入用得到的字段，省网络传输和反序列化 */
-      .select('id, title, summary')
+      .select('id, title, summary, memory_type')
       .eq('user_id', user.id)
+      /*
+       * 按重要性优先 + 近期优先取 N 条。
+       * - 重要性 9-10 的核心事实即使较老也保留
+       * - 同重要性下按时间倒序，让近期事件/状态优先
+       * 配合 extractMemory 的阈值过滤，记忆质量更稳定。
+       */
+      .order('importance', { ascending: false })
       .order('created_at', { ascending: false })
-      /* 取最近 N 条，避免 prompt 随记忆累积无限膨胀 */
+      /* 取最重要的 N 条，避免 prompt 随记忆累积无限膨胀 */
       .limit(MAX_MEMORIES_FOR_PROMPT),
   ])
 

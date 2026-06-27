@@ -182,7 +182,7 @@ function SectionEyebrow({ num }: { num: string }) {
   )
 }
 
-/* ── 隐私承诺：紧贴 Hero 下方，三条用户最在意的红线 ── */
+/* ── 隐私承诺：下沉到决策点附近，先 H2 + eyebrow，下方再展开三条红线 ── */
 function PrivacyPromise() {
   const items = [
     { title: '端到端加密', desc: '只有你能看到对话内容' },
@@ -190,17 +190,33 @@ function PrivacyPromise() {
     { title: '不用于训练', desc: '你的对话不会成为模型语料' },
   ]
   return (
-    <section className="px-5 pt-4 pb-12 sm:px-8 sm:pt-6 sm:pb-16">
+    <section className="px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-4xl">
         <FadeIn>
-          <div className="rounded-2xl bg-white/40 px-5 py-5 ring-1 ring-text/5 backdrop-blur-sm sm:px-7 sm:py-6">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
+          <SectionEyebrow num="05" />
+        </FadeIn>
+        <FadeIn delay={80} className="mt-4 text-center" as="h2">
+          <span className="text-[2rem] sm:text-[2.5rem] font-semibold text-text leading-[1.2]">
+            你的对话，只属于你
+          </span>
+        </FadeIn>
+        <FadeIn
+          delay={180}
+          className="mx-auto mt-4 max-w-prose text-center text-base sm:text-lg text-muted leading-[1.7]"
+          as="p"
+        >
+          隐私不是营销话术，是写进每一条数据流的承诺。
+        </FadeIn>
+
+        <FadeIn delay={300} className="mt-12">
+          <div className="rounded-2xl bg-white/40 px-5 py-6 ring-1 ring-text/5 backdrop-blur-sm sm:px-8 sm:py-7">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-7">
               {items.map((it) => (
                 <div key={it.title} className="flex items-start gap-3">
                   <CheckIcon />
                   <div>
-                    <p className="text-[13px] font-medium text-text">{it.title}</p>
-                    <p className="mt-0.5 text-[12px] text-muted leading-relaxed">
+                    <p className="text-sm font-medium text-text">{it.title}</p>
+                    <p className="mt-1 text-[13px] text-muted leading-[1.6]">
                       {it.desc}
                     </p>
                   </div>
@@ -487,7 +503,7 @@ function FeaturesSection() {
               <h3 className="mt-4 text-2xl font-semibold text-text">
                 不油腻，不说客服腔
               </h3>
-              <p className="mt-4 text-[14px] text-muted leading-relaxed">
+              <p className="mt-4 text-base text-muted leading-[1.7]">
                 沉静而有温度，像一个值得信任的老朋友。不堆砌表情、不强行劝慰——
                 知道什么时候该说话、什么时候只是听着。
               </p>
@@ -509,7 +525,7 @@ function FeaturesSection() {
               <h3 className="mt-4 text-2xl font-semibold text-text">
                 每一条都你说了算
               </h3>
-              <p className="mt-4 text-[14px] text-muted leading-relaxed">
+              <p className="mt-4 text-base text-muted leading-[1.7]">
                 ta 记错了？点一下就能改。不想留的，立刻删掉。所有记忆透明可见，
                 不会有"被悄悄记住"这种事。
               </p>
@@ -646,7 +662,9 @@ function ComparisonSection() {
                 </span>
                 <h3 className="mt-3 text-lg font-semibold text-text">{it.name}</h3>
 
-                <div className="mt-5 space-y-4">
+                {/* flex-1 + flex-col 让上方"它擅长/但是"撑开剩余空间，
+                    EMOTEST 高亮框靠 mt-auto 始终顶到卡片底，保证 3 张卡底部对齐 */}
+                <div className="mt-5 flex flex-1 flex-col gap-4">
                   <div>
                     <p className="text-[11px] font-medium tracking-wider text-text/45">
                       它擅长
@@ -663,8 +681,8 @@ function ComparisonSection() {
                       {it.gap}
                     </p>
                   </div>
-                  <div className="mt-1 rounded-xl bg-cta/[0.06] px-3 py-3 ring-1 ring-cta/15">
-                    <p className="text-[11px] font-medium tracking-wider text-text/60">
+                  <div className="mt-auto rounded-xl bg-cta/[0.06] px-3 py-3 ring-1 ring-cta/15">
+                    <p className="font-en text-[11px] font-medium tracking-wider text-text/60">
                       EMOTEST
                     </p>
                     <p className="mt-1 text-[13px] text-text leading-relaxed">
@@ -758,14 +776,17 @@ function TestimonialsSection() {
   return (
     <section className="py-24 sm:py-32">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <FadeIn className="text-center" as="h2">
-          <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-text">
+        <FadeIn>
+          <SectionEyebrow num="04" />
+        </FadeIn>
+        <FadeIn delay={80} className="mt-4 text-center" as="h2">
+          <span className="text-[2rem] sm:text-[2.5rem] font-semibold text-text leading-[1.2]">
             他们正在被记得
           </span>
         </FadeIn>
         <FadeIn
-          delay={150}
-          className="mt-4 text-center text-base text-muted leading-relaxed"
+          delay={180}
+          className="mx-auto mt-4 max-w-prose text-center text-base sm:text-lg text-muted leading-[1.7]"
           as="p"
         >
           被记得的感觉，他们这样形容。
@@ -876,14 +897,17 @@ function FaqSection() {
   return (
     <section id="faq" className="scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-3xl">
-        <FadeIn className="text-center" as="h2">
-          <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-text">
+        <FadeIn>
+          <SectionEyebrow num="06" />
+        </FadeIn>
+        <FadeIn delay={80} className="mt-4 text-center" as="h2">
+          <span className="text-[2rem] sm:text-[2.5rem] font-semibold text-text leading-[1.2]">
             还在犹豫？
           </span>
         </FadeIn>
         <FadeIn
-          delay={150}
-          className="mt-4 text-center text-base text-muted leading-relaxed"
+          delay={180}
+          className="mx-auto mt-4 max-w-prose text-center text-base sm:text-lg text-muted leading-[1.7]"
           as="p"
         >
           这些是大家最常问的。
@@ -905,11 +929,11 @@ function FaqSection() {
 function FaqItem({ question, answer }: { question: string; answer: string }) {
   return (
     <details className="group rounded-2xl bg-white/40 ring-1 ring-text/5 backdrop-blur-sm transition-all open:bg-white/55 open:ring-text/10">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-[15px] font-medium text-text">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-base font-medium text-text">
         <span className="flex-1">{question}</span>
         <ChevronIcon className="flex-shrink-0 transition-transform duration-small group-open:rotate-180" />
       </summary>
-      <div className="px-6 pb-5 text-[14px] text-muted leading-[1.8]">
+      <div className="px-6 pb-5 text-[15px] text-muted leading-[1.8]">
         {answer}
       </div>
     </details>
@@ -943,13 +967,13 @@ function FinalCtaSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: st
     <section className="px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-3xl text-center">
         <FadeIn as="h2">
-          <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-text">
+          <span className="text-[2rem] sm:text-[2.5rem] font-semibold text-text leading-[1.2]">
             {isAuthed ? '欢迎回来' : '现在就开始'}
           </span>
         </FadeIn>
         <FadeIn
           delay={150}
-          className="mt-4 text-base text-muted leading-relaxed"
+          className="mx-auto mt-4 max-w-prose text-base sm:text-lg text-muted leading-[1.7]"
           as="p"
         >
           {isAuthed

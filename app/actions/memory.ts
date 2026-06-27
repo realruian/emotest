@@ -8,13 +8,20 @@ import { getAuthUser } from '@/lib/supabase/server'
 
 /* 记忆提炼结果 schema。
    - source_quote 允许 nullable：很多模型返回 null 而非省略，optional() 拒收会让整个 generateObject 抛错
-   - title/summary 长度放宽：模型偶尔超出，太严会全链路失败 */
+   - title/summary 长度放宽：模型偶尔超出，太严会全链路失败
+   - importance 1-10 评分，低于阈值丢弃，防止记忆膨胀污染 prompt
+   - memory_type 三层分类，让 system prompt 注入时按 fact/event/state 分组 */
 const MemorySchema = z.object({
   should_save: z.boolean(),
   title: z.string().max(50),
   summary: z.string().max(500),
   source_quote: z.string().max(200).nullable().optional(),
+  memory_type: z.enum(['fact', 'event', 'state']),
+  importance: z.number().int().min(1).max(10),
 })
+
+/* 重要性下限：低于这个分的记忆直接丢，避免每次发消息都把闲聊塞进 system prompt */
+const IMPORTANCE_THRESHOLD = 4
 
 export type ExtractMemoryResult =
   | { saved: true; title: string }
@@ -68,11 +75,23 @@ export async function extractMemory(): Promise<ExtractMemoryResult> {
       return { saved: false, reason: 'should-not-save' }
     }
 
+    /* 重要性过滤：低分内容不入库，避免长期累积污染 system prompt */
+    if (object.importance < IMPORTANCE_THRESHOLD) {
+      console.log('[extractMemory] 重要性低于阈值，跳过', {
+        importance: object.importance,
+        threshold: IMPORTANCE_THRESHOLD,
+        title: object.title,
+      })
+      return { saved: false, reason: 'low-importance' }
+    }
+
     const { error: insertError } = await supabase.from('memories').insert({
       user_id: user.id,
       title: object.title,
       summary: object.summary,
       source_quote: object.source_quote ?? null,
+      memory_type: object.memory_type,
+      importance: object.importance,
     })
 
     if (insertError) {
