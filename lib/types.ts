@@ -20,11 +20,14 @@ export interface Memory {
   updated_at: string
 }
 
+export type AiPersona = 'gentle' | 'calm' | 'lively' | 'crisp'
+
 export interface UserProfile {
   id: string
   nickname: string | null
   ai_name: string
   memory_enabled: boolean
   about_me: string | null
+  ai_persona: AiPersona
   created_at: string
 }

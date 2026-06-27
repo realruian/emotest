@@ -99,7 +99,7 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
           href={ctaHref}
           className="rounded-full bg-[#3D3E4C] px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-150 hover:opacity-90 active:scale-[0.98]"
         >
-          {isAuthed ? '继续对话 →' : '进入产品 →'}
+          {isAuthed ? '继续对话' : '进入产品 →'}
         </Link>
         {/* 登录态不再显示"已有账号"提示 */}
         {!isAuthed && (
@@ -282,7 +282,7 @@ function ProductPreviewSection({
             href={ctaHref}
             className="rounded-full bg-[#3D3E4C] px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-150 hover:opacity-90 active:scale-[0.98]"
           >
-            {isAuthed ? '继续对话 →' : '试试看 →'}
+            {isAuthed ? '继续对话' : '试试看 →'}
           </Link>
         </FadeIn>
       </div>
@@ -346,7 +346,7 @@ function MemoryItem({
 /* ── 核心特性：两张差异化卡，一张演示对话风格、一张演示记忆可改 ── */
 function FeaturesSection() {
   return (
-    <section className="px-5 py-24 sm:px-8 sm:py-32">
+    <section id="features" className="scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-5xl">
         <FadeIn className="text-center" as="h2">
           <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-text">
@@ -612,7 +612,7 @@ function FaqSection() {
     },
   ]
   return (
-    <section id="faq" className="px-5 py-24 sm:px-8 sm:py-32">
+    <section id="faq" className="scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-3xl">
         <FadeIn className="text-center" as="h2">
           <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-text">
@@ -699,7 +699,7 @@ function FinalCtaSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: st
             href={ctaHref}
             className="mt-10 inline-block rounded-full bg-[#3D3E4C] px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-150 hover:opacity-90 active:scale-[0.98]"
           >
-            {isAuthed ? '继续对话 →' : '进入产品 →'}
+            {isAuthed ? '继续对话' : '进入产品 →'}
           </Link>
         </FadeIn>
       </div>
@@ -707,18 +707,93 @@ function FinalCtaSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: st
   )
 }
 
-/* ── Footer：简单一行 ── */
+/* ── Footer：4 列结构，品牌 / 产品 / 法律 / 联系 ── */
 function Footer() {
   return (
-    <footer className="border-t border-white/40 px-5 py-10 sm:px-8">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 sm:flex-row">
-        <span className="select-none text-[11px] font-medium tracking-[0.3em] sm:tracking-[0.4em] text-text/40">
-          E M O T E S T
-        </span>
-        <p className="text-xs text-muted">
-          © 2026 EMOTEST · 你的 AI 情感陪伴
-        </p>
+    <footer className="border-t border-white/40 px-5 py-14 sm:px-8 sm:py-16">
+      <div className="mx-auto max-w-6xl">
+        <div className="grid grid-cols-2 gap-10 sm:grid-cols-4">
+          {/* 品牌 */}
+          <div className="col-span-2 sm:col-span-1">
+            <span className="select-none text-[11px] font-medium tracking-[0.3em] sm:tracking-[0.4em] text-text/50">
+              E M O T E S T
+            </span>
+            <p className="mt-3 text-[12px] text-muted leading-relaxed">
+              一个会记得你说过的话的朋友。
+            </p>
+          </div>
+
+          {/* 产品锚链接到本页 section */}
+          <FooterColumn title="产品">
+            <FooterLink href="#features">特性</FooterLink>
+            <FooterLink href="#faq">常见问题</FooterLink>
+          </FooterColumn>
+
+          {/* 法律：路由占位，对应页面待补 (/privacy /terms) */}
+          <FooterColumn title="法律">
+            <FooterLink href="/privacy">隐私政策</FooterLink>
+            <FooterLink href="/terms">用户协议</FooterLink>
+          </FooterColumn>
+
+          {/* 联系：mailto 占位，正式上线请替换为真实邮箱 */}
+          <FooterColumn title="联系">
+            <FooterLink href="mailto:hello@emotest.app">
+              hello@emotest.app
+            </FooterLink>
+          </FooterColumn>
+        </div>
+
+        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-text/5 pt-6 sm:flex-row sm:items-center">
+          <p className="text-[11px] text-text/40">
+            © 2026 EMOTEST · 你的 AI 情感陪伴
+          </p>
+          {/* 中国大陆部署需补充 ICP 备案号，可在此处加一行 */}
+        </div>
       </div>
     </footer>
+  )
+}
+
+/* Footer 单列：标题 + 链接列表 */
+function FooterColumn({
+  title,
+  children,
+}: {
+  title: string
+  children: ReactNode
+}) {
+  return (
+    <div>
+      <p className="text-[11px] font-medium tracking-[0.2em] text-text/40">
+        {title}
+      </p>
+      <ul className="mt-4 space-y-2.5">{children}</ul>
+    </div>
+  )
+}
+
+/* Footer 单链接：自动区分内部路由 / 外部 / mailto */
+function FooterLink({
+  href,
+  children,
+}: {
+  href: string
+  children: ReactNode
+}) {
+  const isExternal = href.startsWith('http') || href.startsWith('mailto:')
+  const className =
+    'text-[13px] text-muted transition-colors hover:text-text'
+  return (
+    <li>
+      {isExternal ? (
+        <a href={href} className={className}>
+          {children}
+        </a>
+      ) : (
+        <Link href={href} className={className}>
+          {children}
+        </Link>
+      )}
+    </li>
   )
 }

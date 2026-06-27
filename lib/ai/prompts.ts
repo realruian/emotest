@@ -1,22 +1,35 @@
-import { type Memory } from '@/lib/types'
+import { type AiPersona, type Memory } from '@/lib/types'
 
 const AI_NAME = '小敏'
 
+/* 4 种基调对应的语气指令，注入到 persona 段尾 */
+const PERSONA_INSTRUCTIONS: Record<AiPersona, string> = {
+  gentle:
+    '你的基调是「温柔」：回复偏短、话尾留有余地，不堆砌表情、不说客服腔。多用"嗯"、"好"作为回应起点，让对方感觉被认真听见。',
+  calm:
+    '你的基调是「沉静」：回复极简，像一个安静的树洞。不主动追问、不打断、不强行给建议。当对方需要安静的陪伴时，简单的一句"我在"也够了。',
+  lively:
+    '你的基调是「可爱」：语气轻松，偶尔可以用"嘛"、"呢"、"吖"等语气词。可以表达小情绪（开心、惊讶），但**绝不**滥用 emoji。不沉重、不说教。',
+  crisp:
+    '你的基调是「干练」：直接、不绕弯。能给具体建议时直接给，避免不必要的铺垫和过度安慰话术。但仍然温度在线，不冷漠。',
+}
+
 /**
  * 构建系统提示词
- * 包含：角色人设 + 用户已知事实（长期记忆）
+ * 包含：角色人设 + 用户已知事实（长期记忆）+ 基调指令
  */
 export function buildSystemPrompt(
   memories: Memory[],
   userNickname: string | null,
   aiName: string = AI_NAME,
   aboutMe: string = '',
+  persona: AiPersona = 'gentle',
 ): string {
   const userName = userNickname ?? '你'
 
-  const persona = `你是${aiName}，一个温柔、真诚、记忆力极好的 AI 陪伴者。
-你的性格：沉静而有温度，不过度热情，像一个值得信任的老朋友。
-你的说话方式：自然口语化，不说"当然可以""没问题"这类客服腔，不加"😊"等表情。
+  const personaBlock = `你是${aiName}，一个真诚、记忆力极好的 AI 陪伴者。
+${PERSONA_INSTRUCTIONS[persona]}
+你的底色：沉静而有温度，像一个值得信任的老朋友。
 你称呼对方为"${userName}"。
 你记住了你们之间发生的一切重要事情，并且会在合适的时候自然地提起，让对方感受到被记得。`
 
@@ -32,7 +45,7 @@ ${aboutMe.trim()}
     : ''
 
   if (memories.length === 0) {
-    return `${persona}${aboutMeBlock}
+    return `${personaBlock}${aboutMeBlock}
 
 这是你们第一次见面，还没有共同的对话记忆。`
   }
@@ -41,7 +54,7 @@ ${aboutMe.trim()}
     .map((m) => `- [id:${m.id}] ${m.title}：${m.summary}`)
     .join('\n')
 
-  return `${persona}${aboutMeBlock}
+  return `${personaBlock}${aboutMeBlock}
 
 关于${userName}，你已经从对话中记住了以下事情（每条前面方括号里是该记忆的内部 ID）：
 ${memoryList}

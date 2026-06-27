@@ -6,12 +6,21 @@ import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase/client'
 import { Switch } from '@/components/ui/switch'
 import { clearAllMessages } from '@/app/actions/chat'
+import type { AiPersona } from '@/lib/types'
+
+const PERSONA_OPTIONS: Array<{ value: AiPersona; label: string; hint: string }> = [
+  { value: 'gentle', label: '温柔', hint: '话尾留余、不堆表情' },
+  { value: 'calm', label: '沉静', hint: '回复极简、像树洞' },
+  { value: 'lively', label: '可爱', hint: '偶尔卖萌、不沉重' },
+  { value: 'crisp', label: '干练', hint: '直接给建议、不绕弯' },
+]
 
 interface Props {
   aiName: string
   nickname: string | null
   memoryEnabled: boolean
   aboutMe: string
+  aiPersona: AiPersona
   email: string
 }
 
@@ -20,6 +29,7 @@ export function SettingsClient({
   nickname: initialNickname,
   memoryEnabled: initialMemoryEnabled,
   aboutMe: initialAboutMe,
+  aiPersona: initialAiPersona,
   email,
 }: Props) {
   const router = useRouter()
@@ -30,6 +40,7 @@ export function SettingsClient({
   const [aboutMe, setAboutMe] = useState(initialAboutMe)
   const [aboutMeSaving, setAboutMeSaving] = useState(false)
   const aboutMeDirty = aboutMe !== initialAboutMe
+  const [aiPersona, setAiPersona] = useState<AiPersona>(initialAiPersona)
   const [editingAiName, setEditingAiName] = useState(false)
   const [saving, setSaving] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
@@ -37,6 +48,30 @@ export function SettingsClient({
   const [isPending, startTransition] = useTransition()
   const [showClearConfirm, setShowClearConfirm] = useState(false)
   const [clearing, setClearing] = useState(false)
+
+  async function changePersona(next: AiPersona) {
+    if (next === aiPersona) return
+    const prev = aiPersona
+    setAiPersona(next) /* 乐观更新 */
+    try {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('no-user')
+      const { data, error } = await supabase
+        .from('user_profiles')
+        .upsert(
+          { id: user.id, ai_persona: next },
+          { onConflict: 'id' },
+        )
+        .select('ai_persona')
+      if (error) throw error
+      if (!data || data.length === 0) throw new Error('no-row-affected')
+      router.refresh()
+    } catch (e) {
+      console.error('[changePersona] 失败:', e)
+      setAiPersona(prev)
+      toast.error('保存失败')
+    }
+  }
 
   async function saveAboutMe() {
     setAboutMeSaving(true)
@@ -232,6 +267,39 @@ export function SettingsClient({
               >
                 {aboutMeSaving ? '保存中…' : '保存'}
               </button>
+            </div>
+          </div>
+        </div>
+
+        {/* AI 基调：4 选 1，点 chip 即时保存 */}
+        <div className={sectionCls}>
+          <div className="px-5 py-4 space-y-3">
+            <div>
+              <span className={labelCls}>{aiName} 的基调</span>
+              <p className="text-xs text-muted mt-0.5">
+                决定 ta 说话的节奏和语气，随时可以换。
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {PERSONA_OPTIONS.map(({ value, label, hint }) => {
+                const active = aiPersona === value
+                return (
+                  <button
+                    key={value}
+                    onClick={() => changePersona(value)}
+                    className={`flex flex-col items-start gap-0.5 rounded-2xl px-4 py-2.5 text-left transition-all duration-small ease-soft ${
+                      active
+                        ? 'bg-[#3D3E4C] text-white ring-1 ring-inset ring-transparent shadow-[0_4px_14px_rgba(61,62,76,0.18)]'
+                        : 'bg-white/60 text-text ring-1 ring-inset ring-black/[0.06] hover:bg-white/85'
+                    }`}
+                  >
+                    <span className="text-sm font-medium">{label}</span>
+                    <span className={`text-[11px] ${active ? 'text-white/70' : 'text-muted'}`}>
+                      {hint}
+                    </span>
+                  </button>
+                )
+              })}
             </div>
           </div>
         </div>

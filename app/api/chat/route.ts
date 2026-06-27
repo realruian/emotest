@@ -2,7 +2,7 @@ import { streamText, convertToModelMessages, type UIMessage } from 'ai'
 import { chatModel } from '@/lib/ai/model'
 import { buildSystemPrompt } from '@/lib/ai/prompts'
 import { createClient } from '@/lib/supabase/server'
-import type { Memory } from '@/lib/types'
+import type { AiPersona, Memory } from '@/lib/types'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   /* ── 获取用户配置 ── */
   const { data: profile } = await supabase
     .from('user_profiles')
-    .select('nickname, ai_name, memory_enabled, about_me')
+    .select('nickname, ai_name, memory_enabled, about_me, ai_persona')
     .eq('id', user.id)
     .single()
 
@@ -60,6 +60,7 @@ export async function POST(req: Request) {
       profile?.nickname ?? null,
       profile?.ai_name ?? '小敏',
       profile?.about_me ?? '',
+      (profile?.ai_persona as AiPersona) ?? 'gentle',
     ),
     messages: modelMessages,
     async onFinish({ text }) {

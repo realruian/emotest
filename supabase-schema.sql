@@ -10,12 +10,15 @@ CREATE TABLE IF NOT EXISTS public.user_profiles (
   ai_name TEXT NOT NULL DEFAULT '小敏',
   memory_enabled BOOLEAN NOT NULL DEFAULT true,
   about_me TEXT DEFAULT '',
+  ai_persona TEXT NOT NULL DEFAULT 'gentle' CHECK (ai_persona IN ('gentle','calm','lively','crisp')),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- 已部署的项目执行（一次性 ALTER 添加新列）
 ALTER TABLE public.user_profiles
   ADD COLUMN IF NOT EXISTS about_me TEXT DEFAULT '';
+ALTER TABLE public.user_profiles
+  ADD COLUMN IF NOT EXISTS ai_persona TEXT NOT NULL DEFAULT 'gentle';
 
 -- 聊天消息表
 CREATE TABLE IF NOT EXISTS public.messages (
