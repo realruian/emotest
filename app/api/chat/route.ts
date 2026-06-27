@@ -1,41 +1,43 @@
 import { streamText, convertToModelMessages, type UIMessage } from 'ai'
 import { chatModel } from '@/lib/ai/model'
 import { buildSystemPrompt } from '@/lib/ai/prompts'
-import { createClient } from '@/lib/supabase/server'
+import { getAuthUser } from '@/lib/supabase/server'
 import type { AiGender, AiPersona, Memory } from '@/lib/types'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
 export async function POST(req: Request) {
-  const supabase = await createClient()
-
-  /* ── 鉴权 ── */
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
-  if (authError || !user) {
+  /* 用 getClaims() 本地验证 JWT，省一次远端 Auth 调用 */
+  const { supabase, user } = await getAuthUser()
+  if (!user) {
     return new Response('Unauthorized', { status: 401 })
   }
 
   /* ── 读取请求体（v7 发送 UIMessage[] 格式） ── */
   const { messages } = await req.json() as { messages: UIMessage[] }
 
-  /* ── 获取用户配置 ── */
-  const { data: profile } = await supabase
-    .from('user_profiles')
-    .select('nickname, ai_name, memory_enabled, about_me, ai_persona, ai_gender, ai_custom_prompt')
-    .eq('id', user.id)
-    .single()
-
-  /* ── 获取长期记忆（全部，注入 system prompt） ── */
-  let memories: Memory[] = []
-  if (profile?.memory_enabled !== false) {
-    const { data } = await supabase
+  /*
+   * profile 和 memories 查询并行，省一次串行 RTT。
+   * memory_enabled 默认 true 的用户走这条更快；
+   * 关闭记忆的用户会多发一次查询但拿到结果不用——数据量小、影响很小。
+   */
+  const [profileRes, memoriesRes] = await Promise.all([
+    supabase
+      .from('user_profiles')
+      .select('nickname, ai_name, memory_enabled, about_me, ai_persona, ai_gender, ai_custom_prompt')
+      .eq('id', user.id)
+      .single(),
+    supabase
       .from('memories')
       .select('*')
       .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-    memories = data ?? []
-  }
+      .order('created_at', { ascending: false }),
+  ])
+
+  const profile = profileRes.data
+  const memories: Memory[] =
+    profile?.memory_enabled !== false ? (memoriesRes.data ?? []) : []
 
   /* ── 保存最新用户消息到数据库 ── */
   const lastMsg = messages[messages.length - 1]

@@ -4,7 +4,7 @@ import { generateObject } from 'ai'
 import { z } from 'zod'
 import { extractModel } from '@/lib/ai/model'
 import { buildExtractionPrompt } from '@/lib/ai/prompts'
-import { createClient } from '@/lib/supabase/server'
+import { getAuthUser } from '@/lib/supabase/server'
 
 /* 记忆提炼结果 schema。
    - source_quote 允许 nullable：很多模型返回 null 而非省略，optional() 拒收会让整个 generateObject 抛错
@@ -27,8 +27,7 @@ export type ExtractMemoryResult =
  */
 export async function extractMemory(): Promise<ExtractMemoryResult> {
   try {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const { supabase, user } = await getAuthUser()
     if (!user) {
       console.error('[extractMemory] 无登录用户')
       return { saved: false, reason: 'no-user' }
@@ -92,8 +91,7 @@ export async function extractMemory(): Promise<ExtractMemoryResult> {
 /* ── 记忆的 CRUD 操作（供记忆档案页调用） ── */
 
 export async function updateMemory(id: string, title: string, summary: string) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { supabase, user } = await getAuthUser()
   if (!user) throw new Error('Unauthorized')
 
   const { error } = await supabase
@@ -110,8 +108,7 @@ export async function updateMemory(id: string, title: string, summary: string) {
  * @param beforeCreatedAt 已有列表末尾的 created_at，拉取比它更早的
  */
 export async function loadMoreMemories(beforeCreatedAt: string, limit = 20) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { supabase, user } = await getAuthUser()
   if (!user) return []
 
   const { data, error } = await supabase
@@ -130,8 +127,7 @@ export async function loadMoreMemories(beforeCreatedAt: string, limit = 20) {
 }
 
 export async function deleteMemory(id: string) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { supabase, user } = await getAuthUser()
   if (!user) throw new Error('Unauthorized')
 
   const { error } = await supabase

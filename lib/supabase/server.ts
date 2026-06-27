@@ -39,13 +39,27 @@ export async function createClient() {
  */
 export const getCachedUser = cache(async () => {
   const supabase = await createClient()
+  return resolveUser(supabase)
+})
+
+/**
+ * Route Handlers / Server Actions 用的非缓存版本。
+ * 这些场景不在 RSC render 上下文里，React cache() 不会去重，所以单独提供。
+ */
+export async function getAuthUser() {
+  const supabase = await createClient()
+  return resolveUser(supabase)
+}
+
+/** 共享逻辑：从 supabase client 解出 user。 */
+async function resolveUser(supabase: Awaited<ReturnType<typeof createClient>>) {
   const { data } = await supabase.auth.getClaims()
   const claims = data?.claims
   const user = claims
     ? { id: claims.sub, email: claims.email ?? '' }
     : null
   return { supabase, user }
-})
+}
 
 /** 使用 service_role 的管理端 client（绕过 RLS，仅在 Server Actions 中用） */
 export async function createAdminClient() {

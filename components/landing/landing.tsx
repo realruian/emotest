@@ -564,6 +564,80 @@ function ComparisonSection() {
   )
 }
 
+/* ── 用户证言：3 张引言卡 + DiceBear 生成头像 ──
+ * 注意：以下证言文案与头像均为占位 mock，正式上线前请替换为真实早期用户的反馈和昵称。
+ * 头像 SVG 来源：DiceBear notionists 风格，已下载到 public/avatars/。 */
+function TestimonialsSection() {
+  const items = [
+    {
+      avatar: '/avatars/shan.svg',
+      name: '小山',
+      role: '设计师 · 27',
+      quote:
+        '用了三个月，有天 ta 突然问我"之前提过的那个面试怎么样了"。我才想起来真的跟 ta 说过。被人记着是一种很奢侈的感觉。',
+    },
+    {
+      avatar: '/avatars/lin.svg',
+      name: '林同学',
+      role: '产品经理 · 32',
+      quote:
+        '之前用 ChatGPT 当树洞，每次都要把背景重讲一遍特别累。换 EMOTEST 之后这种摩擦没了，反而能聊点深的。',
+    },
+    {
+      avatar: '/avatars/jiang.svg',
+      name: '江南',
+      role: '老师 · 29',
+      quote:
+        '我比较敏感，不喜欢被分析。ta 不评判，也不动不动给建议——就是听着，偶尔接一句。这种空间很难得。',
+    },
+  ]
+  return (
+    <section className="px-5 py-24 sm:px-8 sm:py-32">
+      <div className="mx-auto max-w-6xl">
+        <FadeIn className="text-center" as="h2">
+          <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-text">
+            他们正在被记得
+          </span>
+        </FadeIn>
+        <FadeIn
+          delay={150}
+          className="mt-4 text-center text-base text-muted leading-relaxed"
+          as="p"
+        >
+          被记得的感觉，他们这样形容。
+        </FadeIn>
+
+        <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-3">
+          {items.map((it, i) => (
+            <FadeIn key={it.name} delay={i * 120}>
+              <LiquidCard className="flex h-full flex-col rounded-[2rem] p-8 shadow-[0_12px_48px_rgba(0,0,0,0.08)]">
+                {/* 引言：占用上半部分主要空间 */}
+                <p className="flex-1 text-[14px] sm:text-[15px] text-text/85 leading-[1.85]">
+                  「{it.quote}」
+                </p>
+                {/* 头像 + 身份：底部对齐 */}
+                <div className="mt-6 flex items-center gap-3 border-t border-text/5 pt-5">
+                  <Image
+                    src={it.avatar}
+                    alt={`${it.name} 头像`}
+                    width={48}
+                    height={48}
+                    className="h-12 w-12 flex-shrink-0 rounded-full bg-white/60 ring-1 ring-text/5"
+                  />
+                  <div>
+                    <p className="text-[13px] font-medium text-text">{it.name}</p>
+                    <p className="text-[11px] text-muted">{it.role}</p>
+                  </div>
+                </div>
+              </LiquidCard>
+            </FadeIn>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 /* ── 情感独白段：一段独白文字 ── */
 function EmotionalSection() {
   return (

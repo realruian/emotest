@@ -51,6 +51,20 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    {
+      /*
+       * 排除：
+       * 1. 静态资源（_next/static、_next/image、图片、favicon）
+       * 2. RSC payload 请求 —— Next.js 在客户端导航 / 预取时会发带 `RSC: 1`
+       *    或 `Next-Router-Prefetch: 1` 的 fetch。这类请求只是拉新页面的 React
+       *    payload，不需要在 proxy 里再跑一次鉴权（对应的 Server Component
+       *    渲染时会自己鉴权）。把它们排掉，切换页面/预取就不再触发 proxy。
+       */
+      source: '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+      missing: [
+        { type: 'header', key: 'rsc' },
+        { type: 'header', key: 'next-router-prefetch' },
+      ],
+    },
   ],
 }
