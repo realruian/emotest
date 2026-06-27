@@ -9,8 +9,13 @@ CREATE TABLE IF NOT EXISTS public.user_profiles (
   nickname TEXT,
   ai_name TEXT NOT NULL DEFAULT '小敏',
   memory_enabled BOOLEAN NOT NULL DEFAULT true,
+  about_me TEXT DEFAULT '',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- 已部署的项目执行（一次性 ALTER 添加新列）
+ALTER TABLE public.user_profiles
+  ADD COLUMN IF NOT EXISTS about_me TEXT DEFAULT '';
 
 -- 聊天消息表
 CREATE TABLE IF NOT EXISTS public.messages (

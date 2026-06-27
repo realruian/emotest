@@ -25,5 +25,6 @@ export interface UserProfile {
   nickname: string | null
   ai_name: string
   memory_enabled: boolean
+  about_me: string | null
   created_at: string
 }

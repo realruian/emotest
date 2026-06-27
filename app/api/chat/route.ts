@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   /* ── 获取用户配置 ── */
   const { data: profile } = await supabase
     .from('user_profiles')
-    .select('nickname, ai_name, memory_enabled')
+    .select('nickname, ai_name, memory_enabled, about_me')
     .eq('id', user.id)
     .single()
 
@@ -55,7 +55,12 @@ export async function POST(req: Request) {
   /* ── 流式调用 ── */
   const result = streamText({
     model: chatModel,
-    system: buildSystemPrompt(memories, profile?.nickname ?? null, profile?.ai_name ?? '小敏'),
+    system: buildSystemPrompt(
+      memories,
+      profile?.nickname ?? null,
+      profile?.ai_name ?? '小敏',
+      profile?.about_me ?? '',
+    ),
     messages: modelMessages,
     async onFinish({ text }) {
       /* 流结束后保存 AI 回复 */

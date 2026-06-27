@@ -5,7 +5,8 @@ import { FadeIn } from './fade-in'
 
 /**
  * EMOTEST 官网落地页
- * 结构：顶部 nav + Hero + 隐私承诺 + 产品预览（中段 CTA）+ 核心功能 + 情感独白 + 终态 CTA + Footer
+ * 结构：TopNav + Hero + 隐私承诺 + 产品预览（中段 CTA） + 核心特性 + 竞品对比
+ *      + 情感独白 + FAQ + 终态 CTA + Footer
  * 沿用产品设计语言：mesh 背景、液态玻璃卡片、胶囊深灰 CTA、Noto Sans SC
  */
 export function Landing({ isAuthed = false }: { isAuthed?: boolean }) {
@@ -19,7 +20,9 @@ export function Landing({ isAuthed = false }: { isAuthed?: boolean }) {
         <PrivacyPromise />
         <ProductPreviewSection isAuthed={isAuthed} ctaHref={ctaHref} />
         <FeaturesSection />
+        <ComparisonSection />
         <EmotionalSection />
+        <FaqSection />
         <FinalCtaSection isAuthed={isAuthed} ctaHref={ctaHref} />
       </main>
       <Footer />
@@ -340,29 +343,11 @@ function MemoryItem({
   )
 }
 
-/* ── 核心功能：三个 LiquidCard 平铺 ── */
+/* ── 核心特性：两张差异化卡，一张演示对话风格、一张演示记忆可改 ── */
 function FeaturesSection() {
-  const features = [
-    {
-      title: '陪伴对话',
-      desc: '沉静而有温度，像一个值得信任的老朋友。不油腻、不说客服腔，也不堆砌表情。',
-      hint: 'F1',
-    },
-    {
-      title: '自动记忆',
-      desc: '每次聊完，ta 会自动记下你提到的人、事、情绪。下次见面，不需要重新介绍自己。',
-      hint: 'F2',
-    },
-    {
-      title: '记忆可见',
-      desc: 'ta 记住了什么、何时记住的，你都看得见。所有记忆都可以查看、修改、删除——你说了算。',
-      hint: 'F3',
-    },
-  ]
-
   return (
     <section className="px-5 py-24 sm:px-8 sm:py-32">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-5xl">
         <FadeIn className="text-center" as="h2">
           <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-text">
             它做的事很少
@@ -373,20 +358,201 @@ function FeaturesSection() {
           className="mt-4 text-center text-base text-muted leading-relaxed"
           as="p"
         >
-          但每一件都关乎「被记得」。
+          对话有节制，记忆你说了算。
+        </FadeIn>
+
+        <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2">
+          {/* 卡 1：对话风格 + 迷你对话样例 */}
+          <FadeIn>
+            <LiquidCard className="flex h-full flex-col rounded-[2rem] p-8 sm:p-10 shadow-[0_12px_48px_rgba(0,0,0,0.08)]">
+              <span className="text-xs font-medium tracking-[0.3em] text-text/40">
+                对话
+              </span>
+              <h3 className="mt-4 text-2xl font-semibold text-text">
+                不油腻，不说客服腔
+              </h3>
+              <p className="mt-4 text-[14px] text-muted leading-relaxed">
+                沉静而有温度，像一个值得信任的老朋友。不堆砌表情、不强行劝慰——
+                知道什么时候该说话、什么时候只是听着。
+              </p>
+              <div className="mt-6 space-y-2">
+                <ChatBubble role="user">今天真的撑不住了</ChatBubble>
+                <ChatBubble role="ai">
+                  嗯，我在的。想说说就说，不想说就先歇会儿。
+                </ChatBubble>
+              </div>
+            </LiquidCard>
+          </FadeIn>
+
+          {/* 卡 2：记忆可改 + 迷你可编辑记忆面板 */}
+          <FadeIn delay={120}>
+            <LiquidCard className="flex h-full flex-col rounded-[2rem] p-8 sm:p-10 shadow-[0_12px_48px_rgba(0,0,0,0.08)]">
+              <span className="text-xs font-medium tracking-[0.3em] text-text/40">
+                记忆
+              </span>
+              <h3 className="mt-4 text-2xl font-semibold text-text">
+                每一条都你说了算
+              </h3>
+              <p className="mt-4 text-[14px] text-muted leading-relaxed">
+                ta 记错了？点一下就能改。不想留的，立刻删掉。所有记忆透明可见，
+                不会有"被悄悄记住"这种事。
+              </p>
+              <div className="mt-6 space-y-2">
+                <EditableMemoryItem label="兴趣" value="晚上喜欢听播客" />
+                <EditableMemoryItem
+                  label="近期目标"
+                  value="准备读书会的分享"
+                  deletable
+                />
+              </div>
+            </LiquidCard>
+          </FadeIn>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* 带编辑/删除 icon 的迷你记忆条目，仅用于落地页演示（非交互） */
+function EditableMemoryItem({
+  label,
+  value,
+  deletable,
+}: {
+  label: string
+  value: string
+  deletable?: boolean
+}) {
+  return (
+    <div className="flex items-center justify-between rounded-xl bg-white/50 px-4 py-3 ring-1 ring-text/5">
+      <div className="min-w-0 flex-1">
+        <span className="text-[11px] font-medium text-text/50">{label}</span>
+        <p className="mt-0.5 truncate text-[14px] text-text">{value}</p>
+      </div>
+      <div className="ml-3 flex items-center gap-1">
+        <span
+          aria-hidden
+          className="rounded-md p-1.5 text-text/40"
+        >
+          <PencilIcon />
+        </span>
+        {deletable && (
+          <span
+            aria-hidden
+            className="rounded-md bg-[#B85C5C]/10 p-1.5 text-[#B85C5C]"
+          >
+            <TrashIcon />
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function PencilIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+      <path
+        d="M10 2L12 4L4 12L1.5 12.5L2 10L10 2Z"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function TrashIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+      <path
+        d="M2.5 3.5H11.5M5.5 6V10M8.5 6V10M3.5 3.5L4 12H10L10.5 3.5M5 3.5V2H9V3.5"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+/* ── 竞品对比：帮用户在脑海里给 EMOTEST 定位 ── */
+function ComparisonSection() {
+  const items = [
+    {
+      tag: '通用助手',
+      name: 'ChatGPT 这类',
+      strength: '解题、写代码、查资料',
+      gap: '不会跨会话记得你说过什么，每次都得重新介绍自己。',
+      ours: '默认就长久记得你，对话不是消费品，是关系。',
+    },
+    {
+      tag: '情感陪伴',
+      name: 'Replika 这类',
+      strength: '陪伴感、虚拟伴侣体验',
+      gap: '绑定虚拟人设，强调情侣关系，时间久了像在演一出戏。',
+      ours: '不扮演任何角色，是 ta 自己——一个会记得你的朋友。',
+    },
+    {
+      tag: '角色扮演',
+      name: 'Character.AI 这类',
+      strength: '角色丰富、创作性强',
+      gap: '你是在和"角色"对话，不是和"一个 ta"建立关系。',
+      ours: '只有一个 ta。陪你的人不变，记得你的人也不变。',
+    },
+  ]
+  return (
+    <section className="px-5 py-24 sm:px-8 sm:py-32">
+      <div className="mx-auto max-w-6xl">
+        <FadeIn className="text-center" as="h2">
+          <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-text">
+            和你可能用过的不一样
+          </span>
+        </FadeIn>
+        <FadeIn
+          delay={150}
+          className="mt-4 text-center text-base text-muted leading-relaxed"
+          as="p"
+        >
+          不是更聪明，不是更花哨——是更适合"被记得"这件事。
         </FadeIn>
 
         <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {features.map((f, i) => (
-            <FadeIn key={f.hint} delay={i * 120}>
+          {items.map((it, i) => (
+            <FadeIn key={it.name} delay={i * 120}>
               <LiquidCard className="flex h-full flex-col rounded-[2rem] p-8 shadow-[0_12px_48px_rgba(0,0,0,0.08)]">
                 <span className="text-xs font-medium tracking-[0.3em] text-text/40">
-                  {f.hint}
+                  {it.tag}
                 </span>
-                <h3 className="mt-4 text-xl font-semibold text-text">{f.title}</h3>
-                <p className="mt-3 text-[14px] text-muted leading-relaxed flex-1">
-                  {f.desc}
-                </p>
+                <h3 className="mt-3 text-lg font-semibold text-text">{it.name}</h3>
+
+                <div className="mt-5 space-y-4">
+                  <div>
+                    <p className="text-[11px] font-medium tracking-wider text-text/45">
+                      它擅长
+                    </p>
+                    <p className="mt-1 text-[13px] text-muted leading-relaxed">
+                      {it.strength}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-medium tracking-wider text-text/45">
+                      但是
+                    </p>
+                    <p className="mt-1 text-[13px] text-muted leading-relaxed">
+                      {it.gap}
+                    </p>
+                  </div>
+                  <div className="mt-1 rounded-xl bg-[#3D3E4C]/[0.06] px-3 py-3 ring-1 ring-[#3D3E4C]/15">
+                    <p className="text-[11px] font-medium tracking-wider text-text/60">
+                      EMOTEST
+                    </p>
+                    <p className="mt-1 text-[13px] text-text leading-relaxed">
+                      {it.ours}
+                    </p>
+                  </div>
+                </div>
               </LiquidCard>
             </FadeIn>
           ))}
@@ -418,6 +584,94 @@ function EmotionalSection() {
         </FadeIn>
       </div>
     </section>
+  )
+}
+
+/* ── FAQ：兜底处理 5 个最高频疑虑（用原生 details 实现展开） ── */
+function FaqSection() {
+  const faqs = [
+    {
+      q: '我的对话会被用来训练模型吗？',
+      a: '不会。你的对话只用来服务你和 ta 的关系，不会进入任何模型训练数据，也不会被分析用作商业用途。',
+    },
+    {
+      q: 'ta 记错了能改吗？',
+      a: '可以。在「记忆」页面里每一条都能直接修改或删除，改完立刻对 ta 生效。下次对话 ta 就按新的来。',
+    },
+    {
+      q: '数据存在哪里？账号删除后呢？',
+      a: '数据加密存储，与你的账号绑定，登录后只有你能查看。删除账号会清除所有对话与记忆。',
+    },
+    {
+      q: '收费吗？以后会突然变成付费吗？',
+      a: '目前完全免费。我们暂时没有付费计划；如果将来有任何变化，会提前告知所有用户，不会悄悄改规则。',
+    },
+    {
+      q: 'ta 会主动给我发消息打扰我吗？',
+      a: 'ta 默认不会主动找你。所有"被记得"都发生在你下次打开 ta 的时候——你不来，ta 就在那里安静地等着。',
+    },
+  ]
+  return (
+    <section id="faq" className="px-5 py-24 sm:px-8 sm:py-32">
+      <div className="mx-auto max-w-3xl">
+        <FadeIn className="text-center" as="h2">
+          <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-text">
+            还在犹豫？
+          </span>
+        </FadeIn>
+        <FadeIn
+          delay={150}
+          className="mt-4 text-center text-base text-muted leading-relaxed"
+          as="p"
+        >
+          这些是大家最常问的。
+        </FadeIn>
+
+        <div className="mt-12 space-y-3">
+          {faqs.map((f, i) => (
+            <FadeIn key={f.q} delay={i * 80}>
+              <FaqItem question={f.q} answer={f.a} />
+            </FadeIn>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* 单条 FAQ：原生 details/summary，零 JS，open 时箭头旋转 */
+function FaqItem({ question, answer }: { question: string; answer: string }) {
+  return (
+    <details className="group rounded-2xl bg-white/40 ring-1 ring-text/5 backdrop-blur-sm transition-all open:bg-white/55 open:ring-text/10">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-[15px] font-medium text-text">
+        <span className="flex-1">{question}</span>
+        <ChevronIcon className="flex-shrink-0 transition-transform duration-200 group-open:rotate-180" />
+      </summary>
+      <div className="px-6 pb-5 text-[14px] text-muted leading-[1.8]">
+        {answer}
+      </div>
+    </details>
+  )
+}
+
+function ChevronIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      className={`text-text/50 ${className}`}
+      aria-hidden
+    >
+      <path
+        d="M4 6L8 10L12 6"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   )
 }
 

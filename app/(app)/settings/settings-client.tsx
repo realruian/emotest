@@ -11,6 +11,7 @@ interface Props {
   aiName: string
   nickname: string | null
   memoryEnabled: boolean
+  aboutMe: string
   email: string
 }
 
@@ -18,6 +19,7 @@ export function SettingsClient({
   aiName: initialAiName,
   nickname: initialNickname,
   memoryEnabled: initialMemoryEnabled,
+  aboutMe: initialAboutMe,
   email,
 }: Props) {
   const router = useRouter()
@@ -25,6 +27,9 @@ export function SettingsClient({
 
   const [aiName, setAiName] = useState(initialAiName)
   const [memoryEnabled, setMemoryEnabled] = useState(initialMemoryEnabled)
+  const [aboutMe, setAboutMe] = useState(initialAboutMe)
+  const [aboutMeSaving, setAboutMeSaving] = useState(false)
+  const aboutMeDirty = aboutMe !== initialAboutMe
   const [editingAiName, setEditingAiName] = useState(false)
   const [saving, setSaving] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
@@ -32,6 +37,31 @@ export function SettingsClient({
   const [isPending, startTransition] = useTransition()
   const [showClearConfirm, setShowClearConfirm] = useState(false)
   const [clearing, setClearing] = useState(false)
+
+  async function saveAboutMe() {
+    setAboutMeSaving(true)
+    try {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('no-user')
+      const trimmed = aboutMe.trim()
+      const { data, error } = await supabase
+        .from('user_profiles')
+        .upsert(
+          { id: user.id, about_me: trimmed },
+          { onConflict: 'id' },
+        )
+        .select('about_me')
+      if (error) throw error
+      if (!data || data.length === 0) throw new Error('no-row-affected')
+      toast.success('已保存')
+      router.refresh()
+    } catch (e) {
+      console.error('[saveAboutMe] 失败:', e)
+      toast.error('保存失败，请重试')
+    } finally {
+      setAboutMeSaving(false)
+    }
+  }
 
   async function handleClearMessages() {
     setClearing(true)
@@ -174,6 +204,35 @@ export function SettingsClient({
                 </svg>
               </button>
             )}
+          </div>
+        </div>
+
+        {/* 关于你：用户自我描述，注入 system prompt 让 AI 始终知道 */}
+        <div className={sectionCls}>
+          <div className="px-5 py-4 space-y-3">
+            <div>
+              <span className={labelCls}>关于你</span>
+              <p className="text-xs text-muted mt-0.5">
+                告诉小敏一些关于你的事，ta 会记住并自然融入对话。
+              </p>
+            </div>
+            <textarea
+              value={aboutMe}
+              onChange={(e) => setAboutMe(e.target.value.slice(0, 500))}
+              placeholder="例如：我是产品经理，住上海，最近在做一个 AI 陪伴产品。喜欢猫，对甜食毫无抵抗力。"
+              rows={4}
+              className="w-full resize-none rounded-xl bg-white/60 px-3.5 py-2.5 text-[14px] text-text placeholder:text-muted/60 ring-1 ring-inset ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-[#3D3E4C]/30 transition-all duration-small ease-soft"
+            />
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] text-muted">{aboutMe.length}/500</span>
+              <button
+                onClick={saveAboutMe}
+                disabled={!aboutMeDirty || aboutMeSaving}
+                className="rounded-full bg-[#3D3E4C] px-4 py-1.5 text-xs font-medium text-white disabled:opacity-40 transition-opacity duration-micro hover:opacity-90"
+              >
+                {aboutMeSaving ? '保存中…' : '保存'}
+              </button>
+            </div>
           </div>
         </div>
 

@@ -8,7 +8,7 @@ export default async function SettingsPage() {
 
   const { data: profile } = await supabase
     .from('user_profiles')
-    .select('ai_name, nickname, memory_enabled')
+    .select('ai_name, nickname, memory_enabled, about_me')
     .eq('id', user.id)
     .single()
 
@@ -17,6 +17,7 @@ export default async function SettingsPage() {
       aiName={profile?.ai_name ?? '小敏'}
       nickname={profile?.nickname ?? null}
       memoryEnabled={profile?.memory_enabled ?? true}
+      aboutMe={profile?.about_me ?? ''}
       email={user.email ?? ''}
     />
   )
