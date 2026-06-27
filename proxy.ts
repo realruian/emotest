@@ -32,8 +32,8 @@ export async function proxy(request: NextRequest) {
 
   const { pathname } = request.nextUrl
 
-  /* 未登录访问受保护页面 → 跳到登录 */
-  if (!user && !pathname.startsWith('/auth')) {
+  /* 未登录访问受保护页面 → 跳到登录。豁免：/（落地页）、/auth */
+  if (!user && pathname !== '/' && !pathname.startsWith('/auth')) {
     return NextResponse.redirect(new URL('/auth', request.url))
   }
 

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { LiquidCard } from '@/components/ui/liquid-card'
+import { ShareButton } from '@/components/layout/share-button'
 
 /* App 区域 layout：顶部导航 + 液态玻璃卡片 */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -32,6 +33,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           >
             设置
           </Link>
+          <ShareButton />
         </nav>
       </header>
 
