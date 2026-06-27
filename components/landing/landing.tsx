@@ -16,7 +16,7 @@ export function Landing({ isAuthed = false }: { isAuthed?: boolean }) {
   /* CTA 目标：登录态直达 /chat，未登录走 /auth */
   const ctaHref = isAuthed ? '/chat' : '/auth'
   return (
-    <div className="relative min-h-dvh">
+    <div className="noise-overlay relative min-h-dvh">
       <TopNav isAuthed={isAuthed} ctaHref={ctaHref} />
       <main>
         <HeroSection isAuthed={isAuthed} ctaHref={ctaHref} />
@@ -41,7 +41,7 @@ function TopNav({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string }) {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-8 sm:py-4">
         <Link
           href="/"
-          className="select-none text-xs font-medium tracking-[0.3em] sm:tracking-[0.4em] text-text/60 transition-colors hover:text-text"
+          className="select-none font-en text-xs font-medium tracking-[0.3em] sm:tracking-[0.4em] text-text/60 transition-colors hover:text-text"
         >
           E M O T E S T
         </Link>
@@ -84,13 +84,16 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
         />
       </div>
 
-      <FadeIn className="select-none text-xs font-medium tracking-[0.3em] sm:tracking-[0.4em] text-text/40">
-        E M O T E S T
+      {/* Wordmark：英文用 Manrope，做品牌锁定标识——尾部加一个细小圆点 */}
+      <FadeIn className="flex select-none items-center gap-2 font-en text-xs font-medium tracking-[0.3em] sm:tracking-[0.4em] text-text/40">
+        <span>E M O T E S T</span>
+        <span aria-hidden className="h-1 w-1 rounded-full bg-text/30" />
       </FadeIn>
 
+      {/* H1：中文部分回退到 PingFang，去掉 tracking-tight（中文方块字本身就紧） */}
       <FadeIn delay={100} className="mt-8 max-w-4xl text-center" as="h1">
         <span
-          className="block text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.15] tracking-tight bg-clip-text text-transparent"
+          className="block text-4xl sm:text-5xl lg:text-[3.625rem] xl:text-[4.25rem] font-semibold leading-[1.15] bg-clip-text text-transparent"
           style={{
             backgroundImage:
               'linear-gradient(135deg, #2C2C2C 0%, #6B5A7C 50%, #2C2C2C 100%)',
@@ -103,7 +106,7 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
 
       <FadeIn
         delay={250}
-        className="mt-6 max-w-xl text-center text-[15px] sm:text-base text-muted leading-relaxed"
+        className="mt-6 max-w-xl text-center text-base sm:text-lg text-muted leading-[1.7]"
         as="p"
       >
         温柔、沉静，永远在那里。
@@ -114,9 +117,21 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
       <FadeIn delay={400} className="mt-12 flex flex-col items-center gap-4">
         <Link
           href={ctaHref}
-          className="cta-breathe rounded-full bg-cta px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
+          className="cta-breathe group rounded-full bg-cta px-10 py-4 text-lg font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
         >
-          {isAuthed ? '继续对话' : '进入产品 →'}
+          {isAuthed ? (
+            '继续对话'
+          ) : (
+            <span className="inline-flex items-center gap-2">
+              进入产品
+              <span
+                aria-hidden
+                className="inline-block transition-transform duration-200 group-hover:translate-x-1"
+              >
+                →
+              </span>
+            </span>
+          )}
         </Link>
         {/* 轻量信任行：替代了原来 Hero 之后那一整块 PrivacyPromise 的占位 */}
         <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-text/45">
@@ -147,9 +162,23 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
 function ScrollHint() {
   return (
     <div className="flex flex-col items-center gap-2 text-text/40">
-      <span className="text-[11px] tracking-[0.3em]">SCROLL</span>
+      <span className="font-en text-[11px] tracking-[0.3em]">SCROLL</span>
       <span className="h-8 w-px bg-gradient-to-b from-text/30 to-transparent" />
     </div>
+  )
+}
+
+/* Section eyebrow：编号 + 两侧细横线，统一所有 section 的视觉节奏锚点 */
+function SectionEyebrow({ num }: { num: string }) {
+  return (
+    <p
+      aria-hidden
+      className="flex items-center justify-center gap-3 font-en text-[10px] font-medium tracking-[0.35em] text-text/35"
+    >
+      <span className="h-px w-8 bg-text/15" />
+      <span>{num}</span>
+      <span className="h-px w-8 bg-text/15" />
+    </p>
   )
 }
 
@@ -219,14 +248,17 @@ function ProductPreviewSection({
   return (
     <section className="px-5 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto max-w-5xl">
-        <FadeIn className="text-center" as="h2">
-          <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-text">
+        <FadeIn>
+          <SectionEyebrow num="01" />
+        </FadeIn>
+        <FadeIn delay={80} className="mt-4 text-center" as="h2">
+          <span className="text-[2rem] sm:text-[2.5rem] font-semibold text-text leading-[1.2]">
             不是更聪明，是更记得
           </span>
         </FadeIn>
         <FadeIn
-          delay={150}
-          className="mt-4 text-center text-base text-muted leading-relaxed"
+          delay={180}
+          className="mx-auto mt-4 max-w-prose text-center text-base sm:text-lg text-muted leading-[1.7]"
           as="p"
         >
           每一次对话都不会白说。三周后，ta 还会想起来主动问你。
@@ -307,9 +339,21 @@ function ProductPreviewSection({
         <FadeIn delay={500} className="mt-12 flex justify-center">
           <Link
             href={ctaHref}
-            className="cta-breathe rounded-full bg-cta px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
+            className="cta-breathe group rounded-full bg-cta px-10 py-4 text-lg font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
           >
-            {isAuthed ? '继续对话' : '试试看 →'}
+            {isAuthed ? (
+              '继续对话'
+            ) : (
+              <span className="inline-flex items-center gap-2">
+                试试看
+                <span
+                  aria-hidden
+                  className="inline-block transition-transform duration-200 group-hover:translate-x-1"
+                >
+                  →
+                </span>
+              </span>
+            )}
           </Link>
         </FadeIn>
       </div>
@@ -354,7 +398,7 @@ function BrowserChrome({ url }: { url: string }) {
       {/* 假 URL 栏 */}
       <div className="ml-2 flex flex-1 items-center gap-2 rounded-xl bg-white/60 px-3 py-1.5 ring-1 ring-text/5">
         <LockIcon />
-        <span className="truncate text-[11px] text-text/50">{url}</span>
+        <span className="truncate font-en text-[11px] text-text/50">{url}</span>
       </div>
     </div>
   )
@@ -417,14 +461,17 @@ function FeaturesSection() {
   return (
     <section id="features" className="scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-5xl">
-        <FadeIn className="text-center" as="h2">
-          <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-text">
+        <FadeIn>
+          <SectionEyebrow num="02" />
+        </FadeIn>
+        <FadeIn delay={80} className="mt-4 text-center" as="h2">
+          <span className="text-[2rem] sm:text-[2.5rem] font-semibold text-text leading-[1.2]">
             它做的事很少
           </span>
         </FadeIn>
         <FadeIn
-          delay={150}
-          className="mt-4 text-center text-base text-muted leading-relaxed"
+          delay={180}
+          className="mx-auto mt-4 max-w-prose text-center text-base sm:text-lg text-muted leading-[1.7]"
           as="p"
         >
           对话有节制，记忆你说了算。
@@ -574,14 +621,17 @@ function ComparisonSection() {
   return (
     <section className="px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-6xl">
-        <FadeIn className="text-center" as="h2">
-          <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-text">
+        <FadeIn>
+          <SectionEyebrow num="03" />
+        </FadeIn>
+        <FadeIn delay={80} className="mt-4 text-center" as="h2">
+          <span className="text-[2rem] sm:text-[2.5rem] font-semibold text-text leading-[1.2]">
             和你可能用过的不一样
           </span>
         </FadeIn>
         <FadeIn
-          delay={150}
-          className="mt-4 text-center text-base text-muted leading-relaxed"
+          delay={180}
+          className="mx-auto mt-4 max-w-prose text-center text-base sm:text-lg text-muted leading-[1.7]"
           as="p"
         >
           不是更聪明，不是更花哨——是更适合"被记得"这件事。
@@ -909,9 +959,21 @@ function FinalCtaSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: st
         <FadeIn delay={300}>
           <Link
             href={ctaHref}
-            className="cta-breathe mt-10 inline-block rounded-full bg-cta px-10 py-4 text-base font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
+            className="cta-breathe group mt-10 inline-block rounded-full bg-cta px-10 py-4 text-lg font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
           >
-            {isAuthed ? '继续对话' : '进入产品 →'}
+            {isAuthed ? (
+              '继续对话'
+            ) : (
+              <span className="inline-flex items-center gap-2">
+                进入产品
+                <span
+                  aria-hidden
+                  className="inline-block transition-transform duration-200 group-hover:translate-x-1"
+                >
+                  →
+                </span>
+              </span>
+            )}
           </Link>
         </FadeIn>
       </div>
@@ -927,7 +989,7 @@ function Footer() {
         <div className="grid grid-cols-2 gap-10 sm:grid-cols-4">
           {/* 品牌 */}
           <div className="col-span-2 sm:col-span-1">
-            <span className="select-none text-[11px] font-medium tracking-[0.3em] sm:tracking-[0.4em] text-text/50">
+            <span className="select-none font-en text-[11px] font-medium tracking-[0.3em] sm:tracking-[0.4em] text-text/50">
               E M O T E S T
             </span>
             <p className="mt-3 text-[12px] text-muted leading-relaxed">

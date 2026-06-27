@@ -56,6 +56,9 @@ export function SettingsClient({
   const aiCustomDirty = aiCustom !== initialAiCustom
   const [editingAiName, setEditingAiName] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [nickname, setNickname] = useState(initialNickname ?? '')
+  const [editingNickname, setEditingNickname] = useState(false)
+  const [savingNickname, setSavingNickname] = useState(false)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [deleteEmail, setDeleteEmail] = useState('')
   const [isPending, startTransition] = useTransition()
@@ -106,6 +109,32 @@ export function SettingsClient({
       toast.error('保存失败，请重试')
     } finally {
       setAiCustomSaving(false)
+    }
+  }
+
+  async function saveNickname() {
+    if (!nickname.trim()) return
+    setSavingNickname(true)
+    try {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('no-user')
+      const { data, error } = await supabase
+        .from('user_profiles')
+        .upsert(
+          { id: user.id, nickname: nickname.trim() },
+          { onConflict: 'id' },
+        )
+        .select('nickname')
+      if (error) throw error
+      if (!data || data.length === 0) throw new Error('no-row-affected')
+      toast.success('已保存')
+      setEditingNickname(false)
+      router.refresh()
+    } catch (e) {
+      console.error('[saveNickname] 失败:', e)
+      toast.error('保存失败，请重试')
+    } finally {
+      setSavingNickname(false)
     }
   }
 
@@ -246,12 +275,45 @@ export function SettingsClient({
             <span className={labelCls}>邮箱</span>
             <span className={valueCls}>{email.replace(/(.{2}).+(@.+)/, '$1****$2')}</span>
           </div>
-          {initialNickname && (
-            <div className={rowCls}>
-              <span className={labelCls}>昵称</span>
-              <span className={valueCls}>{initialNickname}</span>
-            </div>
-          )}
+          <div className={rowCls}>
+            <span className={labelCls}>你的昵称</span>
+            {editingNickname ? (
+              <div className="flex items-center gap-2">
+                <input
+                  value={nickname}
+                  onChange={(e) => setNickname(e.target.value.slice(0, 16))}
+                  onKeyDown={(e) => e.key === 'Enter' && saveNickname()}
+                  placeholder="想让 ta 怎么叫你？"
+                  className="w-32 rounded-xl border border-border bg-surface px-2 py-1 text-sm text-text focus:outline-none focus:ring-1 focus:ring-accent/50"
+                  autoFocus
+                />
+                <button
+                  onClick={saveNickname}
+                  disabled={savingNickname || !nickname.trim()}
+                  className="text-xs text-accent disabled:opacity-40"
+                >
+                  {savingNickname ? '…' : '保存'}
+                </button>
+                <button
+                  onClick={() => { setNickname(initialNickname ?? ''); setEditingNickname(false) }}
+                  className="text-xs text-muted"
+                >
+                  取消
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setEditingNickname(true)}
+                className="flex items-center gap-1 text-sm text-muted"
+              >
+                {initialNickname || '点击设置'}
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* AI 设置 */}

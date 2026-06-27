@@ -15,8 +15,33 @@
   --color-danger:    #E05A5A;      /* 危险操作 */
   --color-border:    #EBEBEB;      /* 分割线 */
 
-  /* 苹方为主，配苹果/Windows/Android 系统中文字体降级 */
+  /* 字体系统：
+     --font-sans：通用中文为主，配苹果/Windows/Android 系统中文字体降级
+     --font-display：衬线 display（Newsreader），用于英文标题，中文回退到 PingFang SC
+     --font-en：几何无衬线（Manrope），用于英文 wordmark / 数字编号 / 英文 label */
   --font-sans: "PingFang SC", "PingFang TC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Microsoft YaHei", "Hiragino Sans GB", "WenQuanYi Micro Hei", sans-serif;
+  --font-display: var(--font-newsreader), "PingFang SC", Georgia, serif;
+  --font-en: var(--font-manrope), -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+
+  /* Type scale · Perfect Fourth (1.333) 比例；行高随字号调整
+     1xs  → 12  | label / caption
+     1sm  → 14  | auxiliary text
+     1md  → 16  | body
+     1lg  → 19  | lead paragraph
+     1xl  → 25  | card title (H3)
+     12xl → 33  | section H2 - medium
+     13xl → 44  | section H2 - large
+     14xl → 58  | hero H1
+     15xl → 76  | display - 留作偶用 */
+  --tx-xs:   0.75rem;   /* 12px */
+  --tx-sm:   0.875rem;  /* 14px */
+  --tx-md:   1rem;      /* 16px */
+  --tx-lg:   1.1875rem; /* 19px */
+  --tx-xl:   1.5625rem; /* 25px */
+  --tx-2xl:  2.0625rem; /* 33px */
+  --tx-3xl:  2.75rem;   /* 44px */
+  --tx-4xl:  3.625rem;  /* 58px */
+  --tx-5xl:  4.75rem;   /* 76px */
 }
 
 /* shadcn 组件所需 CSS 变量（light 版） */
@@ -166,6 +191,21 @@ body {
 }
 .memory-flash {
   animation: memory-flash 2000ms ease-out;
+}
+
+/* ─── 落地页专用：纸感噪点纹理 ──────────────────────────────
+   SVG turbulence + 黑色 alpha + overlay 混合模式，让平面渐变背景获得纸张/胶片质感。
+   opacity 4% 是 sweet spot——再高就脏，再低看不到。 */
+.noise-overlay::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
 }
 
 /* ─── 落地页专用动效 ──────────────────────────────

@@ -1,6 +1,24 @@
 import type { Metadata, Viewport } from 'next'
+import { Manrope, Newsreader } from 'next/font/google'
 import { Toaster } from '@/components/ui/sonner'
 import './globals.css'
+
+/* Newsreader：衬线 display 字体，用于英文 hero 标题、品牌点缀 */
+const newsreader = Newsreader({
+  subsets: ['latin'],
+  variable: '--font-newsreader',
+  display: 'swap',
+  weight: ['400', '500', '600'],
+  style: ['normal', 'italic'],
+})
+
+/* Manrope：几何无衬线，用于 wordmark / 数字编号 / 英文 label */
+const manrope = Manrope({
+  subsets: ['latin'],
+  variable: '--font-manrope',
+  display: 'swap',
+  weight: ['300', '400', '500', '600'],
+})
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -25,7 +43,10 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="zh-CN" className="h-full">
+    <html
+      lang="zh-CN"
+      className={`h-full ${newsreader.variable} ${manrope.variable}`}
+    >
       <body className="h-full text-text antialiased font-sans">
         {children}
         <Toaster />
