@@ -16,17 +16,22 @@ const MemorySchema = z.object({
   source_quote: z.string().max(200).nullable().optional(),
 })
 
+export type ExtractMemoryResult =
+  | { saved: true; title: string }
+  | { saved: false; reason?: string }
+
 /**
  * 从最近 10 条消息中提炼记忆
  * 由 chat-interface.tsx 在 onFinish 时调用
+ * 返回 saved 状态供前端显示「我记住了你说的话」反馈
  */
-export async function extractMemory() {
+export async function extractMemory(): Promise<ExtractMemoryResult> {
   try {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) {
       console.error('[extractMemory] 无登录用户')
-      return
+      return { saved: false, reason: 'no-user' }
     }
 
     /* 取最近 10 条消息 */
@@ -39,11 +44,11 @@ export async function extractMemory() {
 
     if (msgErr) {
       console.error('[extractMemory] 读取消息失败:', msgErr)
-      return
+      return { saved: false, reason: 'read-fail' }
     }
     if (!recentMessages || recentMessages.length < 2) {
       console.log('[extractMemory] 消息不足，跳过', { count: recentMessages?.length ?? 0 })
-      return
+      return { saved: false, reason: 'too-few-messages' }
     }
 
     const transcript = recentMessages
@@ -61,7 +66,7 @@ export async function extractMemory() {
 
     if (!object.should_save) {
       console.log('[extractMemory] 模型判定无需保存')
-      return
+      return { saved: false, reason: 'should-not-save' }
     }
 
     const { error: insertError } = await supabase.from('memories').insert({
@@ -73,12 +78,14 @@ export async function extractMemory() {
 
     if (insertError) {
       console.error('[extractMemory] 写入数据库失败:', insertError)
-    } else {
-      console.log('[extractMemory] 已保存:', object.title)
+      return { saved: false, reason: 'insert-fail' }
     }
+
+    console.log('[extractMemory] 已保存:', object.title)
+    return { saved: true, title: object.title }
   } catch (e) {
-    /* 不再静默吞错 */
     console.error('[extractMemory] 异常:', e)
+    return { saved: false, reason: 'exception' }
   }
 }
 

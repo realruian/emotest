@@ -2,9 +2,10 @@
 
 import { useChat } from '@ai-sdk/react'
 import { TextStreamChatTransport, generateId, type UIMessage } from 'ai'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MessageList } from './message-list'
 import { InputBar } from './input-bar'
+import { MemoryBanner } from './memory-banner'
 import { extractMemory } from '@/app/actions/memory'
 
 interface Props {
@@ -35,6 +36,9 @@ export function ChatInterface({ aiName, userNickname, initialMessages }: Props) 
   const [newMsgCount, setNewMsgCount] = useState(0)
   const [input, setInput] = useState('')
   const sessionTurnRef = useRef(0)
+  /* 本次对话中已经显示过 banner 吗——只在首次保存时显示一次，避免反复打扰 */
+  const bannerShownRef = useRef(false)
+  const [savedMemoryTitle, setSavedMemoryTitle] = useState<string | null>(null)
 
   const initMsgs = useMemo(() => toUIMessages(initialMessages), [])  // eslint-disable-line
 
@@ -43,8 +47,15 @@ export function ChatInterface({ aiName, userNickname, initialMessages }: Props) 
     messages: initMsgs,
     onFinish() {
       sessionTurnRef.current += 1
-      /* 每轮都尝试提炼，由模型 should_save 决定是否落库；错误不静默 */
-      extractMemory().catch((e) => console.error('[extractMemory] 调用失败:', e))
+      /* 每轮都尝试提炼；本会话首次保存成功时弹 banner */
+      extractMemory()
+        .then((r) => {
+          if (r.saved && !bannerShownRef.current) {
+            bannerShownRef.current = true
+            setSavedMemoryTitle(r.title)
+          }
+        })
+        .catch((e) => console.error('[extractMemory] 调用失败:', e))
       if (!isAtBottom) {
         setNewMsgCount((c) => c + 1)
       }
@@ -58,6 +69,20 @@ export function ChatInterface({ aiName, userNickname, initialMessages }: Props) 
       m.role === 'user' || m.role === 'assistant'
     )
     .map((m) => ({ id: m.id, role: m.role, content: extractText(m) }))
+
+  /* 流式中的最后一条 AI 消息 id（用于在该气泡末尾显示闪烁光标） */
+  const lastMsg = displayMessages[displayMessages.length - 1]
+  const streamingId =
+    status === 'streaming' && lastMsg?.role === 'assistant' ? lastMsg.id : null
+
+  /* 快捷话题：点击直接发送 */
+  const handleQuickTopic = useCallback(
+    (text: string) => {
+      if (isLoading) return
+      sendMessage({ text })
+    },
+    [isLoading, sendMessage],
+  )
 
   function handleChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
     setInput(e.target.value)
@@ -91,6 +116,9 @@ export function ChatInterface({ aiName, userNickname, initialMessages }: Props) 
 
   return (
     <div className="relative flex h-full flex-col">
+      {/* 记忆写入提示条幅 */}
+      <MemoryBanner title={savedMemoryTitle} onClose={() => setSavedMemoryTitle(null)} />
+
       {/* 消息列表：顶部/底部渐隐遮罩，避免内容在卡片圆角处被硬切 */}
       <div
         ref={listRef}
@@ -107,6 +135,8 @@ export function ChatInterface({ aiName, userNickname, initialMessages }: Props) 
           isLoading={isLoading}
           aiName={aiName}
           userNickname={userNickname}
+          streamingId={streamingId}
+          onQuickTopic={handleQuickTopic}
         />
         <div ref={bottomRef} />
       </div>

@@ -11,13 +11,27 @@ interface Props {
   isLoading: boolean
   aiName: string
   userNickname: string | null
+  /* 流式中的最后一条 AI 消息 id，气泡末尾会显示闪烁光标 */
+  streamingId?: string | null
+  /* 空状态快捷话题点击 */
+  onQuickTopic?: (text: string) => void
 }
 
-export function MessageList({ messages, isLoading, aiName, userNickname }: Props) {
+/* 空状态快捷话题：点击直接发送 */
+const QUICK_TOPICS = ['介绍一下自己', '聊聊今天', '随便聊聊']
+
+export function MessageList({
+  messages,
+  isLoading,
+  aiName: _aiName,
+  userNickname,
+  streamingId,
+  onQuickTopic,
+}: Props) {
   if (messages.length === 0) {
     return (
-      /* 空状态：仿截图风格 —— 头像 + 简短问候 + 引导文字 */
-      <div className="flex flex-col gap-1 pt-2">
+      <div className="flex flex-col gap-4 pt-2">
+        {/* 头像 + 简短问候 + 引导文字 */}
         <div className="flex items-start gap-3">
           <AiAvatar />
           <div>
@@ -29,9 +43,34 @@ export function MessageList({ messages, isLoading, aiName, userNickname }: Props
             </p>
           </div>
         </div>
+
+        {/* 快捷话题 chip */}
+        {onQuickTopic && (
+          <div className="flex flex-wrap gap-2 pl-6">
+            {QUICK_TOPICS.map((topic) => (
+              <button
+                key={topic}
+                type="button"
+                onClick={() => onQuickTopic(topic)}
+                disabled={isLoading}
+                className={cn(
+                  'rounded-full bg-white/50 px-3.5 py-1.5 text-[13px] text-text/70 ring-1 ring-inset ring-black/5',
+                  'transition-all duration-150 hover:bg-white/80 hover:text-text',
+                  'disabled:opacity-40 disabled:cursor-not-allowed',
+                )}
+              >
+                {topic}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     )
   }
+
+  /* 流式中的占位 typing dots：只在 AI 还没开始说话时显示 */
+  const lastMsg = messages[messages.length - 1]
+  const showTypingDots = isLoading && lastMsg?.role !== 'assistant'
 
   return (
     <div className="space-y-1">
@@ -40,6 +79,7 @@ export function MessageList({ messages, isLoading, aiName, userNickname }: Props
         const gapClass = prevRole && prevRole !== msg.role ? 'mt-5' : 'mt-1.5'
         /* 连续 AI 消息只在第一条显示头像 */
         const showAvatar = msg.role === 'assistant' && prevRole !== 'assistant'
+        const isStreamingThis = msg.id === streamingId
 
         return (
           <div
@@ -51,7 +91,9 @@ export function MessageList({ messages, isLoading, aiName, userNickname }: Props
             )}
           >
             {msg.role === 'assistant' ? (
-              <AiBubble showAvatar={showAvatar}>{msg.content}</AiBubble>
+              <AiBubble showAvatar={showAvatar} streaming={isStreamingThis}>
+                {msg.content}
+              </AiBubble>
             ) : (
               <UserBubble>{msg.content}</UserBubble>
             )}
@@ -59,8 +101,7 @@ export function MessageList({ messages, isLoading, aiName, userNickname }: Props
         )
       })}
 
-      {/* AI 正在输入 */}
-      {isLoading && (
+      {showTypingDots && (
         <div className="mt-1.5 flex justify-start">
           <div className="flex items-start gap-3">
             <AiAvatar />
@@ -78,7 +119,15 @@ function AiAvatar() {
   return <span className="mt-1.5 h-3 w-3 shrink-0 rounded-full border border-[#ABABAB]" />
 }
 
-function AiBubble({ children, showAvatar }: { children: React.ReactNode; showAvatar: boolean }) {
+function AiBubble({
+  children,
+  showAvatar,
+  streaming,
+}: {
+  children: React.ReactNode
+  showAvatar: boolean
+  streaming?: boolean
+}) {
   return (
     <div className="flex max-w-[80%] items-start gap-3">
       {showAvatar ? (
@@ -88,6 +137,7 @@ function AiBubble({ children, showAvatar }: { children: React.ReactNode; showAva
       )}
       <p className="text-[15px] text-ai-text leading-relaxed whitespace-pre-wrap">
         {children}
+        {streaming && <span className="streaming-cursor" aria-hidden>▌</span>}
       </p>
     </div>
   )
