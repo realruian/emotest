@@ -3,10 +3,13 @@
 import { useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { synthesizeAboutMe } from '@/app/actions/profile'
 import { cn } from '@/lib/utils'
 
-type Step = 'auth' | 'onboarding-ai-name' | 'onboarding-user-name'
+type Step = 'auth' | 'onboarding-ai-name' | 'onboarding-user-name' | 'onboarding-about'
 type Mode = 'signin' | 'signup'
+
+const ONBOARDING_TOTAL = 3
 
 export function AuthForm() {
   const router = useRouter()
@@ -21,6 +24,10 @@ export function AuthForm() {
   const [password, setPassword] = useState('')
   const [aiName, setAiName] = useState('')
   const [nickname, setNickname] = useState('')
+  /* 第 3 步「关于你」的 3 个轻量问题，都可空。提交时由 AI 合成 about_me */
+  const [aboutIdentity, setAboutIdentity] = useState('')
+  const [aboutHobby, setAboutHobby] = useState('')
+  const [aboutRecent, setAboutRecent] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -38,34 +45,90 @@ export function AuthForm() {
     router.refresh()
   }
 
-  /* ── 注册 → 进入引导流程 ── */
+  /* ── 注册 → 进入引导流程 ──
+     关键：Supabase 启用"Confirm email"时 signUp 返回 session=null，
+     此时立刻进入 onboarding 会因为没 session 而被 RLS 拒，按钮卡死。
+     必须先检 session，没拿到就提示用户去邮箱确认，回来直接登录。 */
   async function handleSignUp() {
     setLoading(true)
     setError(null)
-    const { error } = await supabase.auth.signUp({ email, password })
-    if (error) {
-      setError(error.message.includes('already registered') ? '该邮箱已注册，请直接登录' : error.message)
+    try {
+      const { data, error } = await supabase.auth.signUp({ email, password })
+      if (error) {
+        setError(error.message.includes('already registered') ? '该邮箱已注册，请直接登录' : error.message)
+        return
+      }
+      if (!data.session) {
+        /* 邮箱确认模式：让用户去邮箱点链接，回来切到登录 mode */
+        setError('注册成功！请前往邮箱点击确认链接，确认后回来登录即可。')
+        setMode('signin')
+        return
+      }
+      setStep('onboarding-ai-name')
+    } catch (e) {
+      console.error('[handleSignUp] 异常:', e)
+      setError('注册失败，请稍后重试')
+    } finally {
       setLoading(false)
-      return
     }
-    setLoading(false)
-    setStep('onboarding-ai-name')
   }
 
-  /* ── 引导：保存配置并跳转 ── */
-  async function handleOnboardingFinish() {
+  /* ── 引导：保存 ai_name + nickname，进入「关于你」step 3 ──
+     全段 try/finally 包稳，保证按钮不会因为任何异常永远转圈。 */
+  async function saveNameAndProceedToAbout() {
     setLoading(true)
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) { router.push('/auth'); return }
+    setError(null)
+    try {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) {
+        /* 登录状态丢失（cookie 过期 / 邮箱未确认等）—— 不再静默 redirect，
+           显式告诉用户原因，让 ta 重新登录而不是"按钮转圈不动" */
+        setError('登录状态丢失，请重新登录后再继续设置。')
+        setStep('auth')
+        setMode('signin')
+        return
+      }
+      const { error: upsertErr } = await supabase.from('user_profiles').upsert({
+        id: user.id,
+        ai_name: aiName.trim() || '小梦',
+        nickname: nickname.trim() || null,
+      })
+      if (upsertErr) {
+        setError('保存失败：' + upsertErr.message)
+        return
+      }
+      setStep('onboarding-about')
+    } catch (e) {
+      console.error('[saveNameAndProceedToAbout] 异常:', e)
+      setError('保存失败，请稍后重试')
+    } finally {
+      setLoading(false)
+    }
+  }
 
-    await supabase.from('user_profiles').upsert({
-      id: user.id,
-      ai_name: aiName.trim() || '小敏',
-      nickname: nickname.trim() || null,
-    })
-
-    router.push('/chat')
-    router.refresh()
+  /* ── 引导 step 3：调 AI 合成 about_me，再跳转 ──
+     即使合成失败也允许进入聊天（about_me 可在设置里补）；用 finally 保证 loading 复位。 */
+  async function handleAboutFinish(skip: boolean) {
+    setLoading(true)
+    setError(null)
+    try {
+      if (!skip) {
+        try {
+          await synthesizeAboutMe({
+            identity: aboutIdentity,
+            hobby: aboutHobby,
+            recent: aboutRecent,
+          })
+        } catch (e) {
+          /* AI 合成失败不阻塞进入聊天 */
+          console.error('[onboarding] about_me 合成失败:', e)
+        }
+      }
+      router.push('/chat')
+      router.refresh()
+    } finally {
+      setLoading(false)
+    }
   }
 
   /* ── 渲染：注册/登录表单 ── */
@@ -138,7 +201,7 @@ export function AuthForm() {
   if (step === 'onboarding-ai-name') {
     return (
       <div className="w-full text-center">
-        <StepIndicator current={1} total={2} />
+        <StepIndicator current={1} total={ONBOARDING_TOTAL} />
         <h2 className="mb-2 text-xl font-semibold tracking-tight text-text" style={{ textWrap: 'balance' }}>
           你想叫 ta 什么？
         </h2>
@@ -146,7 +209,7 @@ export function AuthForm() {
           给你的 AI 陪伴起一个名字
         </p>
         <input
-          placeholder="小敏"
+          placeholder="小梦"
           value={aiName}
           onChange={(e) => setAiName(e.target.value.slice(0, 10))}
           onKeyDown={(e) => e.key === 'Enter' && setStep('onboarding-user-name')}
@@ -161,10 +224,10 @@ export function AuthForm() {
             下一步
           </button>
           <button
-            onClick={() => { setAiName('小敏'); setStep('onboarding-user-name') }}
+            onClick={() => { setAiName('小梦'); setStep('onboarding-user-name') }}
             className="w-full py-2 text-sm text-muted transition-colors hover:text-text"
           >
-            用默认名"小敏"
+            用默认名"小梦"
           </button>
         </div>
       </div>
@@ -172,36 +235,111 @@ export function AuthForm() {
   }
 
   /* ── 渲染：引导 Step 2 — 用户昵称 ── */
+  if (step === 'onboarding-user-name') {
+    return (
+      <div className="w-full text-center">
+        <StepIndicator current={2} total={ONBOARDING_TOTAL} />
+        <h2 className="mb-2 text-xl font-semibold tracking-tight text-text" style={{ textWrap: 'balance' }}>
+          {aiName.trim() || '小梦'} 要怎么称呼你？
+        </h2>
+        <p className="mb-8 text-sm text-muted" style={{ textWrap: 'balance' }}>
+          告诉 ta 你的名字
+        </p>
+        <input
+          placeholder="你的昵称"
+          value={nickname}
+          onChange={(e) => setNickname(e.target.value.slice(0, 10))}
+          onKeyDown={(e) => e.key === 'Enter' && saveNameAndProceedToAbout()}
+          className={cn(inputCls, 'text-center text-lg')}
+          autoFocus
+        />
+        {error && (
+          <p className="mt-4 rounded-xl bg-danger/10 px-3 py-2 text-left text-sm text-danger">
+            {error}
+          </p>
+        )}
+        <div className="mt-6 space-y-3">
+          <button
+            onClick={saveNameAndProceedToAbout}
+            disabled={loading}
+            className={btnPrimary}
+          >
+            {loading ? <LoadingDots /> : '下一步'}
+          </button>
+          <button
+            onClick={() => { setNickname(''); saveNameAndProceedToAbout() }}
+            disabled={loading}
+            className="w-full py-2 text-sm text-muted transition-colors hover:text-text disabled:opacity-50"
+          >
+            不想说
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  /* ── 渲染：引导 Step 3 — 让 ta 多了解你（3 个轻量问题 → AI 合成 about_me）── */
   return (
-    <div className="w-full text-center">
-      <StepIndicator current={2} total={2} />
-      <h2 className="mb-2 text-xl font-semibold tracking-tight text-text" style={{ textWrap: 'balance' }}>
-        {aiName.trim() || '小敏'} 要怎么称呼你？
-      </h2>
-      <p className="mb-8 text-sm text-muted" style={{ textWrap: 'balance' }}>
-        告诉 ta 你的名字
-      </p>
-      <input
-        placeholder="你的昵称"
-        value={nickname}
-        onChange={(e) => setNickname(e.target.value.slice(0, 10))}
-        onKeyDown={(e) => e.key === 'Enter' && handleOnboardingFinish()}
-        className={cn(inputCls, 'text-center text-lg')}
-        autoFocus
-      />
+    <div className="w-full">
+      <StepIndicator current={3} total={ONBOARDING_TOTAL} />
+      <div className="mb-6 text-center">
+        <h2 className="mb-2 text-xl font-semibold tracking-tight text-text" style={{ textWrap: 'balance' }}>
+          想让 {aiName.trim() || '小梦'} 多了解你一点吗？
+        </h2>
+        <p className="text-sm text-muted" style={{ textWrap: 'balance' }}>
+          一两句就够，可以全部跳过
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        <div>
+          <label className="mb-1.5 block text-xs text-muted">你是做什么的？</label>
+          <input
+            placeholder="例如：产品经理 / 大三学生 / 自由插画师"
+            value={aboutIdentity}
+            onChange={(e) => setAboutIdentity(e.target.value.slice(0, 80))}
+            className={inputCls}
+          />
+        </div>
+        <div>
+          <label className="mb-1.5 block text-xs text-muted">你喜欢什么？</label>
+          <input
+            placeholder="例如：看悬疑剧、撸猫、夜跑、做饭"
+            value={aboutHobby}
+            onChange={(e) => setAboutHobby(e.target.value.slice(0, 80))}
+            className={inputCls}
+          />
+        </div>
+        <div>
+          <label className="mb-1.5 block text-xs text-muted">最近在意 / 困扰你的一件事？</label>
+          <input
+            placeholder="例如：要去面试 / 跟室友闹了点别扭 / 想换工作"
+            value={aboutRecent}
+            onChange={(e) => setAboutRecent(e.target.value.slice(0, 120))}
+            className={inputCls}
+          />
+        </div>
+      </div>
+
+      {error && (
+        <p className="mt-4 rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">
+          {error}
+        </p>
+      )}
       <div className="mt-6 space-y-3">
         <button
-          onClick={handleOnboardingFinish}
+          onClick={() => handleAboutFinish(false)}
           disabled={loading}
           className={btnPrimary}
         >
           {loading ? <LoadingDots /> : '开始聊天'}
         </button>
         <button
-          onClick={() => { setNickname(''); handleOnboardingFinish() }}
-          className="w-full py-2 text-sm text-muted transition-colors hover:text-text"
+          onClick={() => handleAboutFinish(true)}
+          disabled={loading}
+          className="w-full py-2 text-sm text-muted transition-colors hover:text-text disabled:opacity-50"
         >
-          不想说
+          跳过，直接开始
         </button>
       </div>
     </div>
