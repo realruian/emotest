@@ -28,11 +28,15 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
+  /* metadataBase 决定所有相对路径（OG 图、icon）拼到哪个域名上。
+     不设置会用 Vercel 默认域名，分享出去的预览图就走旧域 */
+  metadataBase: new URL('https://realruian.com'),
   title: 'EMOTEST',
   description: '你的 AI 情感陪伴，随时倾听，永远记得你说过的话。',
   openGraph: {
     title: 'EMOTEST',
     description: '你的 AI 情感陪伴，随时倾听，永远记得你说过的话。',
+    url: 'https://realruian.com',
     type: 'website',
   },
 }

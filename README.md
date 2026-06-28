@@ -3,7 +3,7 @@
 > 一个安静的 AI 情感陪伴 Web 应用。不油腻、不说客服腔、不一上来就劝你"加油"——
 > 它默默记下你提过的人和事，三周后再回来，它仍然记得你上次抱怨的项目。
 
-🔗 **在线访问**：`https://emotest-*.vercel.app`（Vercel 自动部署，见 GitHub Actions）
+🔗 **在线访问**：[https://realruian.com](https://realruian.com)（Vercel 自动部署）
 
 ---
 
