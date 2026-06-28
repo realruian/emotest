@@ -23,6 +23,17 @@ const MemorySchema = z.object({
 /* 重要性下限：低于这个分的记忆直接丢，避免每次发消息都把闲聊塞进 system prompt */
 const IMPORTANCE_THRESHOLD = 4
 
+/* 去重候选池上限：拉同 user 同 memory_type 的最近 N 条比对。
+   30 条足够覆盖常规重复，再多会让 dedup 这次 generateObject 的 prompt 膨胀 + 模型容易选错。 */
+const DEDUP_CANDIDATE_LIMIT = 30
+
+/* 去重判断 schema：duplicate_id 命中即更新；merged_summary 是融合后的新摘要。
+   两者都允许 null，方便模型在「不重复」时不强行编造。 */
+const DedupSchema = z.object({
+  duplicate_id: z.string().nullable(),
+  merged_summary: z.string().max(500).nullable(),
+})
+
 export type ExtractMemoryResult =
   | { saved: true; title: string }
   | { saved: false; reason?: string }
@@ -83,6 +94,90 @@ export async function extractMemory(): Promise<ExtractMemoryResult> {
         title: object.title,
       })
       return { saved: false, reason: 'low-importance' }
+    }
+
+    /*
+     * 去重 / 合并：
+     * 拉同 user 同 memory_type 的候选池，让 Kimi 判定新记忆是否与某条重复。
+     * 命中则 update 旧记忆（融合摘要 + 取较高 importance + 刷新 updated_at），
+     * 不命中才 insert。
+     * 候选为空（新用户首次记忆）直接跳过 dedup，省一次 AI 调用。
+     */
+    const { data: candidates } = await supabase
+      .from('memories')
+      .select('id, title, summary, importance')
+      .eq('user_id', user.id)
+      .eq('memory_type', object.memory_type)
+      .order('importance', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(DEDUP_CANDIDATE_LIMIT)
+
+    if (candidates && candidates.length > 0) {
+      try {
+        const candidateList = candidates
+          .map((c, i) => `[${i + 1}] id=${c.id}\n   标题：${c.title}\n   摘要：${c.summary}`)
+          .join('\n')
+
+        const { object: dedup } = await generateObject({
+          model: extractModel,
+          schema: DedupSchema,
+          prompt: `判断这条**新记忆**是否与下方任一条已有记忆讲的是**同一件事**。
+
+新记忆：
+标题：${object.title}
+摘要：${object.summary}
+类型：${object.memory_type}
+
+已有记忆（同类型）：
+${candidateList}
+
+判断规则：
+- 同一对象 + 同一事实/事件/状态 = 重复（例：「喜欢吃辣」vs「吃饭爱吃辣的」= 重复）
+- 同一对象 + 不同侧面 = 不重复（例：「喜欢吃辣」vs「不喜欢香菜」= 不重复）
+- 相似话题但不同对象 / 不同人 / 不同时间点 = 不重复
+- 宁可漏判（误判不重复），不要错判（把不同事并成一条）
+
+输出：
+- 重复：duplicate_id 填那条的 id（必须精确照抄原 id），merged_summary 给出融合新旧信息的完整摘要（≤ 200 字）
+- 不重复：duplicate_id = null, merged_summary = null`,
+        })
+
+        if (dedup.duplicate_id) {
+          /* 防 hallucination：只接受真的在候选池里的 id */
+          const target = candidates.find((c) => c.id === dedup.duplicate_id)
+          if (target) {
+            const mergedSummary = dedup.merged_summary?.trim() || target.summary
+            const mergedImportance = Math.max(target.importance, object.importance)
+
+            const { error: updateError } = await supabase
+              .from('memories')
+              .update({
+                summary: mergedSummary,
+                importance: mergedImportance,
+                updated_at: new Date().toISOString(),
+              })
+              .eq('id', target.id)
+              .eq('user_id', user.id)
+
+            if (updateError) {
+              console.error('[extractMemory] 合并更新失败，降级为 insert:', updateError)
+              /* fallthrough 到下面的 insert */
+            } else {
+              console.log('[extractMemory] 命中已有记忆，已合并:', {
+                target_id: target.id,
+                target_title: target.title,
+              })
+              /* 合并不弹"我记住了你说的话" banner——避免给用户"我又记了一遍"的错觉 */
+              return { saved: false, reason: 'merged' }
+            }
+          } else {
+            console.warn('[extractMemory] dedup 返回了不在候选池的 id，忽略:', dedup.duplicate_id)
+          }
+        }
+      } catch (e) {
+        /* dedup 失败不阻塞主流程，继续走 insert——重复一次也比丢一次记忆好 */
+        console.error('[extractMemory] dedup 调用失败，降级为 insert:', e)
+      }
     }
 
     const { error: insertError } = await supabase.from('memories').insert({
@@ -154,6 +249,39 @@ export async function deleteMemory(id: string) {
     .delete()
     .eq('id', id)
     .eq('user_id', user.id)
+
+  if (error) throw new Error(error.message)
+}
+
+/**
+ * 恢复一条刚被删除的记忆（5s UNDO 用）。
+ * 保留原 id / created_at，确保聊天中老消息里的 <<memory:id>> 引用不破。
+ * 失败抛错由 client 转成 toast.error('恢复失败')。
+ */
+export async function restoreMemory(snapshot: {
+  id: string
+  title: string
+  summary: string
+  source_quote: string | null
+  memory_type: 'fact' | 'event' | 'state'
+  importance: number
+  created_at: string
+  updated_at: string
+}) {
+  const { supabase, user } = await getAuthUser()
+  if (!user) throw new Error('Unauthorized')
+
+  const { error } = await supabase.from('memories').insert({
+    id: snapshot.id,
+    user_id: user.id,
+    title: snapshot.title,
+    summary: snapshot.summary,
+    source_quote: snapshot.source_quote,
+    memory_type: snapshot.memory_type,
+    importance: snapshot.importance,
+    created_at: snapshot.created_at,
+    updated_at: snapshot.updated_at,
+  })
 
   if (error) throw new Error(error.message)
 }

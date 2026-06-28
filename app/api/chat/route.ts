@@ -106,7 +106,7 @@ export async function POST(req: Request) {
     system: buildSystemPrompt(
       memories,
       profile?.nickname ?? null,
-      profile?.ai_name ?? '小敏',
+      profile?.ai_name ?? '小梦',
       profile?.about_me ?? '',
       (profile?.ai_persona as AiPersona) ?? 'gentle',
       (profile?.ai_gender as AiGender) ?? 'unspecified',

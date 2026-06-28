@@ -61,7 +61,7 @@ export default async function ChatPage() {
 
   return (
     <ChatInterface
-      aiName={profile?.ai_name ?? '小敏'}
+      aiName={profile?.ai_name ?? '小梦'}
       userNickname={profile?.nickname ?? null}
       initialMessages={initialMessages}
       memoryMap={memoryMap}

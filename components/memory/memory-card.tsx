@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { toast } from 'sonner'
 import type { Memory, MemoryType } from '@/lib/types'
-import { deleteMemory } from '@/app/actions/memory'
+import { deleteMemory, restoreMemory } from '@/app/actions/memory'
 import { EditSheet } from './edit-sheet'
 import {
   Dialog,
@@ -20,6 +20,8 @@ interface Props {
   onDeleted: (id: string) => void
   /* 编辑保存成功后通知父列表本地更新该项 */
   onUpdated: (id: string, title: string, summary: string) => void
+  /* UNDO 撤销后通知父列表把这条加回去（按 created_at 排序插回原位） */
+  onRestored: (memory: Memory) => void
 }
 
 /* 格式化日期：同年省略年份 */
@@ -51,7 +53,7 @@ function MemoryTypeChip({ type }: { type: MemoryType }) {
   )
 }
 
-export function MemoryCard({ memory, onDeleted, onUpdated }: Props) {
+export function MemoryCard({ memory, onDeleted, onUpdated, onRestored }: Props) {
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
@@ -66,6 +68,31 @@ export function MemoryCard({ memory, onDeleted, onUpdated }: Props) {
         await deleteMemory(memory.id)
         setDeleteOpen(false)
         onDeleted(memory.id)
+        /* 5s 内可撤销：toast 的 action 点击后调 restoreMemory，把记忆原样塞回 */
+        toast(`已删除「${memory.title}」`, {
+          duration: 5000,
+          action: {
+            label: '撤销',
+            onClick: async () => {
+              try {
+                await restoreMemory({
+                  id: memory.id,
+                  title: memory.title,
+                  summary: memory.summary,
+                  source_quote: memory.source_quote,
+                  memory_type: memory.memory_type,
+                  importance: memory.importance,
+                  created_at: memory.created_at,
+                  updated_at: memory.updated_at,
+                })
+                onRestored(memory)
+                toast.success('已恢复')
+              } catch {
+                toast.error('恢复失败')
+              }
+            },
+          },
+        })
       } catch {
         setDeleteError('删除失败，请重试')
         toast.error('删除失败')
@@ -163,7 +190,7 @@ export function MemoryCard({ memory, onDeleted, onUpdated }: Props) {
           <DialogHeader>
             <DialogTitle className="text-text">删除这段记忆？</DialogTitle>
             <DialogDescription className="text-muted">
-              小敏将永远忘记这件事，无法恢复。
+              小梦将永远忘记这件事，无法恢复。
             </DialogDescription>
           </DialogHeader>
           {deleteError && <p className="text-sm text-danger">{deleteError}</p>}

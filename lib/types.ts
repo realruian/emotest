@@ -12,7 +12,7 @@ export interface DbMessage {
 }
 
 /* 记忆分层：
-   - fact  长期事实（住上海、做产品经理、女朋友叫小敏）
+   - fact  长期事实（住上海、做产品经理、女朋友叫小梦）
    - event 一次性事件（昨天吃了川菜、今早睡过头）
    - state 当前状态（最近压力大、在追这部剧） */
 export type MemoryType = 'fact' | 'event' | 'state'

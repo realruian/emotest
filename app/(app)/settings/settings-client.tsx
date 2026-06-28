@@ -356,7 +356,7 @@ export function SettingsClient({
             <div>
               <span className={labelCls}>关于你</span>
               <p className="text-xs text-muted mt-0.5">
-                告诉小敏一些关于你的事，ta 会记住并自然融入对话。
+                告诉小梦一些关于你的事，ta 会记住并自然融入对话。
               </p>
             </div>
             <textarea
@@ -467,7 +467,7 @@ export function SettingsClient({
           <div className={rowCls}>
             <div>
               <span className={labelCls}>允许自动记忆</span>
-              <p className="text-xs text-muted mt-0.5">开启后，小敏会自动记录重要时刻</p>
+              <p className="text-xs text-muted mt-0.5">开启后，小梦会自动记录重要时刻</p>
             </div>
             <Switch checked={memoryEnabled} onCheckedChange={toggleMemory} />
           </div>

@@ -102,6 +102,20 @@ export function MemoryList({ initialMemories, initialHasMore }: Props) {
     [],
   )
 
+  /* UNDO 恢复：把记忆按 created_at 倒序插回原位 + refresh 让 header 总数同步 */
+  const handleRestored = useCallback(
+    (memory: Memory) => {
+      setList((cur) => {
+        if (cur.some((m) => m.id === memory.id)) return cur
+        const next = [...cur, memory]
+        next.sort((a, b) => b.created_at.localeCompare(a.created_at))
+        return next
+      })
+      router.refresh()
+    },
+    [router],
+  )
+
   if (list.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 py-24 px-8 text-center">
@@ -112,7 +126,7 @@ export function MemoryList({ initialMemories, initialHasMore }: Props) {
           <line x1="16" y1="32" x2="28" y2="32" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>
         <p className="text-text font-medium">还没有共同的记忆</p>
-        <p className="text-sm text-muted">多聊几次，小敏就会开始记住你说的事</p>
+        <p className="text-sm text-muted">多聊几次，小梦就会开始记住你说的事</p>
         <button
           onClick={() => router.push('/chat')}
           className="mt-2 rounded-full bg-cta px-6 py-2.5 text-sm font-medium text-white hover:opacity-90 transition-opacity"
@@ -146,6 +160,7 @@ export function MemoryList({ initialMemories, initialHasMore }: Props) {
                 memory={memory}
                 onDeleted={handleDeleted}
                 onUpdated={handleUpdated}
+                onRestored={handleRestored}
               />
             ))}
           </div>

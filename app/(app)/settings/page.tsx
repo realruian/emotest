@@ -15,7 +15,7 @@ export default async function SettingsPage() {
 
   return (
     <SettingsClient
-      aiName={profile?.ai_name ?? '小敏'}
+      aiName={profile?.ai_name ?? '小梦'}
       nickname={profile?.nickname ?? null}
       memoryEnabled={profile?.memory_enabled ?? true}
       aboutMe={profile?.about_me ?? ''}
