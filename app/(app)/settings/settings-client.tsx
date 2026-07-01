@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase/client'
 import { Switch } from '@/components/ui/switch'
+import { PortalModal } from '@/components/ui/portal-modal'
 import type { AiGender, AiPersona } from '@/lib/types'
 
 const PERSONA_OPTIONS: Array<{ value: AiPersona; label: string; hint: string }> = [
@@ -257,7 +258,7 @@ export function SettingsClient({
   }
 
   /* 沿用记忆档案的磨砂玻璃小卡片语言，统一视觉 */
-  const sectionCls = 'divide-y divide-black/5 rounded-2xl bg-white/50 backdrop-blur-sm ring-1 ring-inset ring-black/[0.04] shadow-[0_2px_8px_rgba(0,0,0,0.03)] overflow-hidden'
+  const sectionCls = 'corner-smooth divide-y divide-black/5 rounded-2xl bg-white/50 backdrop-blur-sm ring-1 ring-inset ring-black/[0.04] shadow-[0_2px_8px_rgba(0,0,0,0.03)] overflow-hidden'
   const rowCls = 'flex items-center justify-between px-5 py-4'
   const labelCls = 'text-sm text-text'
   const valueCls = 'text-sm text-muted'
@@ -284,7 +285,7 @@ export function SettingsClient({
                   onChange={(e) => setNickname(e.target.value.slice(0, 16))}
                   onKeyDown={(e) => e.key === 'Enter' && saveNickname()}
                   placeholder="想让 ta 怎么叫你？"
-                  className="w-32 rounded-xl border border-border bg-surface px-2 py-1 text-sm text-text focus:outline-none focus:ring-1 focus:ring-accent/50"
+                  className="corner-smooth w-32 rounded-xl border border-border bg-surface px-2 py-1 text-sm text-text focus:outline-none focus:ring-1 focus:ring-accent/50"
                   autoFocus
                 />
                 <button
@@ -327,7 +328,7 @@ export function SettingsClient({
                     value={aiName}
                     onChange={(e) => setAiName(e.target.value.slice(0, 10))}
                     onKeyDown={(e) => e.key === 'Enter' && saveAiName()}
-                    className="w-24 rounded-xl border border-border bg-surface px-2 py-1 text-sm text-text focus:outline-none focus:ring-1 focus:ring-accent/50"
+                    className="corner-smooth w-24 rounded-xl border border-border bg-surface px-2 py-1 text-sm text-text focus:outline-none focus:ring-1 focus:ring-accent/50"
                     autoFocus
                   />
                   <button onClick={saveAiName} disabled={saving} className="text-xs text-accent">
@@ -364,14 +365,14 @@ export function SettingsClient({
               onChange={(e) => setAboutMe(e.target.value.slice(0, 500))}
               placeholder="例如：我是产品经理，住上海，最近在做一个 AI 陪伴产品。喜欢猫，对甜食毫无抵抗力。"
               rows={4}
-              className="w-full resize-none rounded-xl bg-white/60 px-3.5 py-2.5 text-[14px] text-text placeholder:text-muted/60 ring-1 ring-inset ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-cta/30 transition-all duration-small ease-soft"
+              className="corner-smooth w-full resize-none rounded-xl bg-white/60 px-3.5 py-2.5 text-[14px] text-text placeholder:text-muted/60 ring-1 ring-inset ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-cta/30 transition-all duration-small ease-soft"
             />
             <div className="flex items-center justify-between">
               <span className="text-[11px] text-muted">{aboutMe.length}/500</span>
               <button
                 onClick={saveAboutMe}
                 disabled={!aboutMeDirty || aboutMeSaving}
-                className="rounded-full bg-cta px-4 py-1.5 text-xs font-medium text-white disabled:opacity-40 transition-opacity duration-micro hover:opacity-90"
+                className="corner-smooth rounded-full bg-cta px-4 py-1.5 text-xs font-medium text-white disabled:opacity-40 transition-opacity duration-micro hover:opacity-90"
               >
                 {aboutMeSaving ? '保存中…' : '保存'}
               </button>
@@ -399,7 +400,7 @@ export function SettingsClient({
                     <button
                       key={value}
                       onClick={() => changeGender(value)}
-                      className={`rounded-full px-4 py-1.5 text-sm transition-all duration-small ease-soft ${
+                      className={`corner-smooth rounded-full px-4 py-1.5 text-sm transition-all duration-small ease-soft ${
                         active
                           ? 'bg-cta text-white shadow-[0_4px_14px_rgba(61,62,76,0.18)]'
                           : 'bg-white/60 text-text ring-1 ring-inset ring-black/[0.06] hover:bg-white/85'
@@ -422,7 +423,7 @@ export function SettingsClient({
                     <button
                       key={value}
                       onClick={() => changePersona(value)}
-                      className={`flex flex-col items-start gap-0.5 rounded-2xl px-4 py-2.5 text-left transition-all duration-small ease-soft ${
+                      className={`corner-smooth flex flex-col items-start gap-0.5 rounded-2xl px-4 py-2.5 text-left transition-all duration-small ease-soft ${
                         active
                           ? 'bg-cta text-white shadow-[0_4px_14px_rgba(61,62,76,0.18)]'
                           : 'bg-white/60 text-text ring-1 ring-inset ring-black/[0.06] hover:bg-white/85'
@@ -446,14 +447,14 @@ export function SettingsClient({
                 onChange={(e) => setAiCustom(e.target.value.slice(0, 200))}
                 placeholder='例如：喜欢叫我"宝贝"，不要叫"亲爱的"。'
                 rows={2}
-                className="w-full resize-none rounded-xl bg-white/60 px-3.5 py-2.5 text-[14px] text-text placeholder:text-muted/60 ring-1 ring-inset ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-cta/30 transition-all duration-small ease-soft"
+                className="corner-smooth w-full resize-none rounded-xl bg-white/60 px-3.5 py-2.5 text-[14px] text-text placeholder:text-muted/60 ring-1 ring-inset ring-black/[0.06] focus:outline-none focus:ring-2 focus:ring-cta/30 transition-all duration-small ease-soft"
               />
               <div className="flex items-center justify-between">
                 <span className="text-[11px] text-muted">{aiCustom.length}/200</span>
                 <button
                   onClick={saveAiCustom}
                   disabled={!aiCustomDirty || aiCustomSaving}
-                  className="rounded-full bg-cta px-4 py-1.5 text-xs font-medium text-white disabled:opacity-40 transition-opacity duration-micro hover:opacity-90"
+                  className="corner-smooth rounded-full bg-cta px-4 py-1.5 text-xs font-medium text-white disabled:opacity-40 transition-opacity duration-micro hover:opacity-90"
                 >
                   {aiCustomSaving ? '保存中…' : '保存'}
                 </button>
@@ -486,36 +487,46 @@ export function SettingsClient({
 
 
       {/* 删除账号确认弹层 */}
-      {showDeleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-          <div className="w-full max-w-sm rounded-2xl bg-raised border border-border p-6 space-y-4">
-            <h2 className="font-semibold text-text">删除账号？</h2>
-            <p className="text-sm text-muted">此操作不可恢复，包括所有聊天记录和记忆档案。请输入邮箱确认。</p>
-            <input
-              type="email"
-              placeholder={email}
-              value={deleteEmail}
-              onChange={(e) => setDeleteEmail(e.target.value)}
-              className="w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-text placeholder:text-muted/50 focus:outline-none focus:ring-2 focus:ring-danger/40"
-            />
-            <div className="flex gap-3">
-              <button
-                onClick={() => { setShowDeleteConfirm(false); setDeleteEmail('') }}
-                className="flex-1 rounded-xl border border-border py-2.5 text-sm text-muted"
-              >
-                取消
-              </button>
-              <button
-                onClick={handleDeleteAccount}
-                disabled={deleteEmail !== email || isPending}
-                className="flex-1 rounded-xl bg-danger py-2.5 text-sm font-medium text-white disabled:opacity-40"
-              >
-                {isPending ? '删除中…' : '确认删除'}
-              </button>
-            </div>
-          </div>
+      <PortalModal
+        open={showDeleteConfirm}
+        onOpenChange={(open) => {
+          if (!open && !isPending) {
+            setShowDeleteConfirm(false)
+            setDeleteEmail('')
+          }
+        }}
+        closeOnBackdrop={false}
+        labelledBy="delete-account-title"
+        describedBy="delete-account-description"
+        className="space-y-4"
+      >
+        <h2 id="delete-account-title" className="font-semibold text-text">删除账号？</h2>
+        <p id="delete-account-description" className="text-sm text-muted">
+          此操作不可恢复，包括所有聊天记录和记忆档案。请输入邮箱确认。
+        </p>
+        <input
+          type="email"
+          placeholder={email}
+          value={deleteEmail}
+          onChange={(e) => setDeleteEmail(e.target.value)}
+          className="corner-smooth w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-text placeholder:text-muted/50 focus:outline-none focus:ring-2 focus:ring-danger/40"
+        />
+        <div className="flex gap-3">
+          <button
+            onClick={() => { setShowDeleteConfirm(false); setDeleteEmail('') }}
+            className="corner-smooth flex-1 rounded-xl border border-border py-2.5 text-sm text-muted"
+          >
+            取消
+          </button>
+          <button
+            onClick={handleDeleteAccount}
+            disabled={deleteEmail !== email || isPending}
+            className="corner-smooth flex-1 rounded-xl bg-danger py-2.5 text-sm font-medium text-white disabled:opacity-40"
+          >
+            {isPending ? '删除中…' : '确认删除'}
+          </button>
         </div>
-      )}
+      </PortalModal>
     </div>
   )
 }

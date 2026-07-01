@@ -112,6 +112,26 @@ body {
   height: 100dvh;
 }
 
+/* 聊天页专用外壳：只在 LiquidCard 内含 data-chat-shell 时收窄成 IM 窗口比例。 */
+.app-shell-card:has([data-chat-shell]) {
+  max-width: 430px;
+  border-radius: 56px;
+}
+
+@media (max-width: 640px) {
+  .app-main:has([data-chat-shell]) {
+    padding-right: 0;
+    padding-left: 0;
+    padding-bottom: 0;
+  }
+
+  .app-shell-card:has([data-chat-shell]) {
+    max-width: 100%;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+}
+
 /* 聊天滚动区：细滚动条，半透明，不抢视觉 */
 .chat-scroll {
   scrollbar-width: thin;
@@ -150,6 +170,13 @@ body {
 .duration-page  { transition-duration: var(--motion-page); }
 .ease-soft      { transition-timing-function: var(--ease-soft); }
 .ease-spring    { transition-timing-function: var(--ease-spring); }
+
+/* 连续曲率圆角：支持的浏览器使用 squircle，不支持时保留原 border-radius。 */
+@supports (corner-shape: squircle) {
+  .corner-smooth {
+    corner-shape: squircle;
+  }
+}
 
 /* AI 头像呼吸：scale 1 → 1.06 → 1，2.6s 慢周期，让 ta 像"在等你说话" */
 @keyframes ai-breathe {

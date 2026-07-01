@@ -138,7 +138,7 @@ export function AuthForm() {
         {/* 品牌区域 */}
         <div className="mb-10 text-center">
           {/* 装饰性圆点 */}
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/15 ring-1 ring-accent/20">
+          <div className="corner-smooth mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/15 ring-1 ring-accent/20">
             <span className="text-xl">✦</span>
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-text" style={{ textWrap: 'balance' }}>
@@ -167,7 +167,7 @@ export function AuthForm() {
           />
 
           {error && (
-            <p className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">
+            <p className="corner-smooth rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">
               {error}
             </p>
           )}
@@ -254,7 +254,7 @@ export function AuthForm() {
           autoFocus
         />
         {error && (
-          <p className="mt-4 rounded-xl bg-danger/10 px-3 py-2 text-left text-sm text-danger">
+          <p className="corner-smooth mt-4 rounded-xl bg-danger/10 px-3 py-2 text-left text-sm text-danger">
             {error}
           </p>
         )}
@@ -322,7 +322,7 @@ export function AuthForm() {
       </div>
 
       {error && (
-        <p className="mt-4 rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">
+        <p className="corner-smooth mt-4 rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">
           {error}
         </p>
       )}
@@ -354,7 +354,7 @@ function StepIndicator({ current, total }: { current: number; total: number }) {
         <span
           key={i}
           className={cn(
-            'h-1.5 rounded-full transition-all duration-small',
+            'corner-smooth h-1.5 rounded-full transition-all duration-small',
             i + 1 === current ? 'w-6 bg-accent' : i + 1 < current ? 'w-4 bg-accent/40' : 'w-4 bg-border'
           )}
         />
@@ -380,7 +380,7 @@ function LoadingDots() {
 
 /* ── 样式常量 ── */
 const inputCls =
-  'w-full rounded-xl border border-border bg-raised px-4 py-3 text-text placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent/40 transition-all duration-small'
+  'corner-smooth w-full rounded-xl border border-border bg-raised px-4 py-3 text-text placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent/40 transition-all duration-small'
 
 const btnPrimary =
-  'w-full rounded-xl bg-accent px-4 py-3 font-medium text-surface transition-all duration-micro disabled:opacity-40 hover:opacity-90 active:scale-[0.98]'
+  'corner-smooth w-full rounded-xl bg-accent px-4 py-3 font-medium text-surface transition-all duration-micro disabled:opacity-40 hover:opacity-90 active:scale-[0.98]'

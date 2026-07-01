@@ -50,13 +50,13 @@ export function EditSheet({ memory, open, onOpenChange, onSaved }: Props) {
     onOpenChange(open)
   }
 
-  const inputCls = 'w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-text placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 transition-all'
+  const inputCls = 'corner-smooth w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-text placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/40 transition-all'
 
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent
         side="bottom"
-        className="bg-raised border-border text-text rounded-t-2xl pb-8"
+        className="corner-smooth bg-raised border-border text-text rounded-t-2xl pb-8"
       >
         <SheetHeader className="mb-4">
           <SheetTitle className="text-text text-left">编辑记忆</SheetTitle>
@@ -82,14 +82,14 @@ export function EditSheet({ memory, open, onOpenChange, onSaved }: Props) {
             <button
               onClick={() => handleOpenChange(false)}
               disabled={isPending}
-              className="flex-1 rounded-xl border border-border py-3 text-sm text-muted hover:text-text transition-colors"
+              className="corner-smooth flex-1 rounded-xl border border-border py-3 text-sm text-muted hover:text-text transition-colors"
             >
               取消
             </button>
             <button
               onClick={handleSave}
               disabled={!canSave || isPending}
-              className="flex-1 rounded-xl bg-accent py-3 text-sm font-medium text-surface disabled:opacity-40 hover:opacity-90 transition-opacity"
+              className="corner-smooth flex-1 rounded-xl bg-accent py-3 text-sm font-medium text-surface disabled:opacity-40 hover:opacity-90 transition-opacity"
             >
               {isPending ? '保存中…' : '保存'}
             </button>

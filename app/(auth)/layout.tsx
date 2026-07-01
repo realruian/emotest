@@ -8,7 +8,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       {/* 外层 relative 包裹器：让关闭按钮的 absolute 直接相对卡片边界定位，
           绕过 LiquidCard 内部 p-8 + overflow-hidden 把按钮推开/裁切的问题 */}
       <div className="relative w-full max-w-sm">
-        <LiquidCard className="rounded-[2rem] p-8 shadow-[0_12px_48px_rgba(0,0,0,0.10)]">
+        <LiquidCard className="corner-smooth rounded-[2rem] p-8 shadow-[0_12px_48px_rgba(0,0,0,0.10)]">
           {children}
         </LiquidCard>
         {/* 右上角关闭：返回 landing。样式对齐聊天页清除按钮 */}
@@ -16,7 +16,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           href="/"
           aria-label="返回首页"
           title="返回首页"
-          className="absolute top-3 right-3 z-30 flex h-9 w-9 items-center justify-center rounded-full bg-white/40 border border-border text-muted transition-colors duration-micro ease-soft hover:bg-white/55"
+          className="corner-smooth absolute top-3 right-3 z-30 flex h-9 w-9 items-center justify-center rounded-full bg-white/40 border border-border text-muted transition-colors duration-micro ease-soft hover:bg-white/55"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <line x1="6" y1="6" x2="18" y2="18" />

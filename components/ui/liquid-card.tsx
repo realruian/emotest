@@ -122,7 +122,7 @@ export function LiquidCard({ children, className }: Props) {
       {/* 顶边高光：环境光在玻璃顶面的反射 */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-px bg-gradient-to-r from-transparent via-white/95 to-transparent" />
       {/* 内边框：玻璃边缘微光 */}
-      <div className="pointer-events-none absolute inset-0 z-0 rounded-[inherit] ring-1 ring-inset ring-white/70" />
+      <div className="corner-smooth pointer-events-none absolute inset-0 z-0 rounded-[inherit] ring-1 ring-inset ring-white/70" />
       {/* 内容层 */}
       <div className="relative z-10 flex h-full w-full min-h-0 flex-col">
         {children}

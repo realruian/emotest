@@ -45,7 +45,7 @@ export function BottomTabBar() {
             {/* 顶部激活指示条 */}
             <span
               className={cn(
-                'absolute top-0 left-1/2 -translate-x-1/2 h-0.5 rounded-full bg-accent transition-all duration-small',
+                'corner-smooth absolute top-0 left-1/2 -translate-x-1/2 h-0.5 rounded-full bg-accent transition-all duration-small',
                 active ? 'w-8 opacity-100' : 'w-0 opacity-0',
               )}
             />

@@ -80,7 +80,7 @@ export function ShareCard({ url, onClose }: Props) {
         {/* 卡片本体（导出范围）：4:5 竖版海报 */}
         <div
           ref={cardRef}
-          className="relative w-full overflow-hidden rounded-[2rem] shadow-[0_24px_60px_rgba(0,0,0,0.25)]"
+          className="corner-smooth relative w-full overflow-hidden rounded-[2rem] shadow-[0_24px_60px_rgba(0,0,0,0.25)]"
           style={{ aspectRatio: '4 / 5' }}
         >
           {/* 底色 + mesh 渐变（静态版，避免导出时 CSS 变量动画不稳定） */}
@@ -120,7 +120,7 @@ export function ShareCard({ url, onClose }: Props) {
 
             {/* 二维码 + 副提示 */}
             <div className="flex flex-col items-center gap-3">
-              <div className="rounded-2xl bg-white/85 p-3 ring-1 ring-inset ring-black/5 shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
+              <div className="corner-smooth rounded-2xl bg-white/85 p-3 ring-1 ring-inset ring-black/5 shadow-[0_4px_16px_rgba(0,0,0,0.08)]">
                 {qrDataUrl ? (
                   <img
                     src={qrDataUrl}
@@ -128,7 +128,7 @@ export function ShareCard({ url, onClose }: Props) {
                     className="h-[100px] w-[100px]"
                   />
                 ) : (
-                  <div className="h-[100px] w-[100px] animate-pulse rounded-xl bg-black/5" />
+                  <div className="corner-smooth h-[100px] w-[100px] animate-pulse rounded-xl bg-black/5" />
                 )}
               </div>
               <p className="text-[11px] tracking-[0.2em] text-text/55">
@@ -142,14 +142,14 @@ export function ShareCard({ url, onClose }: Props) {
         <div className="flex w-full gap-3">
           <button
             onClick={onClose}
-            className="flex-1 rounded-full bg-white/80 backdrop-blur-sm px-5 py-3 text-sm text-text/80 ring-1 ring-inset ring-black/10 transition-colors duration-micro hover:bg-white hover:text-text"
+            className="corner-smooth flex-1 rounded-full bg-white/80 backdrop-blur-sm px-5 py-3 text-sm text-text/80 ring-1 ring-inset ring-black/10 transition-colors duration-micro hover:bg-white hover:text-text"
           >
             关闭
           </button>
           <button
             onClick={handleSave}
             disabled={downloading || !qrDataUrl}
-            className="flex-1 rounded-full bg-cta px-5 py-3 text-sm font-medium text-white shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition-all duration-micro hover:opacity-90 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="corner-smooth flex-1 rounded-full bg-cta px-5 py-3 text-sm font-medium text-white shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition-all duration-micro hover:opacity-90 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {downloading ? '生成中…' : '保存图片'}
           </button>

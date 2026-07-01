@@ -47,7 +47,7 @@ const TYPE_META: Record<MemoryType, { label: string; cls: string }> = {
 function MemoryTypeChip({ type }: { type: MemoryType }) {
   const meta = TYPE_META[type] ?? TYPE_META.fact
   return (
-    <span className={`rounded-full px-1.5 py-[1px] text-[10px] leading-[14px] ${meta.cls}`}>
+    <span className={`corner-smooth rounded-full px-1.5 py-[1px] text-[10px] leading-[14px] ${meta.cls}`}>
       {meta.label}
     </span>
   )
@@ -104,7 +104,7 @@ export function MemoryCard({ memory, onDeleted, onUpdated, onRestored }: Props) 
     <>
       <div
         id={`mem-${memory.id}`}
-        className="group/card relative rounded-2xl bg-white/50 backdrop-blur-sm px-5 py-4 ring-1 ring-inset ring-black/[0.04] shadow-[0_2px_8px_rgba(0,0,0,0.03)] transition-all duration-small ease-soft hover:bg-white/65 hover:ring-black/[0.06] hover:shadow-[0_6px_18px_rgba(0,0,0,0.06)]"
+        className="corner-smooth group/card relative rounded-2xl bg-white/50 backdrop-blur-sm px-5 py-4 ring-1 ring-inset ring-black/[0.04] shadow-[0_2px_8px_rgba(0,0,0,0.03)] transition-all duration-small ease-soft hover:bg-white/65 hover:ring-black/[0.06] hover:shadow-[0_6px_18px_rgba(0,0,0,0.06)]"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
@@ -198,14 +198,14 @@ export function MemoryCard({ memory, onDeleted, onUpdated, onRestored }: Props) 
             <button
               onClick={() => setDeleteOpen(false)}
               disabled={isPending}
-              className="flex-1 rounded-xl border border-border py-2.5 text-sm text-text hover:bg-raised transition-colors"
+              className="corner-smooth flex-1 rounded-xl border border-border py-2.5 text-sm text-text hover:bg-raised transition-colors"
             >
               取消
             </button>
             <button
               onClick={handleDelete}
               disabled={isPending}
-              className="flex-1 rounded-xl bg-danger py-2.5 text-sm font-medium text-white disabled:opacity-50 hover:opacity-90 transition-opacity"
+              className="corner-smooth flex-1 rounded-xl bg-danger py-2.5 text-sm font-medium text-white disabled:opacity-50 hover:opacity-90 transition-opacity"
             >
               {isPending ? '删除中…' : '确认删除'}
             </button>

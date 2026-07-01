@@ -50,7 +50,7 @@ export function MemoryBanner({ title, duration = 3500, onClose }: Props) {
               'cubic-bezier(0.34, 1.56, 0.64, 1)',
       }}
     >
-      <div className="pointer-events-auto flex items-center gap-2 rounded-full bg-white/70 px-4 py-1.5 backdrop-blur-sm ring-1 ring-inset ring-black/5 shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
+      <div className="corner-smooth pointer-events-auto flex items-center gap-2 rounded-full bg-white/70 px-4 py-1.5 backdrop-blur-sm ring-1 ring-inset ring-black/5 shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
         <span className="text-[13px] text-text">我记住了你说的话 ✨</span>
         <Link
           href="/memory"

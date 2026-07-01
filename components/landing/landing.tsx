@@ -58,7 +58,7 @@ function TopNav({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string }) {
           )}
           <Link
             href={ctaHref}
-            className="rounded-full bg-cta px-4 sm:px-5 py-2 text-sm font-medium text-white shadow-[0_4px_16px_rgba(0,0,0,0.12)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
+            className="corner-smooth rounded-full bg-cta px-4 sm:px-5 py-2 text-sm font-medium text-white shadow-[0_4px_16px_rgba(0,0,0,0.12)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
           >
             {isAuthed ? '打开 EMOTEST' : '静静开始'}
           </Link>
@@ -118,7 +118,7 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
       <FadeIn delay={400} className="mt-12 flex flex-col items-center gap-4">
         <Link
           href={ctaHref}
-          className="cta-breathe group rounded-full bg-cta px-10 py-4 text-lg font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
+          className="corner-smooth cta-breathe group rounded-full bg-cta px-10 py-4 text-lg font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
         >
           {isAuthed ? '继续对话' : '静静开始'}
         </Link>
@@ -190,7 +190,7 @@ function PrivacyPromise() {
         </FadeIn>
 
         <FadeIn delay={300} className="mt-12">
-          <div className="rounded-2xl bg-white/40 px-5 py-6 ring-1 ring-text/5 backdrop-blur-sm sm:px-8 sm:py-7">
+          <div className="corner-smooth rounded-2xl bg-white/40 px-5 py-6 ring-1 ring-text/5 backdrop-blur-sm sm:px-8 sm:py-7">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-7">
               {items.map((it) => (
                 <div key={it.title} className="flex items-start gap-3">
@@ -262,7 +262,7 @@ function ProductPreviewSection({
         </FadeIn>
 
         <FadeIn delay={300} className="mt-14">
-          <LiquidCard className="overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.12)]">
+          <LiquidCard className="corner-smooth overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.12)]">
             {/* 浏览器外壳：红黄绿圆点 + 假 URL 栏，让 demo 看起来像真实截图 */}
             <BrowserChrome url="emotest.app/chat" />
             <div className="grid grid-cols-1 gap-8 p-6 sm:p-10 lg:grid-cols-[1.4fr_1fr] lg:gap-10">
@@ -336,7 +336,7 @@ function ProductPreviewSection({
         <FadeIn delay={500} className="mt-12 flex justify-center">
           <Link
             href={ctaHref}
-            className="cta-breathe group rounded-full bg-cta px-10 py-4 text-lg font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
+            className="corner-smooth cta-breathe group rounded-full bg-cta px-10 py-4 text-lg font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
           >
             {isAuthed ? '继续对话' : '静静开始'}
           </Link>
@@ -358,7 +358,7 @@ function ChatBubble({
   return (
     <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
       <div
-        className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed ${
+        className={`corner-smooth max-w-[85%] rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed ${
           isUser
             ? 'bg-cta text-white'
             : 'bg-white/70 text-text ring-1 ring-text/5'
@@ -381,7 +381,7 @@ function BrowserChrome({ url }: { url: string }) {
         <span className="h-3 w-3 rounded-full bg-[#28C840]" aria-hidden />
       </div>
       {/* 假 URL 栏 */}
-      <div className="ml-2 flex flex-1 items-center gap-2 rounded-xl bg-white/60 px-3 py-1.5 ring-1 ring-text/5">
+      <div className="corner-smooth ml-2 flex flex-1 items-center gap-2 rounded-xl bg-white/60 px-3 py-1.5 ring-1 ring-text/5">
         <LockIcon />
         <span className="truncate font-en text-[11px] text-text/50">{url}</span>
       </div>
@@ -426,7 +426,7 @@ function MemoryItem({
 }) {
   return (
     <div
-      className={`rounded-xl px-4 py-3 transition-all ${
+      className={`corner-smooth rounded-xl px-4 py-3 transition-all ${
         highlight
           ? 'bg-cta/[0.06] ring-1 ring-cta/15'
           : 'bg-white/40 ring-1 ring-text/5'
@@ -465,7 +465,7 @@ function FeaturesSection() {
         <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2">
           {/* 卡 1：对话风格 + 迷你对话样例 */}
           <FadeIn>
-            <LiquidCard className="flex h-full flex-col rounded-[2rem] p-8 sm:p-10 shadow-[0_12px_48px_rgba(0,0,0,0.08)]">
+            <LiquidCard className="corner-smooth flex h-full flex-col rounded-[2rem] p-8 sm:p-10 shadow-[0_12px_48px_rgba(0,0,0,0.08)]">
               <span className="text-xs font-medium tracking-[0.3em] text-text/40">
                 对话
               </span>
@@ -487,7 +487,7 @@ function FeaturesSection() {
 
           {/* 卡 2：记忆可改 + 迷你可编辑记忆面板 */}
           <FadeIn delay={120}>
-            <LiquidCard className="flex h-full flex-col rounded-[2rem] p-8 sm:p-10 shadow-[0_12px_48px_rgba(0,0,0,0.08)]">
+            <LiquidCard className="corner-smooth flex h-full flex-col rounded-[2rem] p-8 sm:p-10 shadow-[0_12px_48px_rgba(0,0,0,0.08)]">
               <span className="text-xs font-medium tracking-[0.3em] text-text/40">
                 记忆
               </span>
@@ -525,7 +525,7 @@ function EditableMemoryItem({
   deletable?: boolean
 }) {
   return (
-    <div className="flex items-center justify-between rounded-xl bg-white/50 px-4 py-3 ring-1 ring-text/5">
+    <div className="corner-smooth flex items-center justify-between rounded-xl bg-white/50 px-4 py-3 ring-1 ring-text/5">
       <div className="min-w-0 flex-1">
         <span className="text-[11px] font-medium text-text/50">{label}</span>
         <p className="mt-0.5 truncate text-[14px] text-text">{value}</p>
@@ -533,14 +533,14 @@ function EditableMemoryItem({
       <div className="ml-3 flex items-center gap-1">
         <span
           aria-hidden
-          className="rounded-xl p-1.5 text-text/40"
+          className="corner-smooth rounded-xl p-1.5 text-text/40"
         >
           <PencilIcon />
         </span>
         {deletable && (
           <span
             aria-hidden
-            className="rounded-xl bg-danger/10 p-1.5 text-danger"
+            className="corner-smooth rounded-xl bg-danger/10 p-1.5 text-danger"
           >
             <TrashIcon />
           </span>
@@ -625,7 +625,7 @@ function ComparisonSection() {
         <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-3">
           {items.map((it, i) => (
             <FadeIn key={it.name} delay={i * 120}>
-              <LiquidCard className="flex h-full flex-col rounded-[2rem] p-8 shadow-[0_12px_48px_rgba(0,0,0,0.08)]">
+              <LiquidCard className="corner-smooth flex h-full flex-col rounded-[2rem] p-8 shadow-[0_12px_48px_rgba(0,0,0,0.08)]">
                 <span className="text-xs font-medium tracking-[0.3em] text-text/40">
                   {it.tag}
                 </span>
@@ -650,7 +650,7 @@ function ComparisonSection() {
                       {it.gap}
                     </p>
                   </div>
-                  <div className="mt-auto rounded-xl bg-cta/[0.06] px-3 py-3 ring-1 ring-cta/15">
+                  <div className="corner-smooth mt-auto rounded-xl bg-cta/[0.06] px-3 py-3 ring-1 ring-cta/15">
                     <p className="font-en text-[11px] font-medium tracking-wider text-text/60">
                       EMOTEST
                     </p>
@@ -793,7 +793,7 @@ function TestimonialCard({
   item: { avatar: string; name: string; role: string; quote: string }
 }) {
   return (
-    <LiquidCard className="flex h-full w-[20rem] flex-shrink-0 flex-col rounded-[1.5rem] p-6 shadow-[0_8px_32px_rgba(0,0,0,0.06)] sm:w-[22rem]">
+    <LiquidCard className="corner-smooth flex h-full w-[20rem] flex-shrink-0 flex-col rounded-[1.5rem] p-6 shadow-[0_8px_32px_rgba(0,0,0,0.06)] sm:w-[22rem]">
       <p className="flex-1 text-[14px] text-text/85 leading-[1.85]">
         「{item.quote}」
       </p>
@@ -820,7 +820,7 @@ function EmotionalSection() {
     <section className="px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-3xl">
         <FadeIn>
-          <LiquidCard className="rounded-[2rem] sm:rounded-[2.5rem] px-8 py-14 sm:px-16 sm:py-20 shadow-[0_12px_48px_rgba(0,0,0,0.08)]">
+          <LiquidCard className="corner-smooth rounded-[2rem] sm:rounded-[2.5rem] px-8 py-14 sm:px-16 sm:py-20 shadow-[0_12px_48px_rgba(0,0,0,0.08)]">
             <div className="space-y-6 text-[17px] sm:text-lg text-text/85 leading-[1.9]">
               <p>凌晨四点想找人说话的时候，</p>
               <p>工作群里不能说的那些事，</p>
@@ -897,7 +897,7 @@ function FaqSection() {
 /* 单条 FAQ：原生 details/summary，零 JS，open 时箭头旋转 */
 function FaqItem({ question, answer }: { question: string; answer: string }) {
   return (
-    <details className="group rounded-2xl bg-white/40 ring-1 ring-text/5 backdrop-blur-sm transition-all open:bg-white/55 open:ring-text/10">
+    <details className="corner-smooth group rounded-2xl bg-white/40 ring-1 ring-text/5 backdrop-blur-sm transition-all open:bg-white/55 open:ring-text/10">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-base font-medium text-text">
         <span className="flex-1">{question}</span>
         <ChevronIcon className="flex-shrink-0 transition-transform duration-small group-open:rotate-180" />
@@ -952,7 +952,7 @@ function FinalCtaSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: st
         <FadeIn delay={300}>
           <Link
             href={ctaHref}
-            className="cta-breathe group mt-10 inline-block rounded-full bg-cta px-10 py-4 text-lg font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
+            className="corner-smooth cta-breathe group mt-10 inline-block rounded-full bg-cta px-10 py-4 text-lg font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
           >
             {isAuthed ? '继续对话' : '静静开始'}
           </Link>

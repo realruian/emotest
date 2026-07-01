@@ -42,20 +42,20 @@ export function EmotionChart() {
 
   /* loading 占位：固定高度避免布局抖动 */
   if (data === null) {
-    return <div className="h-[140px] rounded-2xl bg-white/40 backdrop-blur-sm animate-pulse" />
+    return <div className="corner-smooth h-[140px] rounded-2xl bg-white/40 backdrop-blur-sm animate-pulse" />
   }
 
   /* 完全没数据：温和提示，不展示空架子 */
   if (data.length === 0) {
     return (
-      <div className="rounded-2xl bg-white/50 backdrop-blur-sm px-6 py-8 text-center text-xs text-muted">
+      <div className="corner-smooth rounded-2xl bg-white/50 backdrop-blur-sm px-6 py-8 text-center text-xs text-muted">
         多聊几次，这里会出现这 30 天里值得回看的几天
       </div>
     )
   }
 
   return (
-    <div className="rounded-2xl bg-white/50 backdrop-blur-sm px-6 py-5 ring-1 ring-inset ring-black/[0.04]">
+    <div className="corner-smooth rounded-2xl bg-white/50 backdrop-blur-sm px-6 py-5 ring-1 ring-inset ring-black/[0.04]">
       <div className="mb-4 text-[11px] tracking-[0.2em] text-text/40">
         这 30 天里值得回看的几天
       </div>
