@@ -14,6 +14,7 @@ import { recordRelationshipInteraction } from '@/app/actions/relationship'
 import { PortalModal } from '@/components/ui/portal-modal'
 import {
   getSelfieImageRequestError,
+  isContextualPhotoFollowUp,
   isActivityPhotoRequest,
   isSelfieImageRequest,
 } from '@/lib/ai/selfie-image-guard'
@@ -45,6 +46,7 @@ type LocalMessage = DisplayMessage & {
 }
 
 const PHOTO_COOLDOWN_MS = 15 * 60 * 1000
+const PHOTO_CONTEXT_MS = 2 * 60 * 60 * 1000
 const MIN_PHOTO_THINK_MS = 900
 const MAX_PHOTO_THINK_MS = 2200
 const DIRECT_PHOTO_BASE_RATE = 0.34
@@ -88,6 +90,10 @@ function historyWarmthBonus(messageCount: number) {
   if (messageCount >= 16) return 0.12
   if (messageCount >= 6) return 0.06
   return -0.06
+}
+
+function hasRecentPhotoContext(lastPhotoAt: number) {
+  return lastPhotoAt > 0 && Date.now() - lastPhotoAt < PHOTO_CONTEXT_MS
 }
 
 /* 把 server 端的历史消息转换为 UIMessage，同时建立 id → createdAt 映射 */
@@ -463,7 +469,9 @@ export function ChatInterface({
       process.env.NODE_ENV === 'development' && DEV_FORCE_PHOTO_RE.test(text)
     const isDirectPhotoRequest = isSelfieImageRequest(text)
     const isActivityRequest = isActivityPhotoRequest(text)
-    if (isDirectPhotoRequest || isActivityRequest || isDevForcePhotoRequest) {
+    const isPhotoFollowUp =
+      hasRecentPhotoContext(lastPhotoAtRef.current) && isContextualPhotoFollowUp(text)
+    if (isDirectPhotoRequest || isActivityRequest || isDevForcePhotoRequest || isPhotoFollowUp) {
       const afterMessageCount = messages.length
       appendLocalMessage(
         {
@@ -490,7 +498,9 @@ export function ChatInterface({
         return
       }
 
-      if (isDirectPhotoRequest && !isDevForcePhotoRequest) directPhotoRequestCountRef.current += 1
+      if ((isDirectPhotoRequest || isPhotoFollowUp) && !isDevForcePhotoRequest) {
+        directPhotoRequestCountRef.current += 1
+      }
       void respondToPhotoRequest({
         text,
         afterMessageCount,

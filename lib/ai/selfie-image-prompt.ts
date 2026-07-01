@@ -89,8 +89,14 @@ export function buildSelfieImagePrompt(
   const scene =
     (sceneId ? getLifePhotoScene(sceneId) : null) ??
     (isActivityPhotoRequest(userText) ? pickLifePhotoScene() : null)
+  const normalizedHint = normalizeSelfieImageHint(userText)
+  const genericSelfieHint =
+    'a dim indoor private selfie moment in a cozy bedroom or small room, warm tiny string lights or soft background bokeh if natural'
   const hint =
-    (scene?.prompt ?? normalizeSelfieImageHint(userText)) || 'a quiet ordinary moment'
+    scene?.prompt ??
+    (isSelfieImageRequest(userText)
+      ? `${genericSelfieHint}. User requested context: ${normalizedHint || 'generic selfie'}`
+      : normalizedHint || genericSelfieHint)
   const caption = scene?.caption ?? (isSelfieImageRequest(userText)
     ? '好吧，只给你看一眼。'
     : '刚拍了一张，给你看。')
