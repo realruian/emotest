@@ -31,7 +31,6 @@ export interface CharacterPreset {
 }
 
 const RANDOM_FEMALE_NAMES = ['小夏', '林晚', '阿栀', '小鹿', '沈秋', '南枝', '若安', '知知']
-const RANDOM_MALE_NAMES = ['阿川', '江屿', '周野', '林澈', '陈序', '许舟']
 const RANDOM_AGES = [22, 23, 24, 25, 26, 27, 28, 29]
 const RANDOM_ORIGINS = [
   '江苏苏州人',
@@ -119,8 +118,8 @@ function pickOne<T>(items: T[]): T {
 }
 
 export function createRandomCharacterInput(): CharacterInput {
-  const ai_gender: AiGender = Math.random() < 0.82 ? 'female' : 'male'
-  const name = ai_gender === 'male' ? pickOne(RANDOM_MALE_NAMES) : pickOne(RANDOM_FEMALE_NAMES)
+  const ai_gender: AiGender = 'female'
+  const name = pickOne(RANDOM_FEMALE_NAMES)
   const age = pickOne(RANDOM_AGES)
   const origin = pickOne(RANDOM_ORIGINS)
   const personality = pickOne(RANDOM_PERSONALITIES)
@@ -131,7 +130,7 @@ export function createRandomCharacterInput(): CharacterInput {
     name,
     ai_persona: personality.persona,
     ai_gender,
-    ai_custom_prompt: `角色基础：${age}岁，${ai_gender === 'male' ? '男生' : '女生'}，${origin}。背景气质：${personality.label}。生活细节：${detailA}；${detailB}。聊天时自然带出来，不要像简历一样介绍自己。`,
+    ai_custom_prompt: `角色基础：${age}岁，女生，${origin}。背景气质：${personality.label}。生活细节：${detailA}；${detailB}。聊天时自然带出来，不要像简历一样介绍自己。`,
   }
 }
 

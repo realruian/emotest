@@ -3,6 +3,7 @@
 import { generateObject } from 'ai'
 import { z } from 'zod'
 import { extractModel } from '@/lib/ai/model'
+import { isPhotoMetadataMessage } from '@/lib/ai/photo-context'
 import { buildExtractionPrompt } from '@/lib/ai/prompts'
 import { getAuthUser } from '@/lib/supabase/server'
 
@@ -94,12 +95,15 @@ export async function extractMemory(characterId: string): Promise<ExtractMemoryR
       console.error('[extractMemory] 读取消息失败:', msgErr)
       return { saved: false, reason: 'read-fail' }
     }
-    if (!recentMessages || recentMessages.length < 2) {
-      console.log('[extractMemory] 消息不足，跳过', { count: recentMessages?.length ?? 0 })
+    const visibleMessages = (recentMessages ?? [])
+      .filter((m) => !isPhotoMetadataMessage(m.content as string))
+
+    if (visibleMessages.length < 2) {
+      console.log('[extractMemory] 消息不足，跳过', { count: visibleMessages.length })
       return { saved: false, reason: 'too-few-messages' }
     }
 
-    const transcript = recentMessages
+    const transcript = visibleMessages
       .reverse()
       .map((m) => `${m.role === 'user' ? '用户' : 'AI'}：${m.content}`)
       .join('\n')
@@ -254,7 +258,7 @@ export async function updateMemory(id: string, title: string, summary: string) {
  * 分页加载更多记忆（用游标分页，避免 OFFSET 漂移）
  * @param beforeCreatedAt 已有列表末尾的 created_at，拉取比它更早的
  */
-export async function loadMoreMemories(beforeCreatedAt: string, limit = 20, characterId?: string) {
+export async function loadMoreMemories(beforeCreatedAt: string, limit = 20, characterId?: string | null) {
   const { supabase, user } = await getAuthUser()
   if (!user) return []
 
@@ -266,8 +270,10 @@ export async function loadMoreMemories(beforeCreatedAt: string, limit = 20, char
     .order('created_at', { ascending: false })
     .limit(limit)
 
-  if (characterId) {
+  if (typeof characterId === 'string') {
     query = query.eq('character_id', characterId)
+  } else if (characterId === null) {
+    query = query.is('character_id', null)
   }
 
   const { data, error } = await query

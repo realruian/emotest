@@ -53,7 +53,7 @@ export function PortalModal({
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
         className={cn(
-          'corner-smooth w-full max-w-sm rounded-2xl border border-border bg-raised p-6 shadow-[0_18px_60px_rgba(0,0,0,0.18)]',
+          'corner-smooth w-full max-w-sm rounded-[2.5rem] border border-border bg-raised p-6 shadow-[0_18px_60px_rgba(0,0,0,0.18)]',
           className,
         )}
         onMouseDown={(e) => e.stopPropagation()}

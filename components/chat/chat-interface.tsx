@@ -18,13 +18,35 @@ import {
   isActivityPhotoRequest,
   isSelfieImageRequest,
 } from '@/lib/ai/selfie-image-guard'
-import { pickLifePhotoScene, pickTextOnlyReply } from '@/lib/ai/life-photo-scenes'
+import {
+  pickLifePhotoScene,
+  pickLifePhotoSceneByType,
+  pickTextOnlyReply,
+} from '@/lib/ai/life-photo-scenes'
+import {
+  DEFAULT_PHOTO_TYPE,
+  inferPhotoTypeFromText,
+  isCharacterPhotoType,
+} from '@/lib/ai/photo-types'
+import { isPhotoMetadataMessage } from '@/lib/ai/photo-context'
+import type { CharacterPhotoType } from '@/lib/types'
 
 interface Props {
   characterId: string
   aiName: string
   userNickname: string | null
   initialMessages: Array<{ role: 'user' | 'assistant'; content: string; createdAt?: string }>
+  initialLocalMessages?: Array<{
+    id: string
+    role: 'user' | 'assistant'
+    kind: 'text' | 'image'
+    content: string
+    imageUrl?: string
+    fileName?: string
+    createdAt: string | null
+    afterMessageCount: number
+  }>
+  initialPendingJobId?: string | null
   /* 记忆 id → 标题的映射，供 AiBubble 渲染「想起了·X」chip */
   memoryMap: Record<string, string>
   relationshipWarmth: number
@@ -51,6 +73,8 @@ const MIN_PHOTO_THINK_MS = 900
 const MAX_PHOTO_THINK_MS = 2200
 const DIRECT_PHOTO_BASE_RATE = 0.34
 const ACTIVITY_PHOTO_BASE_RATE = 0.46
+const SPECIFIC_PHOTO_BASE_RATE = 0.82
+const FOLLOW_UP_PHOTO_BASE_RATE = 0.72
 
 const DEMANDING_PHOTO_RE = /快|赶紧|马上|立刻|现在就|必须|别废话|now|right now/i
 const DEV_FORCE_PHOTO_RE = /测试照片|强制照片|debug photo/i
@@ -125,24 +149,31 @@ export function ChatInterface({
   aiName,
   userNickname,
   initialMessages,
+  initialLocalMessages = [],
+  initialPendingJobId = null,
   memoryMap,
   relationshipWarmth,
 }: Props) {
   const bottomRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const objectUrlsRef = useRef<string[]>([])
-  const localSequenceRef = useRef(0)
+  const localSequenceRef = useRef(initialLocalMessages.length)
   const sentPhotoCountRef = useRef(0)
   const lastPhotoAtRef = useRef(0)
+  const lastPhotoTypeRef = useRef<CharacterPhotoType | null>(null)
   const directPhotoRequestCountRef = useRef(0)
   const photoMoodRef = useRef<number | null>(null)
   const [isAtBottom, setIsAtBottom] = useState(true)
   const [newMsgCount, setNewMsgCount] = useState(0)
   const [input, setInput] = useState('')
   const [memoryTitles, setMemoryTitles] = useState(memoryMap)
-  const [localMessages, setLocalMessages] = useState<LocalMessage[]>([])
+  const [localMessages, setLocalMessages] = useState<LocalMessage[]>(
+    () => initialLocalMessages.map((message, index) => ({ ...message, sequence: index })),
+  )
+  const [textGenerating, setTextGenerating] = useState(Boolean(initialPendingJobId))
   const [generatingImage, setGeneratingImage] = useState(false)
   const [photoThinking, setPhotoThinking] = useState(false)
+  const activeJobIdRef = useRef<string | null>(null)
   const sessionTurnRef = useRef(0)
   /* 本次对话中已经显示过 banner 吗——只在首次保存时显示一次，避免反复打扰 */
   const bannerShownRef = useRef(false)
@@ -174,7 +205,7 @@ export function ChatInterface({
     }
   }, [characterId])
 
-  const { messages, sendMessage, status, setMessages } = useChat({
+  const { messages, status, setMessages } = useChat({
     transport,
     messages: initMsgs,
     onError(err) {
@@ -213,6 +244,7 @@ export function ChatInterface({
         /* 新消息没有 createdAt 视为今天；老消息用 initialCreatedAtMap 查 */
         createdAt: initialCreatedAtMap[m.id] ?? null,
       }))
+      .filter((m) => !isPhotoMetadataMessage(m.content))
 
     const messagesByAnchor = new Map<number, LocalMessage[]>()
     localMessages.forEach((msg) => {
@@ -257,7 +289,17 @@ export function ChatInterface({
   const streamingId =
     status === 'streaming' && lastMsg?.role === 'assistant' ? lastMsg.id : null
 
-  const isBusy = isLoading || generatingImage || photoThinking
+  const isBusy = isLoading || textGenerating || generatingImage || photoThinking
+  const visibleTextMessageCount = useMemo(
+    () => messages
+      .filter((m): m is UIMessage & { role: 'user' | 'assistant' } =>
+        m.role === 'user' || m.role === 'assistant'
+      )
+      .map(extractText)
+      .filter((content) => !isPhotoMetadataMessage(content))
+      .length,
+    [messages],
+  )
 
   const clearLocalMessages = useCallback(() => {
     objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url))
@@ -271,7 +313,7 @@ export function ChatInterface({
         imageUrl?: string
         fileName?: string
       },
-      afterMessageCount = messages.length,
+      afterMessageCount = visibleTextMessageCount,
     ) => {
       setLocalMessages((prev) => [
         ...prev,
@@ -287,7 +329,7 @@ export function ChatInterface({
         setNewMsgCount((c) => c + 1)
       }
     },
-    [isAtBottom, messages.length],
+    [isAtBottom, visibleTextMessageCount],
   )
 
   /* 清除聊天记录：DB 删消息 + 当前会话 UI 清空（记忆档案保留） */
@@ -300,6 +342,7 @@ export function ChatInterface({
       localSequenceRef.current = 0
       sentPhotoCountRef.current = 0
       lastPhotoAtRef.current = 0
+      lastPhotoTypeRef.current = null
       directPhotoRequestCountRef.current = 0
       photoMoodRef.current = null
       bannerShownRef.current = false
@@ -339,13 +382,19 @@ export function ChatInterface({
   )
 
   const generateSelfieImage = useCallback(
-    async (text: string, afterMessageCount: number, sceneId?: string) => {
+    async (
+      text: string,
+      afterMessageCount: number,
+      sceneId?: string,
+      photoType: CharacterPhotoType = DEFAULT_PHOTO_TYPE,
+    ) => {
       setGeneratingImage(true)
       try {
         const response = await fetch('/api/chat/image', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, sceneId, characterId }),
+          keepalive: true,
+          body: JSON.stringify({ text, sceneId, photoType, characterId }),
         })
         const data = await response.json().catch(() => null)
         if (!response.ok) {
@@ -376,13 +425,27 @@ export function ChatInterface({
         )
         sentPhotoCountRef.current += 1
         lastPhotoAtRef.current = Date.now()
+        lastPhotoTypeRef.current = isCharacterPhotoType(data?.photoType)
+          ? data.photoType
+          : photoType
+        if (
+          typeof data.photoContextMessage === 'string' &&
+          isPhotoMetadataMessage(data.photoContextMessage)
+        ) {
+          const contextMessage = {
+            id: generateId(),
+            role: 'assistant',
+            parts: [{ type: 'text' as const, text: data.photoContextMessage }],
+          } as UIMessage
+          setMessages((current) => [...current, contextMessage])
+        }
       } catch (error) {
         toast.error(error instanceof Error ? error.message : '图片生成失败，请重试')
       } finally {
         setGeneratingImage(false)
       }
     },
-    [aiName, appendLocalMessage, characterId],
+    [aiName, appendLocalMessage, characterId, setMessages],
   )
 
   const respondToPhotoRequest = useCallback(
@@ -390,32 +453,57 @@ export function ChatInterface({
       text,
       afterMessageCount,
       isActivityRequest,
+      isPhotoFollowUp,
       historyCount,
     }: {
       text: string
       afterMessageCount: number
       isActivityRequest: boolean
+      isPhotoFollowUp: boolean
       historyCount: number
     }) => {
       setPhotoThinking(true)
       try {
         await wait(randomThinkDelay())
 
-        const scene = isActivityRequest ? pickLifePhotoScene() : null
+        const inferredPhotoType = inferPhotoTypeFromText(
+          text,
+          lastPhotoTypeRef.current ?? DEFAULT_PHOTO_TYPE,
+        )
+        const scene = isActivityRequest
+          ? pickLifePhotoScene()
+          : inferredPhotoType !== DEFAULT_PHOTO_TYPE
+            ? pickLifePhotoSceneByType(inferredPhotoType)
+            : null
+        const requestedPhotoType = scene?.photoType ?? inferredPhotoType
         const now = Date.now()
         const recentlySentPhoto = now - lastPhotoAtRef.current < PHOTO_COOLDOWN_MS
+        const isSpecificPhotoRequest =
+          !isActivityRequest && requestedPhotoType !== DEFAULT_PHOTO_TYPE
         if (photoMoodRef.current === null) {
           photoMoodRef.current = Math.random()
         }
         const repeatedDirectPenalty = Math.min(directPhotoRequestCountRef.current * 0.06, 0.18)
         const demandingPenalty = DEMANDING_PHOTO_RE.test(text) ? 0.24 : 0
-        const cooldownPenalty = recentlySentPhoto ? 0.22 : 0
-        const sentPhotoPenalty = Math.min(sentPhotoCountRef.current * 0.08, 0.18)
+        const cooldownPenalty = recentlySentPhoto
+          ? isSpecificPhotoRequest || isPhotoFollowUp
+            ? 0.08
+            : 0.22
+          : 0
+        const sentPhotoPenalty = Math.min(
+          sentPhotoCountRef.current * (isSpecificPhotoRequest || isPhotoFollowUp ? 0.04 : 0.08),
+          isSpecificPhotoRequest || isPhotoFollowUp ? 0.1 : 0.18,
+        )
         const moodBonus = photoMoodRef.current * 0.18
         const momentBonus = Math.random() * 0.14
         const shouldForcePhoto =
-          process.env.NODE_ENV === 'development' && DEV_FORCE_PHOTO_RE.test(text)
-        const baseRate = isActivityRequest
+          process.env.NODE_ENV === 'development' &&
+          (DEV_FORCE_PHOTO_RE.test(text) || isSpecificPhotoRequest || isPhotoFollowUp)
+        const baseRate = isSpecificPhotoRequest
+          ? SPECIFIC_PHOTO_BASE_RATE
+          : isPhotoFollowUp
+            ? FOLLOW_UP_PHOTO_BASE_RATE
+            : isActivityRequest
           ? ACTIVITY_PHOTO_BASE_RATE
           : DIRECT_PHOTO_BASE_RATE
         const sendRate = clamp(
@@ -429,11 +517,11 @@ export function ChatInterface({
             cooldownPenalty -
             sentPhotoPenalty,
           0.08,
-          0.74,
+          isSpecificPhotoRequest || isPhotoFollowUp ? 0.94 : 0.74,
         )
 
         if (shouldForcePhoto || Math.random() < sendRate) {
-          await generateSelfieImage(text, afterMessageCount, scene?.id)
+          await generateSelfieImage(text, afterMessageCount, scene?.id, requestedPhotoType)
           return
         }
 
@@ -456,6 +544,113 @@ export function ChatInterface({
     [appendLocalMessage, generateSelfieImage, relationshipWarmth],
   )
 
+  const appendCompletedAssistantMessage = useCallback(
+    (message: { id: string; content: string }) => {
+      setMessages((current) => {
+        if (current.some((item) => item.id === message.id)) return current
+        return [
+          ...current,
+          {
+            id: message.id,
+            role: 'assistant',
+            parts: [{ type: 'text' as const, text: message.content }],
+          } as UIMessage,
+        ]
+      })
+
+      sessionTurnRef.current += 1
+      extractMemory(characterId)
+        .then((result) => {
+          if (result.saved && !bannerShownRef.current) {
+            bannerShownRef.current = true
+            setSavedMemoryTitle(result.title)
+          }
+        })
+        .catch((error) => console.error('[extractMemory] 调用失败:', error))
+
+      if (!isAtBottom) {
+        setNewMsgCount((count) => count + 1)
+      }
+    },
+    [characterId, isAtBottom, setMessages],
+  )
+
+  const pollTextJob = useCallback(
+    async (jobId: string) => {
+      activeJobIdRef.current = jobId
+      setTextGenerating(true)
+
+      try {
+        for (;;) {
+          await wait(1200)
+          if (activeJobIdRef.current !== jobId) return
+
+          const response = await fetch(`/api/chat/jobs/${jobId}`)
+          const data = await response.json().catch(() => null)
+          if (!response.ok) {
+            throw new Error(data?.error ?? '同步回复失败')
+          }
+
+          if (data?.status === 'completed') {
+            if (data.assistantMessage?.id && typeof data.assistantMessage.content === 'string') {
+              appendCompletedAssistantMessage({
+                id: data.assistantMessage.id,
+                content: data.assistantMessage.content,
+              })
+            }
+            return
+          }
+
+          if (data?.status === 'failed') {
+            throw new Error(data?.error ?? '回复生成失败')
+          }
+        }
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : '同步回复失败')
+      } finally {
+        if (activeJobIdRef.current === jobId) {
+          activeJobIdRef.current = null
+          setTextGenerating(false)
+        }
+      }
+    },
+    [appendCompletedAssistantMessage],
+  )
+
+  const submitTextJob = useCallback(
+    async (text: string) => {
+      const localUserId = `local-user-${generateId()}`
+      setMessages((current) => [
+        ...current,
+        {
+          id: localUserId,
+          role: 'user',
+          parts: [{ type: 'text' as const, text }],
+        } as UIMessage,
+      ])
+      setTextGenerating(true)
+
+      try {
+        const response = await fetch('/api/chat/jobs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
+          body: JSON.stringify({ characterId, text }),
+        })
+        const data = await response.json().catch(() => null)
+        if (!response.ok || !data?.jobId) {
+          throw new Error(data?.error ?? '发送失败，请重试')
+        }
+
+        void pollTextJob(data.jobId)
+      } catch (error) {
+        setTextGenerating(false)
+        toast.error(error instanceof Error ? error.message : '发送失败，请重试')
+      }
+    },
+    [characterId, pollTextJob, setMessages],
+  )
+
   function handleChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
     setInput(e.target.value)
   }
@@ -472,7 +667,7 @@ export function ChatInterface({
     const isPhotoFollowUp =
       hasRecentPhotoContext(lastPhotoAtRef.current) && isContextualPhotoFollowUp(text)
     if (isDirectPhotoRequest || isActivityRequest || isDevForcePhotoRequest || isPhotoFollowUp) {
-      const afterMessageCount = messages.length
+      const afterMessageCount = visibleTextMessageCount
       appendLocalMessage(
         {
           role: 'user',
@@ -505,11 +700,12 @@ export function ChatInterface({
         text,
         afterMessageCount,
         isActivityRequest,
+        isPhotoFollowUp,
         historyCount: messages.length,
       })
       return
     }
-    sendMessage({ text })
+    void submitTextJob(text)
   }
 
   useEffect(() => {
@@ -523,6 +719,20 @@ export function ChatInterface({
     el.addEventListener('scroll', onScroll, { passive: true })
     return () => el.removeEventListener('scroll', onScroll)
   }, [])
+
+  useEffect(() => {
+    if (!initialPendingJobId) return
+    const timer = window.setTimeout(() => {
+      void pollTextJob(initialPendingJobId)
+    }, 0)
+
+    return () => {
+      window.clearTimeout(timer)
+      if (activeJobIdRef.current === initialPendingJobId) {
+        activeJobIdRef.current = null
+      }
+    }
+  }, [initialPendingJobId, pollTextJob])
 
   useEffect(() => {
     if (isAtBottom) {

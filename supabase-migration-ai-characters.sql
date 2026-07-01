@@ -11,12 +11,22 @@ CREATE TABLE IF NOT EXISTS public.ai_characters (
   ai_persona TEXT NOT NULL DEFAULT 'gentle' CHECK (ai_persona IN ('gentle','calm','lively','crisp')),
   ai_gender TEXT NOT NULL DEFAULT 'unspecified' CHECK (ai_gender IN ('male','female','unspecified')),
   ai_custom_prompt TEXT DEFAULT '',
+  visual_profile TEXT DEFAULT '',
+  identity_image_path TEXT,
+  identity_image_generated_at TIMESTAMPTZ,
   avatar_color TEXT NOT NULL DEFAULT '#9B8EC4',
   is_default BOOLEAN NOT NULL DEFAULT false,
   sort_order INT NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.ai_characters
+  ADD COLUMN IF NOT EXISTS visual_profile TEXT DEFAULT '';
+ALTER TABLE public.ai_characters
+  ADD COLUMN IF NOT EXISTS identity_image_path TEXT;
+ALTER TABLE public.ai_characters
+  ADD COLUMN IF NOT EXISTS identity_image_generated_at TIMESTAMPTZ;
 
 ALTER TABLE public.messages
   ADD COLUMN IF NOT EXISTS character_id UUID REFERENCES public.ai_characters(id) ON DELETE CASCADE;

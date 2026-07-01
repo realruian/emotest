@@ -26,12 +26,6 @@ const PERSONA_OPTIONS: Array<{ value: AiPersona; label: string; hint: string }> 
   { value: 'crisp', label: '干练', hint: '直接清楚' },
 ]
 
-const GENDER_OPTIONS: Array<{ value: AiGender; label: string }> = [
-  { value: 'unspecified', label: '不指定' },
-  { value: 'female', label: '女' },
-  { value: 'male', label: '男' },
-]
-
 export interface CharacterListItem {
   id: string
   name: string
@@ -42,6 +36,7 @@ export interface CharacterListItem {
   last_message: string | null
   last_message_role: 'user' | 'assistant' | null
   last_message_at: string | null
+  preview_hydrated?: boolean
 }
 
 const EMPTY_FORM: CharacterInput = {
@@ -96,15 +91,32 @@ function toCharacterListItem(character: AiCharacter): CharacterListItem {
   }
 }
 
-export function CharacterList({ characters }: { characters: CharacterListItem[] }) {
+export function CharacterList({
+  characters,
+  previewsHydrated = false,
+}: {
+  characters: CharacterListItem[]
+  previewsHydrated?: boolean
+}) {
   const router = useRouter()
   const [items, setItems] = useState(characters)
   const [previewById, setPreviewById] = useState<Record<string, {
     role: 'user' | 'assistant'
     content: string
     created_at: string
-  }>>({})
-  const [previewLoaded, setPreviewLoaded] = useState(characters.length === 0)
+  }>>(() => Object.fromEntries(
+    characters
+      .filter((character) => character.last_message && character.last_message_at)
+      .map((character) => [
+        character.id,
+        {
+          role: character.last_message_role ?? 'assistant',
+          content: character.last_message!,
+          created_at: character.last_message_at!,
+        },
+      ]),
+  ))
+  const [previewLoaded, setPreviewLoaded] = useState(previewsHydrated || characters.length === 0)
   const [modal, setModal] = useState<'create' | 'edit' | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [form, setForm] = useState<CharacterInput>(EMPTY_FORM)
@@ -134,6 +146,7 @@ export function CharacterList({ characters }: { characters: CharacterListItem[] 
   )
 
   useEffect(() => {
+    if (previewsHydrated) return
     const ids = characterIdKey ? characterIdKey.split(',') : []
     if (ids.length === 0) {
       return
@@ -155,7 +168,7 @@ export function CharacterList({ characters }: { characters: CharacterListItem[] 
     return () => {
       cancelled = true
     }
-  }, [characterIdKey])
+  }, [characterIdKey, previewsHydrated])
 
   function prefetchCharacter(id: string) {
     router.prefetch(`/chat/${id}`)
@@ -173,7 +186,7 @@ export function CharacterList({ characters }: { characters: CharacterListItem[] 
     setForm({
       name: character.name,
       ai_persona: character.ai_persona,
-      ai_gender: character.ai_gender,
+      ai_gender: character.ai_gender === 'female' ? 'female' : 'unspecified',
       ai_custom_prompt: character.ai_custom_prompt ?? '',
     })
     setDraftMode('custom')
@@ -207,14 +220,14 @@ export function CharacterList({ characters }: { characters: CharacterListItem[] 
 
   function applyRandomDraft() {
     setDraftMode('random')
-    setForm(createRandomCharacterInput())
+    setForm({ ...createRandomCharacterInput() })
   }
 
   function applyPresetDraft(presetId: string) {
     const preset = CHARACTER_PRESETS.find((item) => item.id === presetId)
     if (!preset) return
     setDraftMode(preset.id)
-    setForm(preset.input)
+    setForm({ ...preset.input })
   }
 
   async function handleSave() {
@@ -412,7 +425,7 @@ export function CharacterList({ characters }: { characters: CharacterListItem[] 
                     随机
                   </span>
                   <span className={`mt-0.5 text-[11px] ${draftMode === 'random' ? 'text-white/70' : 'text-muted'}`}>
-                    年龄、性别、籍贯
+                    年龄、籍贯、习惯
                   </span>
                 </button>
                 {CHARACTER_PRESETS.map((preset) => {
@@ -451,29 +464,6 @@ export function CharacterList({ characters }: { characters: CharacterListItem[] 
           </label>
 
           <div className="space-y-2">
-            <p className="text-xs font-medium text-text/60">性别</p>
-            <div className="flex flex-wrap gap-2">
-              {GENDER_OPTIONS.map(({ value, label }) => {
-                const active = form.ai_gender === value
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => updateForm({ ai_gender: value })}
-                    className={`corner-smooth rounded-full px-4 py-1.5 text-sm transition-all duration-small ease-soft ${
-                      active
-                        ? 'bg-cta text-white shadow-[0_4px_14px_rgba(61,62,76,0.18)]'
-                        : 'bg-white/60 text-text ring-1 ring-inset ring-black/[0.06] hover:bg-white/85'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <div className="space-y-2">
             <p className="text-xs font-medium text-text/60">基调</p>
             <div className="grid grid-cols-2 gap-2">
               {PERSONA_OPTIONS.map(({ value, label, hint }) => {
@@ -498,11 +488,11 @@ export function CharacterList({ characters }: { characters: CharacterListItem[] 
           </div>
 
           <label className="block space-y-1.5">
-            <span className="text-xs font-medium text-text/60">其他</span>
+            <span className="text-xs font-medium text-text/60">角色设定</span>
             <textarea
               value={form.ai_custom_prompt}
               onChange={(e) => updateForm({ ai_custom_prompt: e.target.value.slice(0, 300) })}
-              placeholder={`例如：喜欢叫我"宝贝"，不要叫"亲爱的"。`}
+              placeholder={`例如：喜欢叫我"宝贝"，说话更像熟悉很久的朋友，不要叫"亲爱的"。`}
               rows={3}
               className="corner-smooth w-full resize-none rounded-xl bg-white/60 px-3.5 py-2.5 text-[14px] text-text placeholder:text-muted/60 ring-1 ring-inset ring-black/[0.06] transition-all duration-small focus:outline-none focus:ring-2 focus:ring-cta/30"
             />

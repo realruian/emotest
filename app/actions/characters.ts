@@ -1,6 +1,7 @@
 'use server'
 
 import { getAuthUser } from '@/lib/supabase/server'
+import { isPhotoMetadataMessage } from '@/lib/ai/photo-context'
 import {
   pickAvatarColor,
   sanitizeCharacterInput,
@@ -35,10 +36,12 @@ export async function getCharacterPreviews(characterIds: string[]): Promise<Reco
   const previews: Record<string, CharacterPreview> = {}
   for (const msg of data ?? []) {
     const characterId = msg.character_id as string | null
+    const content = msg.content as string
+    if (isPhotoMetadataMessage(content)) continue
     if (characterId && !previews[characterId]) {
       previews[characterId] = {
         role: msg.role as 'user' | 'assistant',
-        content: msg.content as string,
+        content,
         created_at: msg.created_at as string,
       }
     }

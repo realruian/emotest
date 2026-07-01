@@ -1,5 +1,5 @@
 const IMAGE_REQUEST_RE =
-  /(?:发|来|生成|给我|想看|看看).{0,10}(?:照片|自拍|图片|图)|(?:拍一张|拍张).{0,8}(?:照|照片|自拍|图)?|(?:再|还|多|又).{0,4}(?:来|发|拍|给我看).{0,4}(?:一张|张|照片|自拍|图)|(?:自拍照|发张|来张|再来一张|再发一张|再拍一张|换一张|重来一张)|\b(?:send|take|generate|make|show)\b.{0,30}\b(?:selfie|photo|picture|pic)\b|\b(?:one more|another one)\b/i
+  /(?:发|来|生成|给我|想看|看看).{0,10}(?:照片|自拍|图片|图)|(?:拍一张|拍张).{0,8}(?:照|照片|自拍|图)?|(?:拍|发|看看|给我看).{0,12}(?:美甲|指甲|手|吃的|吃什么|吃啥|喝什么|喝啥|饭|咖啡|奶茶|头发|发型|后脑勺|穿搭|桌面)|(?:美甲|指甲|手|吃的|吃什么|吃啥|喝什么|喝啥|饭|咖啡|奶茶|头发|发型|后脑勺|穿搭|桌面).{0,12}(?:看看|看一下|拍|发|照片|图)|(?:再|还|多|又).{0,4}(?:来|发|拍|给我看).{0,4}(?:一张|张|照片|自拍|图)|(?:自拍照|发张|来张|再来一张|再发一张|再拍一张|换一张|重来一张)|\b(?:send|take|generate|make|show)\b.{0,30}\b(?:selfie|photo|picture|pic)\b|\b(?:one more|another one)\b/i
 
 const CONTEXTUAL_PHOTO_FOLLOW_UP_RE =
   /还有吗|还有没有|还有别的吗|刚刚那张|刚才那张|上一张|那张照片|这张照片|that photo|this photo/i
@@ -28,7 +28,7 @@ export function isChatImageRequest(text: string): boolean {
 
 export function getSelfieImageRequestError(text: string): string | null {
   if (!UNSAFE_IMAGE_REQUEST_RE.test(text.trim())) return null
-  return '只能生成成年女性、非露骨、非仿真人的生活自拍感照片。'
+  return '只能生成成年角色、非露骨、非仿真人的生活照片。'
 }
 
 export function normalizeSelfieImageHint(text: string): string {

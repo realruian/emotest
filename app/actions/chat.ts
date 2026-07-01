@@ -20,4 +20,14 @@ export async function clearAllMessages(characterId: string) {
     console.error('[clearAllMessages] 失败:', error)
     throw new Error(error.message)
   }
+
+  const { error: jobError } = await supabase
+    .from('chat_generation_jobs')
+    .delete()
+    .eq('user_id', user.id)
+    .eq('character_id', characterId)
+
+  if (jobError && !jobError.message.includes('chat_generation_jobs')) {
+    console.error('[clearAllMessages] 清理生成任务失败:', jobError)
+  }
 }

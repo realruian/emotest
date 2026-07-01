@@ -37,6 +37,13 @@ export type Emotion = 'happy' | 'calm' | 'sad' | 'anxious' | 'angry' | 'neutral'
 
 export type AiPersona = 'gentle' | 'calm' | 'lively' | 'crisp'
 export type AiGender = 'male' | 'female' | 'unspecified'
+export type CharacterPhotoType =
+  | 'selfie_face'
+  | 'nail_hand'
+  | 'food_pov'
+  | 'hair_back'
+  | 'desk_life'
+  | 'outfit_mirror'
 export type RelationshipStage = 'stranger' | 'familiar' | 'trusted' | 'close' | 'favored'
 export type RelationshipEventType =
   | 'ordinary_chat'
@@ -54,6 +61,9 @@ export interface AiCharacter {
   ai_persona: AiPersona
   ai_gender: AiGender
   ai_custom_prompt: string | null
+  visual_profile: string | null
+  identity_image_path: string | null
+  identity_image_generated_at: string | null
   avatar_color: string
   is_default: boolean
   sort_order: number
