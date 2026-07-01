@@ -19,7 +19,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
       {/* 液态玻璃卡片容器 */}
       <main className="app-main flex flex-1 min-h-0 flex-col items-center p-5 sm:p-14">
-        <LiquidCard className="app-shell-card corner-smooth flex w-full flex-1 min-h-0 max-w-[640px] rounded-[2rem] sm:rounded-[2.5rem] shadow-[0_12px_48px_rgba(0,0,0,0.10)]">
+        <LiquidCard className="app-shell-card corner-smooth flex w-full flex-1 min-h-0 max-w-[430px] rounded-[2rem] sm:rounded-[2.5rem] shadow-[0_12px_48px_rgba(0,0,0,0.10)]">
           {children}
         </LiquidCard>
       </main>

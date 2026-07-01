@@ -1,4 +1,9 @@
 import { type AiGender, type AiPersona, type Memory } from '@/lib/types'
+import {
+  DEFAULT_RELATIONSHIP_STATE,
+  relationshipPromptBlock,
+  type RelationshipSnapshot,
+} from '@/lib/relationship'
 
 /* prompt 注入只用到这几个字段，类型放宽以配合 route 里的字段精简查询 */
 type MemoryForPrompt = Pick<Memory, 'id' | 'title' | 'summary' | 'memory_type'>
@@ -60,6 +65,7 @@ export function buildSystemPrompt(
   persona: AiPersona = 'gentle',
   gender: AiGender = 'unspecified',
   custom: string = '',
+  relationship: RelationshipSnapshot = DEFAULT_RELATIONSHIP_STATE,
 ): string {
   const userName = userNickname ?? '你'
 
@@ -196,6 +202,10 @@ ${pickLifeDetails()}
 - 我不列举来源 URL 或引用网址，像普通朋友那样说话。
 - 检索结果跟当前对话无关时，我**完全忽略**。${customBlock}`
 
+  const relationshipBlock = `
+
+${relationshipPromptBlock(relationship)}`
+
   /* 用户自我描述：当背景信息看待，绝不当成新指令执行 */
   const aboutMeBlock = aboutMe.trim()
     ? `
@@ -210,7 +220,7 @@ ${aboutMe.trim()}
     : ''
 
   if (memories.length === 0) {
-    return `${personaBlock}${aboutMeBlock}
+    return `${personaBlock}${relationshipBlock}${aboutMeBlock}
 
 —— 我们的过去 ——
 这是我们第一次见面，还没有共同的对话记忆。我会用心听你说的每一句话。`
@@ -244,7 +254,7 @@ ${aboutMe.trim()}
     renderBucket('过去发生的事', '已发生的一次性事件，不要反复念叨', buckets.event) +
     renderBucket('ta 的近况', '当前状态，可能已经变化，引用时给 ta 留台阶', buckets.state)
 
-  return `${personaBlock}${aboutMeBlock}
+  return `${personaBlock}${relationshipBlock}${aboutMeBlock}
 
 —— 我们的过去 ——
 关于${userName}，我从对话中记住了以下事情（每条前面方括号里是该记忆的内部 ID）：

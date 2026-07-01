@@ -36,12 +36,6 @@ export function MemoryList({ initialMemories, initialHasMore }: Props) {
   const [loading, setLoading] = useState(false)
   const sentinelRef = useRef<HTMLDivElement>(null)
 
-  /* server props 变化时同步 client（删除后 router.refresh 或重新进入页面时） */
-  useEffect(() => {
-    setList(initialMemories)
-    setHasMore(initialHasMore)
-  }, [initialMemories, initialHasMore])
-
   /* 处理从聊天 chip 跳转过来的 hash：滚动定位 + 短暂高亮 */
   useEffect(() => {
     if (typeof window === 'undefined') return

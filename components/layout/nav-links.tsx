@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
 import { ShareButton } from './share-button'
 
@@ -17,6 +17,7 @@ const links = [
  */
 export function NavLinks() {
   const pathname = usePathname()
+  const router = useRouter()
 
   return (
     <nav className="flex items-center gap-5 sm:gap-7">
@@ -26,6 +27,9 @@ export function NavLinks() {
           <Link
             key={href}
             href={href}
+            onFocus={() => router.prefetch(href)}
+            onMouseEnter={() => router.prefetch(href)}
+            onTouchStart={() => router.prefetch(href)}
             className={cn(
               'relative text-sm transition-colors duration-micro ease-soft',
               active ? 'font-medium text-text' : 'text-muted hover:text-text',

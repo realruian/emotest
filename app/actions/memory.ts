@@ -38,12 +38,30 @@ export type ExtractMemoryResult =
   | { saved: true; title: string }
   | { saved: false; reason?: string }
 
+export async function getMemoryTitleMap(characterId: string): Promise<Record<string, string>> {
+  const { supabase, user } = await getAuthUser()
+  if (!user) return {}
+
+  const { data, error } = await supabase
+    .from('memories')
+    .select('id, title')
+    .eq('user_id', user.id)
+    .eq('character_id', characterId)
+
+  if (error) {
+    console.error('[getMemoryTitleMap] 读取记忆标题失败:', error)
+    return {}
+  }
+
+  return Object.fromEntries((data ?? []).map((m) => [m.id, m.title]))
+}
+
 /**
  * 从最近 10 条消息中提炼记忆
  * 由 chat-interface.tsx 在 onFinish 时调用
  * 返回 saved 状态供前端显示「我记住了你说的话」反馈
  */
-export async function extractMemory(): Promise<ExtractMemoryResult> {
+export async function extractMemory(characterId: string): Promise<ExtractMemoryResult> {
   try {
     const { supabase, user } = await getAuthUser()
     if (!user) {
@@ -51,11 +69,24 @@ export async function extractMemory(): Promise<ExtractMemoryResult> {
       return { saved: false, reason: 'no-user' }
     }
 
+    const { data: character } = await supabase
+      .from('ai_characters')
+      .select('id')
+      .eq('id', characterId)
+      .eq('user_id', user.id)
+      .maybeSingle()
+
+    if (!character) {
+      console.error('[extractMemory] 角色不存在或无权限')
+      return { saved: false, reason: 'no-character' }
+    }
+
     /* 取最近 10 条消息 */
     const { data: recentMessages, error: msgErr } = await supabase
       .from('messages')
       .select('role, content')
       .eq('user_id', user.id)
+      .eq('character_id', characterId)
       .order('created_at', { ascending: false })
       .limit(10)
 
@@ -107,6 +138,7 @@ export async function extractMemory(): Promise<ExtractMemoryResult> {
       .from('memories')
       .select('id, title, summary, importance')
       .eq('user_id', user.id)
+      .eq('character_id', characterId)
       .eq('memory_type', object.memory_type)
       .order('importance', { ascending: false })
       .order('created_at', { ascending: false })
@@ -182,6 +214,7 @@ ${candidateList}
 
     const { error: insertError } = await supabase.from('memories').insert({
       user_id: user.id,
+      character_id: characterId,
       title: object.title,
       summary: object.summary,
       source_quote: object.source_quote ?? null,
@@ -221,17 +254,23 @@ export async function updateMemory(id: string, title: string, summary: string) {
  * 分页加载更多记忆（用游标分页，避免 OFFSET 漂移）
  * @param beforeCreatedAt 已有列表末尾的 created_at，拉取比它更早的
  */
-export async function loadMoreMemories(beforeCreatedAt: string, limit = 20) {
+export async function loadMoreMemories(beforeCreatedAt: string, limit = 20, characterId?: string) {
   const { supabase, user } = await getAuthUser()
   if (!user) return []
 
-  const { data, error } = await supabase
+  let query = supabase
     .from('memories')
     .select('*')
     .eq('user_id', user.id)
     .lt('created_at', beforeCreatedAt)
     .order('created_at', { ascending: false })
     .limit(limit)
+
+  if (characterId) {
+    query = query.eq('character_id', characterId)
+  }
+
+  const { data, error } = await query
 
   if (error) {
     console.error('[loadMoreMemories] 失败:', error)
@@ -260,6 +299,7 @@ export async function deleteMemory(id: string) {
  */
 export async function restoreMemory(snapshot: {
   id: string
+  character_id?: string | null
   title: string
   summary: string
   source_quote: string | null
@@ -274,6 +314,7 @@ export async function restoreMemory(snapshot: {
   const { error } = await supabase.from('memories').insert({
     id: snapshot.id,
     user_id: user.id,
+    character_id: snapshot.character_id ?? null,
     title: snapshot.title,
     summary: snapshot.summary,
     source_quote: snapshot.source_quote,

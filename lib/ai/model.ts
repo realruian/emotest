@@ -10,10 +10,8 @@ const openrouter = createOpenAICompatible({
   baseURL: 'https://openrouter.ai/api/v1',
 })
 
-/* 主对话模型：:online suffix 启用 OpenRouter 的 Exa 联网搜索插件，
-   每条用户消息后台自动检索相关网页注入上下文，让 AI 不再"过时"。
-   成本：每次约 $0.005 + 额外检索 prompt tokens。 */
-export const chatModel = openrouter('moonshotai/kimi-k2.5:online')
+/* 主对话模型：保持纯模型路由，避免 :online 插件触发更严格的 OpenRouter 隐私/护栏过滤。 */
+export const chatModel = openrouter('moonshotai/kimi-k2.5')
 
 /* 记忆提炼模型不需要联网，保持纯模型 */
 export const extractModel = openrouter('moonshotai/kimi-k2.5')

@@ -75,8 +75,8 @@ export function InputBar({
       {/* 输入框：固定单行高度 h-10，长内容内部水平滚动，不自动撑高 */}
       <div
         className={cn(
-          'corner-smooth grid min-h-10 items-center rounded-[1.25rem] bg-white/60 px-3 ring-1 ring-inset ring-white/30 backdrop-blur-[18px]',
-          'shadow-[inset_0_1px_0_rgba(255,255,255,0.68)]',
+          'corner-smooth grid min-h-10 items-center rounded-[1.25rem] bg-white/60 px-3 ring-1 ring-inset ring-black/6 backdrop-blur-[18px]',
+          'shadow-[0_1px_2px_rgba(61,62,76,0.04),inset_0_1px_0_rgba(255,255,255,0.68)]',
         )}
       >
         <textarea

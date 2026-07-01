@@ -15,7 +15,8 @@ export function ShareButton() {
   /* SSR 阶段拿不到 location，挂载后再读 */
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      setOrigin(window.location.origin)
+      const t = window.setTimeout(() => setOrigin(window.location.origin), 0)
+      return () => window.clearTimeout(t)
     }
   }, [])
 

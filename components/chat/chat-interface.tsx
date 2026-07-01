@@ -8,16 +8,25 @@ import { toast } from 'sonner'
 import { MessageList } from './message-list'
 import { InputBar } from './input-bar'
 import { MemoryBanner } from './memory-banner'
-import { extractMemory } from '@/app/actions/memory'
+import { extractMemory, getMemoryTitleMap } from '@/app/actions/memory'
 import { clearAllMessages } from '@/app/actions/chat'
+import { recordRelationshipInteraction } from '@/app/actions/relationship'
 import { PortalModal } from '@/components/ui/portal-modal'
+import {
+  getSelfieImageRequestError,
+  isActivityPhotoRequest,
+  isSelfieImageRequest,
+} from '@/lib/ai/selfie-image-guard'
+import { pickLifePhotoScene, pickTextOnlyReply } from '@/lib/ai/life-photo-scenes'
 
 interface Props {
+  characterId: string
   aiName: string
   userNickname: string | null
   initialMessages: Array<{ role: 'user' | 'assistant'; content: string; createdAt?: string }>
   /* 记忆 id → 标题的映射，供 AiBubble 渲染「想起了·X」chip */
   memoryMap: Record<string, string>
+  relationshipWarmth: number
 }
 
 type DisplayMessage = {
@@ -30,9 +39,55 @@ type DisplayMessage = {
   createdAt: string | null
 }
 
-type LocalImageMessage = DisplayMessage & {
+type LocalMessage = DisplayMessage & {
   afterMessageCount: number
   sequence: number
+}
+
+const PHOTO_COOLDOWN_MS = 15 * 60 * 1000
+const MIN_PHOTO_THINK_MS = 900
+const MAX_PHOTO_THINK_MS = 2200
+const DIRECT_PHOTO_BASE_RATE = 0.34
+const ACTIVITY_PHOTO_BASE_RATE = 0.46
+
+const DEMANDING_PHOTO_RE = /快|赶紧|马上|立刻|现在就|必须|别废话|now|right now/i
+const DEV_FORCE_PHOTO_RE = /测试照片|强制照片|debug photo/i
+
+const DIRECT_PHOTO_DECLINES = [
+  '等一下……我看了一眼，算了，这张太随手了。先不给你看。',
+  '你这么想看啊。先陪我说会儿话，等我想拍了再给你。',
+  '差点就发了，但今天这个状态不太想出镜。',
+  '可以是可以，但不是你一要我就发的那种。先欠着。',
+]
+
+const PHOTO_COOLDOWN_REPLIES = [
+  '刚刚不是给你看过了嘛，等会儿再说。',
+  '今天照片先省着点，再发就不像随手拍了。',
+  '刚才已经给你看过啦，别一直惦记这个。',
+]
+
+function pickOne<T>(items: T[]): T {
+  return items[Math.floor(Math.random() * items.length)]
+}
+
+function wait(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function randomThinkDelay() {
+  return MIN_PHOTO_THINK_MS + Math.random() * (MAX_PHOTO_THINK_MS - MIN_PHOTO_THINK_MS)
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value))
+}
+
+function historyWarmthBonus(messageCount: number) {
+  if (messageCount >= 80) return 0.24
+  if (messageCount >= 40) return 0.18
+  if (messageCount >= 16) return 0.12
+  if (messageCount >= 6) return 0.06
+  return -0.06
 }
 
 /* 把 server 端的历史消息转换为 UIMessage，同时建立 id → createdAt 映射 */
@@ -59,15 +114,29 @@ function extractText(msg: UIMessage): string {
     .join('')
 }
 
-export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap }: Props) {
+export function ChatInterface({
+  characterId,
+  aiName,
+  userNickname,
+  initialMessages,
+  memoryMap,
+  relationshipWarmth,
+}: Props) {
   const bottomRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const objectUrlsRef = useRef<string[]>([])
-  const imageSequenceRef = useRef(0)
+  const localSequenceRef = useRef(0)
+  const sentPhotoCountRef = useRef(0)
+  const lastPhotoAtRef = useRef(0)
+  const directPhotoRequestCountRef = useRef(0)
+  const photoMoodRef = useRef<number | null>(null)
   const [isAtBottom, setIsAtBottom] = useState(true)
   const [newMsgCount, setNewMsgCount] = useState(0)
   const [input, setInput] = useState('')
-  const [localImageMessages, setLocalImageMessages] = useState<LocalImageMessage[]>([])
+  const [memoryTitles, setMemoryTitles] = useState(memoryMap)
+  const [localMessages, setLocalMessages] = useState<LocalMessage[]>([])
+  const [generatingImage, setGeneratingImage] = useState(false)
+  const [photoThinking, setPhotoThinking] = useState(false)
   const sessionTurnRef = useRef(0)
   /* 本次对话中已经显示过 banner 吗——只在首次保存时显示一次，避免反复打扰 */
   const bannerShownRef = useRef(false)
@@ -81,8 +150,26 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
     [],  // eslint-disable-line
   )
 
+  const transport = useMemo(
+    () => new TextStreamChatTransport({ api: '/api/chat', body: { characterId } }),
+    [characterId],
+  )
+
+  useEffect(() => {
+    let cancelled = false
+    getMemoryTitleMap(characterId)
+      .then((titles) => {
+        if (!cancelled) setMemoryTitles(titles)
+      })
+      .catch((e) => console.error('[getMemoryTitleMap] 调用失败:', e))
+
+    return () => {
+      cancelled = true
+    }
+  }, [characterId])
+
   const { messages, sendMessage, status, setMessages } = useChat({
-    transport: new TextStreamChatTransport({ api: '/api/chat' }),
+    transport,
     messages: initMsgs,
     onError(err) {
       console.error('[chat] 错误:', err)
@@ -91,7 +178,7 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
     onFinish() {
       sessionTurnRef.current += 1
       /* 每轮都尝试提炼；本会话首次保存成功时弹 banner */
-      extractMemory()
+      extractMemory(characterId)
         .then((r) => {
           if (r.saved && !bannerShownRef.current) {
             bannerShownRef.current = true
@@ -121,20 +208,20 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
         createdAt: initialCreatedAtMap[m.id] ?? null,
       }))
 
-    const imagesByAnchor = new Map<number, LocalImageMessage[]>()
-    localImageMessages.forEach((msg) => {
+    const messagesByAnchor = new Map<number, LocalMessage[]>()
+    localMessages.forEach((msg) => {
       const anchor = Math.min(msg.afterMessageCount, textMessages.length)
-      const bucket = imagesByAnchor.get(anchor) ?? []
+      const bucket = messagesByAnchor.get(anchor) ?? []
       bucket.push(msg)
-      imagesByAnchor.set(anchor, bucket)
+      messagesByAnchor.set(anchor, bucket)
     })
 
     const combined: DisplayMessage[] = []
     for (let i = 0; i <= textMessages.length; i += 1) {
-      const images = imagesByAnchor.get(i)
-      if (images) {
+      const localItems = messagesByAnchor.get(i)
+      if (localItems) {
         combined.push(
-          ...images
+          ...localItems
             .sort((a, b) => a.sequence - b.sequence)
             .map((msg) => ({
               id: msg.id,
@@ -153,7 +240,7 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
     }
 
     return combined
-  }, [messages, initialCreatedAtMap, localImageMessages])
+  }, [messages, initialCreatedAtMap, localMessages])
 
   /* 流式中的最后一条 AI 消息 id（用于在该气泡末尾显示闪烁光标） */
   const lastMsg = messages
@@ -164,20 +251,51 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
   const streamingId =
     status === 'streaming' && lastMsg?.role === 'assistant' ? lastMsg.id : null
 
-  const clearLocalImages = useCallback(() => {
+  const isBusy = isLoading || generatingImage || photoThinking
+
+  const clearLocalMessages = useCallback(() => {
     objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url))
     objectUrlsRef.current = []
-    setLocalImageMessages([])
+    setLocalMessages([])
   }, [])
+
+  const appendLocalMessage = useCallback(
+    (
+      message: Omit<DisplayMessage, 'id' | 'createdAt'> & {
+        imageUrl?: string
+        fileName?: string
+      },
+      afterMessageCount = messages.length,
+    ) => {
+      setLocalMessages((prev) => [
+        ...prev,
+        {
+          ...message,
+          id: `local-${message.kind}-${generateId()}`,
+          createdAt: null,
+          afterMessageCount,
+          sequence: localSequenceRef.current++,
+        },
+      ])
+      if (!isAtBottom) {
+        setNewMsgCount((c) => c + 1)
+      }
+    },
+    [isAtBottom, messages.length],
+  )
 
   /* 清除聊天记录：DB 删消息 + 当前会话 UI 清空（记忆档案保留） */
   async function handleClear() {
     setClearing(true)
     try {
-      await clearAllMessages()
+      await clearAllMessages(characterId)
       setMessages([])
-      clearLocalImages()
-      imageSequenceRef.current = 0
+      clearLocalMessages()
+      localSequenceRef.current = 0
+      sentPhotoCountRef.current = 0
+      lastPhotoAtRef.current = 0
+      directPhotoRequestCountRef.current = 0
+      photoMoodRef.current = null
       bannerShownRef.current = false
       sessionTurnRef.current = 0
       router.refresh()
@@ -203,25 +321,133 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
 
       const imageUrl = URL.createObjectURL(file)
       objectUrlsRef.current.push(imageUrl)
-      setLocalImageMessages((prev) => [
-        ...prev,
-        {
-          id: `local-image-${generateId()}`,
-          role: 'user',
-          kind: 'image',
-          content: '',
-          imageUrl,
-          fileName: file.name,
-          createdAt: null,
-          afterMessageCount: messages.length,
-          sequence: imageSequenceRef.current++,
-        },
-      ])
-      if (!isAtBottom) {
-        setNewMsgCount((c) => c + 1)
+      appendLocalMessage({
+        role: 'user',
+        kind: 'image',
+        content: '',
+        imageUrl,
+        fileName: file.name,
+      })
+    },
+    [appendLocalMessage],
+  )
+
+  const generateSelfieImage = useCallback(
+    async (text: string, afterMessageCount: number, sceneId?: string) => {
+      setGeneratingImage(true)
+      try {
+        const response = await fetch('/api/chat/image', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, sceneId, characterId }),
+        })
+        const data = await response.json().catch(() => null)
+        if (!response.ok) {
+          throw new Error(data?.error ?? '图片生成失败，请稍后重试')
+        }
+        if (!data?.imageUrl) {
+          throw new Error('图片生成结果为空，请稍后重试')
+        }
+        if (typeof data.caption === 'string' && data.caption.trim()) {
+          appendLocalMessage(
+            {
+              role: 'assistant',
+              kind: 'text',
+              content: data.caption.trim(),
+            },
+            afterMessageCount,
+          )
+        }
+        appendLocalMessage(
+          {
+            role: 'assistant',
+            kind: 'image',
+            content: '',
+            imageUrl: data.imageUrl,
+            fileName: `${aiName}发来的照片`,
+          },
+          afterMessageCount,
+        )
+        sentPhotoCountRef.current += 1
+        lastPhotoAtRef.current = Date.now()
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : '图片生成失败，请重试')
+      } finally {
+        setGeneratingImage(false)
       }
     },
-    [isAtBottom, messages.length],
+    [aiName, appendLocalMessage, characterId],
+  )
+
+  const respondToPhotoRequest = useCallback(
+    async ({
+      text,
+      afterMessageCount,
+      isActivityRequest,
+      historyCount,
+    }: {
+      text: string
+      afterMessageCount: number
+      isActivityRequest: boolean
+      historyCount: number
+    }) => {
+      setPhotoThinking(true)
+      try {
+        await wait(randomThinkDelay())
+
+        const scene = isActivityRequest ? pickLifePhotoScene() : null
+        const now = Date.now()
+        const recentlySentPhoto = now - lastPhotoAtRef.current < PHOTO_COOLDOWN_MS
+        if (photoMoodRef.current === null) {
+          photoMoodRef.current = Math.random()
+        }
+        const repeatedDirectPenalty = Math.min(directPhotoRequestCountRef.current * 0.06, 0.18)
+        const demandingPenalty = DEMANDING_PHOTO_RE.test(text) ? 0.24 : 0
+        const cooldownPenalty = recentlySentPhoto ? 0.22 : 0
+        const sentPhotoPenalty = Math.min(sentPhotoCountRef.current * 0.08, 0.18)
+        const moodBonus = photoMoodRef.current * 0.18
+        const momentBonus = Math.random() * 0.14
+        const shouldForcePhoto =
+          process.env.NODE_ENV === 'development' && DEV_FORCE_PHOTO_RE.test(text)
+        const baseRate = isActivityRequest
+          ? ACTIVITY_PHOTO_BASE_RATE
+          : DIRECT_PHOTO_BASE_RATE
+        const sendRate = clamp(
+          baseRate +
+            historyWarmthBonus(historyCount) +
+            relationshipWarmth * 0.24 +
+            moodBonus +
+            momentBonus -
+            repeatedDirectPenalty -
+            demandingPenalty -
+            cooldownPenalty -
+            sentPhotoPenalty,
+          0.08,
+          0.74,
+        )
+
+        if (shouldForcePhoto || Math.random() < sendRate) {
+          await generateSelfieImage(text, afterMessageCount, scene?.id)
+          return
+        }
+
+        appendLocalMessage(
+          {
+            role: 'assistant',
+            kind: 'text',
+            content: scene
+              ? pickTextOnlyReply(scene)
+              : recentlySentPhoto
+                ? pickOne(PHOTO_COOLDOWN_REPLIES)
+                : pickOne(DIRECT_PHOTO_DECLINES),
+          },
+          afterMessageCount,
+        )
+      } finally {
+        setPhotoThinking(false)
+      }
+    },
+    [appendLocalMessage, generateSelfieImage, relationshipWarmth],
   )
 
   function handleChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
@@ -231,8 +457,48 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const text = input.trim()
-    if (!text || isLoading) return
+    if (!text || isBusy) return
     setInput('')
+    const isDevForcePhotoRequest =
+      process.env.NODE_ENV === 'development' && DEV_FORCE_PHOTO_RE.test(text)
+    const isDirectPhotoRequest = isSelfieImageRequest(text)
+    const isActivityRequest = isActivityPhotoRequest(text)
+    if (isDirectPhotoRequest || isActivityRequest || isDevForcePhotoRequest) {
+      const afterMessageCount = messages.length
+      appendLocalMessage(
+        {
+          role: 'user',
+          kind: 'text',
+          content: text,
+        },
+        afterMessageCount,
+      )
+
+      const safetyError = getSelfieImageRequestError(text)
+      recordRelationshipInteraction(characterId, text).catch((e) =>
+        console.error('[relationship] 本地互动记录失败:', e),
+      )
+      if (safetyError) {
+        appendLocalMessage(
+          {
+            role: 'assistant',
+            kind: 'text',
+            content: safetyError,
+          },
+          afterMessageCount,
+        )
+        return
+      }
+
+      if (isDirectPhotoRequest && !isDevForcePhotoRequest) directPhotoRequestCountRef.current += 1
+      void respondToPhotoRequest({
+        text,
+        afterMessageCount,
+        isActivityRequest,
+        historyCount: messages.length,
+      })
+      return
+    }
     sendMessage({ text })
   }
 
@@ -252,7 +518,7 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
     if (isAtBottom) {
       bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
     }
-  }, [messages, localImageMessages, isAtBottom])
+  }, [messages, localMessages, generatingImage, photoThinking, isAtBottom])
 
   useEffect(() => {
     return () => {
@@ -272,8 +538,11 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
       <header className="grid h-[66px] shrink-0 grid-cols-[3rem_minmax(0,1fr)_3rem] items-center border-b border-white/35 bg-white/35 px-3 backdrop-blur-[26px] supports-[backdrop-filter]:bg-white/30">
         <button
           type="button"
-          onClick={() => router.back()}
-          aria-label="返回"
+          onClick={() => router.push('/chat')}
+          onFocus={() => router.prefetch('/chat')}
+          onMouseEnter={() => router.prefetch('/chat')}
+          onTouchStart={() => router.prefetch('/chat')}
+          aria-label="返回角色列表"
           className="corner-smooth flex h-10 w-10 items-center justify-center rounded-[1.25rem] text-text transition-all duration-micro ease-soft hover:bg-white/35 active:scale-[0.97]"
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -332,23 +601,17 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
         </div>
       </PortalModal>
 
-      {/* 消息列表：顶部/底部渐隐遮罩，避免内容在卡片圆角处被硬切 */}
+      {/* 消息列表 */}
       <div
         ref={listRef}
         className="chat-scroll flex-1 overflow-y-auto px-4 pb-4"
-        style={{
-          maskImage:
-            'linear-gradient(to bottom, transparent 0, black 20px, black calc(100% - 16px), transparent 100%)',
-          WebkitMaskImage:
-            'linear-gradient(to bottom, transparent 0, black 20px, black calc(100% - 16px), transparent 100%)',
-        }}
       >
         <MessageList
           messages={displayMessages}
-          isLoading={isLoading}
+          isLoading={isBusy}
           userNickname={userNickname}
           streamingId={streamingId}
-          memoryMap={memoryMap}
+          memoryMap={memoryTitles}
         />
         <div ref={bottomRef} />
       </div>
@@ -369,7 +632,7 @@ export function ChatInterface({ aiName, userNickname, initialMessages, memoryMap
       {/* 输入栏 */}
       <InputBar
         input={input}
-        isLoading={isLoading}
+        isLoading={isBusy}
         aiName={aiName}
         onChange={handleChange}
         onSubmit={handleSubmit}

@@ -1,0 +1,19 @@
+export default function CharacterChatLoading() {
+  return (
+    <div className="flex h-full w-full flex-col overflow-hidden">
+      <div className="grid h-[66px] shrink-0 grid-cols-[3rem_minmax(0,1fr)_3rem] items-center border-b border-white/35 bg-white/35 px-3">
+        <div className="corner-smooth h-10 w-10 animate-pulse rounded-[1.25rem] bg-text/10" />
+        <div className="mx-auto space-y-2">
+          <div className="corner-smooth h-4 w-20 animate-pulse rounded-xl bg-text/10" />
+          <div className="corner-smooth h-2.5 w-28 animate-pulse rounded-xl bg-text/5" />
+        </div>
+      </div>
+      <div className="flex flex-1 flex-col gap-4 px-4 py-5">
+        <div className="corner-smooth h-12 w-3/5 animate-pulse rounded-[1.375rem] bg-white/55" />
+        <div className="corner-smooth ml-auto h-12 w-2/3 animate-pulse rounded-[1.375rem] bg-cta/20" />
+        <div className="corner-smooth h-20 w-4/5 animate-pulse rounded-[1.375rem] bg-white/55" />
+      </div>
+      <div className="h-[61px] shrink-0 border-t border-white/35 bg-white/40" />
+    </div>
+  )
+}

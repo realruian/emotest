@@ -1,70 +1,59 @@
 import { redirect } from 'next/navigation'
 import { getCachedUser } from '@/lib/supabase/server'
-import { ChatInterface } from '@/components/chat/chat-interface'
+import { getOrCreateCharacters, isMissingAiCharactersTableError } from '@/lib/characters'
+import { CharacterList, type CharacterListItem } from '@/components/chat/character-list'
+import type { AiCharacter, AiGender, AiPersona } from '@/lib/types'
 
-export default async function ChatPage() {
+export default async function ChatListPage() {
   const { supabase, user } = await getCachedUser()
   if (!user) redirect('/auth')
 
-  /* 三个查询彼此独立，并行发出以减少 RTT 累加 */
-  const [
-    { data: profile },
-    { data: history },
-    { data: memorySummary },
-  ] = await Promise.all([
-    /* 获取用户配置 */
-    supabase
-      .from('user_profiles')
-      .select('nickname, ai_name')
-      .eq('id', user.id)
-      .single(),
-    /* 获取最近 20 条历史消息（短期上下文），带 created_at 用于分天分隔线 */
-    supabase
-      .from('messages')
-      .select('role, content, created_at')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(20),
-    /* 拉记忆 id+title 用于显示「想起了·X」chip */
-    supabase
-      .from('memories')
-      .select('id, title')
-      .eq('user_id', user.id),
-  ])
-
-  const initialMessages = (history ?? [])
-    .reverse()
-    .map((m) => ({
-      role: m.role as 'user' | 'assistant',
-      content: m.content,
-      createdAt: m.created_at as string,
-    }))
-
-  /* AI 主动续话：上一次 AI 说话距今 > 24h，注入一条本地寒暄气泡（不写 DB） */
-  const lastAssistant = [...initialMessages].reverse().find((m) => m.role === 'assistant')
-  const sinceLastMs = lastAssistant
-    ? Date.now() - new Date(lastAssistant.createdAt).getTime()
-    : 0
-  const needsGreeting = lastAssistant && sinceLastMs > 24 * 60 * 60 * 1000
-
-  if (needsGreeting) {
-    initialMessages.push({
-      role: 'assistant',
-      content: '好久不见。最近还好吗？',
-      createdAt: new Date().toISOString(),
-    })
+  let characterRows: AiCharacter[]
+  try {
+    characterRows = await getOrCreateCharacters(supabase, user.id)
+  } catch (error) {
+    if (isMissingAiCharactersTableError(error)) {
+      return <MigrationRequired />
+    }
+    throw error
   }
 
-  const memoryMap = Object.fromEntries(
-    (memorySummary ?? []).map((m) => [m.id, m.title]),
-  )
+  const items: CharacterListItem[] = characterRows.map((character) => {
+    return {
+      id: character.id as string,
+      name: character.name as string,
+      ai_persona: (character.ai_persona as AiPersona) ?? 'gentle',
+      ai_gender: (character.ai_gender as AiGender) ?? 'unspecified',
+      ai_custom_prompt: (character.ai_custom_prompt as string | null) ?? '',
+      avatar_color: (character.avatar_color as string | null) ?? '#9B8EC4',
+      last_message: null,
+      last_message_role: null,
+      last_message_at: null,
+    }
+  })
 
+  return <CharacterList characters={items} />
+}
+
+function MigrationRequired() {
   return (
-    <ChatInterface
-      aiName={profile?.ai_name ?? '小梦'}
-      userNickname={profile?.nickname ?? null}
-      initialMessages={initialMessages}
-      memoryMap={memoryMap}
-    />
+    <div className="flex h-full flex-col">
+      <header className="border-b border-border px-6 py-5">
+        <h1 className="font-semibold text-text">需要更新数据库</h1>
+      </header>
+      <div className="flex flex-1 flex-col justify-center px-6 py-8">
+        <div className="corner-smooth rounded-2xl bg-white/50 p-5 ring-1 ring-inset ring-black/[0.04]">
+          <p className="text-sm leading-7 text-text">
+            多角色功能需要先在 Supabase 执行迁移脚本：
+          </p>
+          <code className="mt-3 block rounded-xl bg-black/[0.04] px-3 py-2 text-xs text-text">
+            supabase-migration-ai-characters.sql
+          </code>
+          <p className="mt-3 text-xs leading-6 text-muted">
+            执行后刷新页面，旧聊天和记忆会自动归到默认角色。
+          </p>
+        </div>
+      </div>
+    </div>
   )
 }

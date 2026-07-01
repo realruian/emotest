@@ -155,7 +155,7 @@ export function MessageList({
               )}
             >
               {msg.kind === 'image' ? (
-                <ImageBubble imageUrl={msg.imageUrl!} fileName={msg.fileName} />
+                <ImageBubble role={msg.role} imageUrl={msg.imageUrl!} fileName={msg.fileName} />
               ) : msg.role === 'assistant' ? (
                 <AiBubble
                   streaming={isStreamingThis}
@@ -242,13 +242,31 @@ function UserBubble({ children }: { children: string }) {
   )
 }
 
-function ImageBubble({ imageUrl, fileName }: { imageUrl: string; fileName?: string }) {
+function ImageBubble({
+  role,
+  imageUrl,
+  fileName,
+}: {
+  role: 'user' | 'assistant'
+  imageUrl: string
+  fileName?: string
+}) {
+  const isUser = role === 'user'
   return (
     <div className="relative max-w-[78%]">
-      <div className="corner-smooth relative overflow-hidden rounded-[1.375rem] bg-cta/75 p-1 shadow-[0_1px_1px_rgba(0,0,0,0.035),inset_0_1px_0_rgba(255,255,255,0.20),inset_0_0_0_1px_rgba(255,255,255,0.14)] backdrop-blur-[18px]">
+      <div
+        className={cn(
+          'corner-smooth relative overflow-hidden rounded-[1.375rem] p-1 shadow-[0_1px_1px_rgba(0,0,0,0.035),inset_0_1px_0_rgba(255,255,255,0.20),inset_0_0_0_1px_rgba(255,255,255,0.14)] backdrop-blur-[18px]',
+          isUser ? 'bg-cta/75' : 'bg-white/75',
+        )}
+      >
         <img
           src={imageUrl}
-          alt={fileName ? `已上传的图片：${fileName}` : '已上传的图片预览'}
+          alt={isUser
+            ? fileName
+              ? `已上传的图片：${fileName}`
+              : '已上传的图片预览'
+            : 'AI 生成的照片'}
           className="corner-smooth block max-h-[270px] w-full max-w-[240px] rounded-[1.125rem] object-cover"
         />
       </div>

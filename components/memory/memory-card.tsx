@@ -77,6 +77,7 @@ export function MemoryCard({ memory, onDeleted, onUpdated, onRestored }: Props) 
               try {
                 await restoreMemory({
                   id: memory.id,
+                  character_id: memory.character_id,
                   title: memory.title,
                   summary: memory.summary,
                   source_quote: memory.source_quote,
@@ -136,7 +137,7 @@ export function MemoryCard({ memory, onDeleted, onUpdated, onRestored }: Props) 
               <div className="mt-2">
                 {quoteExpanded ? (
                   <div className="border-l-2 border-memory pl-3 text-xs text-muted italic leading-relaxed">
-                    "{memory.source_quote}"
+                    “{memory.source_quote}”
                     <button onClick={() => setQuoteExpanded(false)} className="ml-2 text-accent not-italic">收起</button>
                   </div>
                 ) : (

@@ -227,7 +227,7 @@ export function AuthForm() {
             onClick={() => { setAiName('小梦'); setStep('onboarding-user-name') }}
             className="w-full py-2 text-sm text-muted transition-colors hover:text-text"
           >
-            用默认名"小梦"
+            用默认名“小梦”
           </button>
         </div>
       </div>

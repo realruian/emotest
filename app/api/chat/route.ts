@@ -2,6 +2,7 @@ import { streamText, convertToModelMessages, type UIMessage } from 'ai'
 import { chatModel } from '@/lib/ai/model'
 import { buildSystemPrompt } from '@/lib/ai/prompts'
 import { tagEmotionAsync } from '@/lib/ai/tag-emotion'
+import { getRelationshipState, recordRelationshipTurn } from '@/lib/relationship'
 import { getAuthUser } from '@/lib/supabase/server'
 import type { AiGender, AiPersona } from '@/lib/types'
 
@@ -24,24 +25,47 @@ export async function POST(req: Request) {
   }
 
   /* ── 读取请求体（v7 发送 UIMessage[] 格式） ── */
-  const { messages } = await req.json() as { messages: UIMessage[] }
+  const { messages, characterId } = await req.json() as {
+    messages: UIMessage[]
+    characterId?: string
+  }
+
+  if (!characterId) {
+    return new Response('Missing characterId', { status: 400 })
+  }
 
   /*
-   * profile 和 memories 查询并行，省一次串行 RTT。
-   * memory_enabled 默认 true 的用户走这条更快；
-   * 关闭记忆的用户会多发一次查询但拿到结果不用——数据量小、影响很小。
+   * profile 和角色查询并行。
+   * 角色必须属于当前用户；校验通过后再读取该角色自己的记忆。
    */
-  const [profileRes, memoriesRes] = await Promise.all([
+  const [profileRes, characterRes] = await Promise.all([
     supabase
       .from('user_profiles')
-      .select('nickname, ai_name, memory_enabled, about_me, ai_persona, ai_gender, ai_custom_prompt')
+      .select('nickname, memory_enabled, about_me')
       .eq('id', user.id)
       .single(),
+    supabase
+      .from('ai_characters')
+      .select('id, name, ai_persona, ai_gender, ai_custom_prompt')
+      .eq('id', characterId)
+      .eq('user_id', user.id)
+      .single(),
+  ])
+
+  const profile = profileRes.data
+  const character = characterRes.data
+
+  if (characterRes.error || !character) {
+    return new Response('Character not found', { status: 404 })
+  }
+
+  const [memoriesResult, relationship] = await Promise.all([
     supabase
       .from('memories')
       /* 只取 prompt 注入用得到的字段，省网络传输和反序列化 */
       .select('id, title, summary, memory_type')
       .eq('user_id', user.id)
+      .eq('character_id', characterId)
       /*
        * 按重要性优先 + 近期优先取 N 条。
        * - 重要性 9-10 的核心事实即使较老也保留
@@ -52,11 +76,11 @@ export async function POST(req: Request) {
       .order('created_at', { ascending: false })
       /* 取最重要的 N 条，避免 prompt 随记忆累积无限膨胀 */
       .limit(MAX_MEMORIES_FOR_PROMPT),
+    getRelationshipState(supabase, user.id, characterId),
   ])
 
-  const profile = profileRes.data
   const memories =
-    profile?.memory_enabled !== false ? (memoriesRes.data ?? []) : []
+    profile?.memory_enabled !== false ? (memoriesResult.data ?? []) : []
 
   /*
    * 保存最新用户消息到数据库 —— fire and forget。
@@ -65,12 +89,14 @@ export async function POST(req: Request) {
    * 失败仅记日志，不影响用户拿到回复。
    */
   const lastMsg = messages[messages.length - 1]
+  let lastUserText = ''
   if (lastMsg?.role === 'user') {
     const text = lastMsg.parts
       .filter((p) => p.type === 'text')
       .map((p) => (p as { type: 'text'; text: string }).text)
       .join('')
     if (text) {
+      lastUserText = text
       /*
        * insert 返回新行 id，方便后续异步打情绪标签。
        * 整条链路全部 fire-and-forget，不阻塞 streamText：
@@ -80,7 +106,7 @@ export async function POST(req: Request) {
        */
       supabase
         .from('messages')
-        .insert({ user_id: user.id, role: 'user', content: text })
+        .insert({ user_id: user.id, character_id: characterId, role: 'user', content: text })
         .select('id')
         .single()
         .then(({ data, error }) => {
@@ -106,20 +132,27 @@ export async function POST(req: Request) {
     system: buildSystemPrompt(
       memories,
       profile?.nickname ?? null,
-      profile?.ai_name ?? '小梦',
+      (character as { name?: string }).name ?? '小梦',
       profile?.about_me ?? '',
-      (profile?.ai_persona as AiPersona) ?? 'gentle',
-      (profile?.ai_gender as AiGender) ?? 'unspecified',
-      profile?.ai_custom_prompt ?? '',
+      ((character as { ai_persona?: string }).ai_persona as AiPersona) ?? 'gentle',
+      ((character as { ai_gender?: string }).ai_gender as AiGender) ?? 'unspecified',
+      (character as { ai_custom_prompt?: string | null }).ai_custom_prompt ?? '',
+      relationship,
     ),
     messages: modelMessages,
     async onFinish({ text }) {
       /* 流结束后保存 AI 回复 */
       await supabase.from('messages').insert({
         user_id: user.id,
+        character_id: characterId,
         role: 'assistant',
         content: text,
       })
+      if (lastUserText) {
+        recordRelationshipTurn(supabase, user.id, characterId, lastUserText).catch((e) =>
+          console.error('[chat] 关系温度更新失败:', e),
+        )
+      }
     },
   })
 

@@ -27,9 +27,11 @@ export function Typewriter({
     /* 尊重系统级动效降级偏好 */
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduced) {
-      setShown(text.length)
-      setStarted(true)
-      return
+      const t = window.setTimeout(() => {
+        setShown(text.length)
+        setStarted(true)
+      }, 0)
+      return () => window.clearTimeout(t)
     }
     const io = new IntersectionObserver(
       ([entry]) => {

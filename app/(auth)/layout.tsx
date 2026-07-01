@@ -7,7 +7,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div className="flex min-h-full items-center justify-center px-4 py-12">
       {/* 外层 relative 包裹器：让关闭按钮的 absolute 直接相对卡片边界定位，
           绕过 LiquidCard 内部 p-8 + overflow-hidden 把按钮推开/裁切的问题 */}
-      <div className="relative w-full max-w-sm">
+      <div className="relative w-full max-w-[430px]">
         <LiquidCard className="corner-smooth rounded-[2rem] p-8 shadow-[0_12px_48px_rgba(0,0,0,0.10)]">
           {children}
         </LiquidCard>

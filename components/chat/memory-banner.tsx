@@ -22,12 +22,12 @@ export function MemoryBanner({ title, duration = 3500, onClose }: Props) {
 
   useEffect(() => {
     if (!title) return
-    setPhase('enter')
+    const t0 = setTimeout(() => setPhase('enter'), 0)
     const t1 = setTimeout(() => setPhase('visible'), 20)
     const t2 = setTimeout(() => setPhase('exit'), duration - 300)
     const t3 = setTimeout(() => onClose(), duration)
     return () => {
-      clearTimeout(t1); clearTimeout(t2); clearTimeout(t3)
+      clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3)
     }
   }, [title, duration, onClose])
 

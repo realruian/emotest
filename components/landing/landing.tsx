@@ -496,7 +496,7 @@ function FeaturesSection() {
               </h3>
               <p className="mt-4 text-base text-muted leading-[1.7]">
                 ta 记错了？点一下就能改。不想留的，立刻删掉。所有记忆透明可见，
-                不会有"被悄悄记住"这种事。
+                不会有“被悄悄记住”这种事。
               </p>
               <div className="mt-6 space-y-2">
                 <EditableMemoryItem label="兴趣" value="晚上喜欢听播客" />
@@ -619,7 +619,7 @@ function ComparisonSection() {
           className="mx-auto mt-4 max-w-prose text-center text-base sm:text-lg text-muted leading-[1.7]"
           as="p"
         >
-          不是更聪明，不是更花哨——是更适合"被记得"这件事。
+          不是更聪明，不是更花哨——是更适合“被记得”这件事。
         </FadeIn>
 
         <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-3">

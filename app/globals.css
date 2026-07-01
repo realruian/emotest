@@ -112,20 +112,19 @@ body {
   height: 100dvh;
 }
 
-/* 聊天页专用外壳：只在 LiquidCard 内含 data-chat-shell 时收窄成 IM 窗口比例。 */
+/* App 面板统一为 IM 窗口比例；聊天页额外使用更大的圆角。 */
 .app-shell-card:has([data-chat-shell]) {
-  max-width: 430px;
   border-radius: 56px;
 }
 
 @media (max-width: 640px) {
-  .app-main:has([data-chat-shell]) {
+  .app-main {
     padding-right: 0;
     padding-left: 0;
     padding-bottom: 0;
   }
 
-  .app-shell-card:has([data-chat-shell]) {
+  .app-shell-card {
     max-width: 100%;
     border-bottom-right-radius: 0;
     border-bottom-left-radius: 0;
