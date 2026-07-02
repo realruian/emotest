@@ -102,7 +102,7 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
             textWrap: 'balance' as never,
           }}
         >
-          不止一个朋友，每一个都会记得你
+          世界很吵，但总有一个 ta 记得你
         </span>
       </FadeIn>
 
