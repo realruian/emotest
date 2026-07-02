@@ -66,8 +66,8 @@ export function PhotoScenarioSwitcher() {
   )
 
   return (
-    <LiquidCard className="corner-smooth flex rounded-[2rem] p-4 shadow-[0_12px_48px_rgba(0,0,0,0.08)] sm:p-5">
-      <div className="flex flex-col gap-4">
+    <LiquidCard className="corner-smooth flex h-full rounded-[2rem] p-4 shadow-[0_12px_48px_rgba(0,0,0,0.08)] sm:p-5">
+      <div className="flex w-full flex-col gap-4">
         <div className="flex flex-col gap-4 px-2 pt-2 sm:px-3 sm:pt-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="max-w-md">
@@ -85,7 +85,7 @@ export function PhotoScenarioSwitcher() {
             <div
               role="tablist"
               aria-label="照片对话场景"
-              className="corner-smooth grid grid-cols-2 rounded-full bg-white/50 p-1 ring-1 ring-text/5 sm:w-[13rem]"
+              className="corner-smooth grid grid-cols-2 rounded-full bg-white/50 p-1 ring-1 ring-text/5 sm:mt-8 sm:w-[13rem]"
             >
               {scenarios.map((scenario) => {
                 const isActive = scenario.key === activeScenario.key
@@ -98,7 +98,7 @@ export function PhotoScenarioSwitcher() {
                     aria-controls={`photo-scenario-${scenario.key}`}
                     className={`corner-smooth rounded-full px-3 py-2 text-[12px] font-medium whitespace-nowrap transition-all ${
                       isActive
-                        ? 'bg-cta text-white shadow-[0_6px_16px_rgba(0,0,0,0.12)]'
+                        ? 'bg-cta text-white shadow-[0_3px_10px_rgba(0,0,0,0.10)]'
                         : 'text-text/55 hover:text-text'
                     }`}
                     onClick={() => setActiveKey(scenario.key)}

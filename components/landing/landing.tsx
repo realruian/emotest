@@ -322,7 +322,6 @@ function ProductPreviewSection({
                   </ChatBubble>
                   <PhotoPreviewCard />
                 </div>
-
               </div>
             </div>
           </LiquidCard>
@@ -333,7 +332,7 @@ function ProductPreviewSection({
         </FadeIn>
 
         {/* 中段 CTA：让看完演示的人有就近入口 */}
-        <FadeIn delay={500} className="mt-12 flex justify-center">
+        <FadeIn delay={500} className="mt-10 flex justify-center">
           <Link
             href={ctaHref}
             className="corner-smooth cta-breathe group rounded-full bg-cta px-10 py-4 text-lg font-medium text-white shadow-[0_8px_28px_rgba(0,0,0,0.15)] transition-all duration-micro hover:opacity-90 active:scale-[0.98]"
@@ -508,7 +507,7 @@ function PreviewCapabilityNotes() {
   ]
 
   return (
-    <div className="mx-auto grid max-w-3xl grid-cols-1 divide-y divide-text/10 border-y border-text/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+    <div className="mx-auto grid max-w-none grid-cols-1 divide-y divide-text/10 border-y border-text/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-[0.74fr_1.26fr]">
       {notes.map((note) => (
         <div key={note.label} className="px-1 py-4 sm:px-6">
           <div className="flex items-baseline justify-between gap-3">
@@ -547,11 +546,11 @@ function FeaturesSection() {
           它更像一套长期关系系统：角色、记忆、关系温度和生活片段会一起生长。
         </FadeIn>
 
-        <div className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-[0.86fr_1.14fr] lg:items-start">
-          <FadeIn delay={260}>
+        <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-[0.86fr_1.14fr] lg:items-stretch lg:gap-6">
+          <FadeIn delay={260} className="h-full">
             <RelationshipFoundationCard />
           </FadeIn>
-          <FadeIn delay={360}>
+          <FadeIn delay={360} className="h-full">
             <PhotoScenarioSwitcher />
           </FadeIn>
         </div>
@@ -575,8 +574,8 @@ function RelationshipFoundationCard() {
   ]
 
   return (
-    <LiquidCard className="corner-smooth rounded-[2rem] p-7 shadow-[0_12px_48px_rgba(0,0,0,0.08)] sm:p-9">
-      <div>
+    <LiquidCard className="corner-smooth flex h-full flex-col rounded-[2rem] p-7 shadow-[0_12px_48px_rgba(0,0,0,0.08)] sm:p-9">
+      <div className="flex h-full flex-col">
         <span className="text-xs font-medium tracking-[0.3em] text-text/40">
           关系底座
         </span>
@@ -610,7 +609,7 @@ function RelationshipFoundationCard() {
           ))}
         </div>
 
-        <div className="mt-8 flex items-start gap-3 border-t border-text/10 pt-6">
+        <div className="mt-auto flex items-start gap-3 border-t border-text/10 pt-6">
           <span
             aria-hidden
             className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-memory"
@@ -813,8 +812,8 @@ function TestimonialsSection() {
           阴影需要在 scroll viewport 内有充足上下间距才不会被裁 */}
       <FadeIn delay={300} className="mt-10">
         <div className="marquee-mask">
-          <div className="h-scroll snap-x snap-mandatory scroll-pl-5 sm:scroll-pl-8">
-            <div className="flex w-max gap-5 px-5 py-6 sm:gap-6 sm:px-8 sm:py-8">
+          <div className="landing-wide-scroll h-scroll snap-x snap-mandatory">
+            <div className="landing-wide-scroll-track flex w-max gap-5 py-6 sm:gap-6 sm:py-8">
               {items.map((it, i) => (
                 <div key={i} className="snap-start">
                   <TestimonialCard item={it} />

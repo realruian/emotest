@@ -267,6 +267,32 @@ body {
 .h-scroll::-webkit-scrollbar {
   display: none;
 }
+/* 官网横滑区首卡与 max-w-6xl 标题容器的内容左边线对齐 */
+.landing-wide-scroll {
+  scroll-padding-left: 1.25rem;
+}
+.landing-wide-scroll-track {
+  padding-right: 1.25rem;
+  padding-left: 1.25rem;
+}
+@media (min-width: 640px) {
+  .landing-wide-scroll {
+    scroll-padding-left: 2rem;
+  }
+  .landing-wide-scroll-track {
+    padding-right: 2rem;
+    padding-left: 2rem;
+  }
+}
+@media (min-width: 1216px) {
+  .landing-wide-scroll {
+    scroll-padding-left: calc((100vw - 72rem) / 2 + 2rem);
+  }
+  .landing-wide-scroll-track {
+    padding-right: calc((100vw - 72rem) / 2 + 2rem);
+    padding-left: calc((100vw - 72rem) / 2 + 2rem);
+  }
+}
 /* 左右淡出遮罩，让卡片从边缘"飘进飘出"而不是被硬切 */
 .marquee-mask {
   mask-image: linear-gradient(
