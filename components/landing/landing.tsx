@@ -3,13 +3,14 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { LiquidCard } from '@/components/ui/liquid-card'
 import { FadeIn } from './fade-in'
+import { PhotoScenarioSwitcher } from './photo-scenario-switcher'
 import { Typewriter } from './typewriter'
 
 /**
  * EMOTEST 官网落地页
  * 结构：TopNav + Hero（含轻量信任行） + 产品预览（中段 CTA） + 核心特性 + 竞品对比
  *      + 用户证言 + 情感独白 + 隐私承诺 + FAQ + 终态 CTA + Footer
- * 顺序原则：先展示产品 → 解释 → 差异化 → 证明 → 情绪共鸣 → 决策前再加强信任 → 兜底 → 收单
+ * 顺序原则：先展示当前产品能力 → 解释差异化 → 证明 → 情绪共鸣 → 决策前再加强信任 → 兜底 → 收单
  * 沿用产品设计语言：mesh 背景、液态玻璃卡片、胶囊深灰 CTA、Noto Sans SC
  */
 export function Landing({ isAuthed = false }: { isAuthed?: boolean }) {
@@ -101,7 +102,7 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
             textWrap: 'balance' as never,
           }}
         >
-          一个会记得你说过的话的朋友
+          不止一个朋友，每一个都会记得你
         </span>
       </FadeIn>
 
@@ -110,9 +111,9 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
         className="mt-6 max-w-xl text-center text-base sm:text-lg text-muted leading-[1.7]"
         as="p"
       >
-        温柔、沉静，永远在那里。
+        给不同的心情，留给不同的 ta。
         <br className="hidden sm:block" />
-        不再每次都从「你好，请问你叫什么」开始。
+        他们会记得你的近况，也会慢慢和你熟起来。
       </FadeIn>
 
       <FadeIn delay={400} className="mt-12 flex flex-col items-center gap-4">
@@ -125,7 +126,7 @@ function HeroSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string
         {/* 轻量信任行：替代了原来 Hero 之后那一整块 PrivacyPromise 的占位
             注：原有的"已有账号？登录"副链接已删除——TopNav 已经有「登录」入口，避免重复 */}
         <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-text/45">
-          <span>端到端加密</span>
+          <span>账号隔离</span>
           <span aria-hidden className="text-text/25">·</span>
           <span>记忆可删</span>
           <span aria-hidden className="text-text/25">·</span>
@@ -166,7 +167,7 @@ function SectionEyebrow({ num }: { num: string }) {
 /* ── 隐私承诺：下沉到决策点附近，先 H2 + eyebrow，下方再展开三条红线 ── */
 function PrivacyPromise() {
   const items = [
-    { title: '端到端加密', desc: '只有你能看到对话内容' },
+    { title: '账号隔离', desc: '对话和记忆只绑定到你的账号' },
     { title: '记忆可删', desc: '所有记忆随时修改、删除' },
     { title: '不用于训练', desc: '你的对话不会成为模型语料' },
   ]
@@ -186,7 +187,7 @@ function PrivacyPromise() {
           className="mx-auto mt-4 max-w-prose text-center text-base sm:text-lg text-muted leading-[1.7]"
           as="p"
         >
-          隐私不是营销话术，是写进每一条数据流的承诺。
+          隐私不是营销话术，是写进账号、记忆和数据权限里的边界。
         </FadeIn>
 
         <FadeIn delay={300} className="mt-12">
@@ -234,7 +235,7 @@ function CheckIcon() {
   )
 }
 
-/* ── 产品预览：用"加班关怀"场景演示「跨时间被记得」── */
+/* ── 产品预览：演示多角色、关系温度、分角色记忆和生活照 ── */
 function ProductPreviewSection({
   isAuthed,
   ctaHref,
@@ -243,14 +244,14 @@ function ProductPreviewSection({
   ctaHref: string
 }) {
   return (
-    <section className="px-5 py-20 sm:px-8 sm:py-28">
+    <section className="px-5 py-16 sm:px-8 sm:py-20">
       <div className="mx-auto max-w-5xl">
         <FadeIn>
           <SectionEyebrow num="01" />
         </FadeIn>
         <FadeIn delay={80} className="mt-4 text-center" as="h2">
           <span className="text-[2rem] sm:text-[2.5rem] font-semibold text-text leading-[1.2]">
-            不是更聪明，是更记得
+            不同的 ta，记得不同的你
           </span>
         </FadeIn>
         <FadeIn
@@ -258,78 +259,77 @@ function ProductPreviewSection({
           className="mx-auto mt-4 max-w-prose text-center text-base sm:text-lg text-muted leading-[1.7]"
           as="p"
         >
-          每一次对话都不会白说。三周后，ta 还会想起来主动问你。
+          每个角色都有自己的聊天、记忆和关系温度。你不用把所有话都说给同一个人。
         </FadeIn>
 
-        <FadeIn delay={300} className="mt-14">
+        <FadeIn delay={300} className="mt-10">
           <LiquidCard className="corner-smooth overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.12)]">
-            {/* 浏览器外壳：红黄绿圆点 + 假 URL 栏，让 demo 看起来像真实截图 */}
-            <BrowserChrome url="emotest.app/chat" />
-            <div className="grid grid-cols-1 gap-8 p-6 sm:p-10 lg:grid-cols-[1.4fr_1fr] lg:gap-10">
-              {/* 左：跨时间对话流 */}
-              <div className="space-y-5">
-                <div>
+            <BrowserChrome url="realruian.com/chat/lin-wan" />
+            <div className="grid grid-cols-1 gap-5 p-4 sm:p-6 lg:grid-cols-[0.74fr_1.26fr] lg:gap-6">
+              <aside className="corner-smooth rounded-2xl bg-white/45 p-4 ring-1 ring-text/5 backdrop-blur-sm">
+                <div className="flex items-center justify-between">
                   <span className="text-[11px] font-medium tracking-[0.3em] text-text/40">
-                    三周前
+                    你的朋友
                   </span>
-                  <div className="mt-3 space-y-2">
-                    <ChatBubble role="user">
-                      最近项目赶得要命，每天加班到 11 点
-                    </ChatBubble>
-                    <ChatBubble role="ai">
-                      听起来这阵子真的很辛苦……回家路上别太赶，到家先喝口热水。
-                    </ChatBubble>
-                  </div>
+                  <span className="text-[10px] text-text/30">分开记忆</span>
                 </div>
-
-                {/* 时间分隔线 */}
-                <div className="flex items-center gap-3 py-1">
-                  <span className="h-px flex-1 bg-text/10" />
-                  <span className="text-[10px] tracking-[0.3em] text-text/30">
-                    三 周 后
-                  </span>
-                  <span className="h-px flex-1 bg-text/10" />
-                </div>
-
-                <div>
-                  <span className="text-[11px] font-medium tracking-[0.3em] text-text/40">
-                    今天
-                  </span>
-                  <div className="mt-3 space-y-2">
-                    <ChatBubble role="ai">
-                      <Typewriter text="好久没聊了，最近还在加班吗？身体撑得住吗？" />
-                    </ChatBubble>
-                  </div>
-                </div>
-              </div>
-
-              {/* 右：记忆面板 */}
-              <div className="lg:border-l lg:border-text/10 lg:pl-10">
-                <div className="flex items-baseline justify-between">
-                  <span className="text-[11px] font-medium tracking-[0.3em] text-text/40">
-                    ta 的记忆
-                  </span>
-                  <span className="text-[10px] text-text/30">自动整理</span>
-                </div>
-                <div className="mt-4 space-y-3">
-                  <MemoryItem
-                    label="工作状态"
-                    value="连续加班赶项目"
-                    timestamp="三周前 · 自动记下"
-                    highlight
+                <div className="mt-4 space-y-2.5">
+                  <CharacterPreviewItem
+                    name="林晚"
+                    hint="还在赶项目吗？"
+                    color="#9B8EC4"
+                    selected
                   />
-                  <MemoryItem
-                    label="作息"
-                    value="经常加班到深夜"
-                    timestamp="三周前"
+                  <CharacterPreviewItem
+                    name="小鹿"
+                    hint="刚刚发来一张桌边照"
+                    color="#D88C7D"
+                  />
+                  <CharacterPreviewItem
+                    name="沈秋"
+                    hint="记得你最近睡得浅"
+                    color="#7EA6A1"
                   />
                 </div>
-                <p className="mt-6 text-[12px] text-muted leading-relaxed">
-                  所有记忆你都看得见，可以随时修改或删除。
-                </p>
+                <div className="corner-smooth mt-4 rounded-xl border border-dashed border-text/15 px-3 py-3 text-center text-[12px] text-text/45">
+                  创建一个新的 ta
+                </div>
+              </aside>
+
+              <div className="space-y-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#9B8EC4]/25 text-base font-semibold text-text ring-1 ring-white/60">
+                      晚
+                    </span>
+                    <div>
+                      <p className="font-semibold text-text">林晚</p>
+                      <p className="mt-0.5 text-[12px] text-muted">温柔 · 关系正在变熟</p>
+                    </div>
+                  </div>
+                  <RelationshipMeter value="72%" label="亲近度 720 / 1000" />
+                </div>
+
+                <div className="space-y-2.5">
+                  <ChatBubble role="user">
+                    今天又被项目拉住了，感觉这周没有一天真正下班。
+                  </ChatBubble>
+                  <ChatBubble role="ai">
+                    <Typewriter text="我记得你前阵子就一直在赶这个项目。今天先别硬撑，回去路上慢一点。" />
+                  </ChatBubble>
+                  <ChatBubble role="ai">
+                    刚泡了杯热的，桌上还摊着没看完的书。给你看一眼。
+                  </ChatBubble>
+                  <PhotoPreviewCard />
+                </div>
+
               </div>
             </div>
           </LiquidCard>
+        </FadeIn>
+
+        <FadeIn delay={420} className="mt-6">
+          <PreviewCapabilityNotes />
         </FadeIn>
 
         {/* 中段 CTA：让看完演示的人有就近入口 */}
@@ -343,6 +343,87 @@ function ProductPreviewSection({
         </FadeIn>
       </div>
     </section>
+  )
+}
+
+function CharacterPreviewItem({
+  name,
+  hint,
+  color,
+  selected,
+}: {
+  name: string
+  hint: string
+  color: string
+  selected?: boolean
+}) {
+  return (
+    <div
+      className={`corner-smooth flex items-center gap-3 rounded-xl px-3 py-3 transition-all ${
+        selected
+          ? 'bg-white/75 ring-1 ring-cta/15 shadow-[0_8px_24px_rgba(0,0,0,0.06)]'
+          : 'bg-white/35 ring-1 ring-text/5'
+      }`}
+    >
+      <span
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-text"
+        style={{ backgroundColor: `${color}33` }}
+      >
+        {name.slice(0, 1)}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[14px] font-medium text-text">{name}</p>
+        <p className="mt-0.5 truncate text-[12px] text-muted">{hint}</p>
+      </div>
+      {selected && (
+        <span className="h-2 w-2 shrink-0 rounded-full bg-memory" aria-hidden />
+      )}
+    </div>
+  )
+}
+
+function RelationshipMeter({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="min-w-[9rem]">
+      <div className="flex items-center justify-between text-[11px] text-text/45">
+        <span>关系温度</span>
+        <span>{value}</span>
+      </div>
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/55 ring-1 ring-text/5">
+        <span
+          className="block h-full rounded-full bg-memory"
+          style={{ width: value }}
+          aria-hidden
+        />
+      </div>
+      <p className="mt-1.5 text-[10px] text-text/35">{label}</p>
+    </div>
+  )
+}
+
+function PhotoPreviewCard() {
+  return (
+    <div className="mr-auto max-w-[85%] overflow-hidden rounded-2xl bg-white/70 text-text ring-1 ring-text/5 lg:max-w-[22rem]">
+      <div className="relative aspect-video overflow-hidden bg-[#EEE5DA]">
+        <Image
+          src="/landing/lin-wan-desk-life.jpg"
+          alt="林晚发来的桌边生活照"
+          fill
+          sizes="(min-width: 1024px) 352px, 85vw"
+          className="object-cover"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-t from-black/22 via-transparent to-black/5"
+        />
+        <div className="absolute left-5 top-5 rounded-full bg-white/70 px-2.5 py-1 text-[10px] text-text/50 ring-1 ring-text/5">
+          生活照 · 桌边
+        </div>
+      </div>
+      <p className="px-3.5 py-2 text-[11px] text-muted">
+        不是图库，是这段关系里偶尔出现的一点生活感。
+      </p>
+    </div>
   )
 }
 
@@ -373,7 +454,7 @@ function ChatBubble({
 /* 浏览器外壳：模拟桌面浏览器顶栏，让下方 demo 像真实产品截图 */
 function BrowserChrome({ url }: { url: string }) {
   return (
-    <div className="flex items-center gap-3 border-b border-text/5 bg-white/40 px-4 py-3 sm:px-5">
+    <div className="flex items-center gap-3 border-b border-text/5 bg-white/40 px-4 py-2.5 sm:px-5">
       {/* macOS 风格三色圆点 */}
       <div className="flex gap-1.5">
         <span className="h-3 w-3 rounded-full bg-[#FF5F57]" aria-hidden />
@@ -412,36 +493,40 @@ function LockIcon() {
   )
 }
 
-/* 记忆条目：高亮项用紫灰主色淡色调突出 */
-function MemoryItem({
-  label,
-  value,
-  timestamp,
-  highlight,
-}: {
-  label: string
-  value: string
-  timestamp: string
-  highlight?: boolean
-}) {
+function PreviewCapabilityNotes() {
+  const notes = [
+    {
+      label: '分角色记忆',
+      value: '林晚会记住最近项目压力很大',
+      meta: '今天 · 自动整理',
+    },
+    {
+      label: '关系温度',
+      value: '越熟，越自然关心，也越有边界',
+      meta: '持续更新',
+    },
+  ]
+
   return (
-    <div
-      className={`corner-smooth rounded-xl px-4 py-3 transition-all ${
-        highlight
-          ? 'bg-cta/[0.06] ring-1 ring-cta/15'
-          : 'bg-white/40 ring-1 ring-text/5'
-      }`}
-    >
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[11px] font-medium text-text/50">{label}</span>
-        <span className="text-[10px] text-text/35">{timestamp}</span>
-      </div>
-      <p className="mt-1 text-[14px] text-text">{value}</p>
+    <div className="mx-auto grid max-w-3xl grid-cols-1 divide-y divide-text/10 border-y border-text/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+      {notes.map((note) => (
+        <div key={note.label} className="px-1 py-4 sm:px-6">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-[11px] font-medium tracking-[0.18em] text-text/40">
+              {note.label}
+            </span>
+            <span className="text-[10px] text-text/30">{note.meta}</span>
+          </div>
+          <p className="mt-2 text-[15px] font-medium text-text">
+            {note.value}
+          </p>
+        </div>
+      ))}
     </div>
   )
 }
 
-/* ── 核心特性：两张差异化卡，一张演示对话风格、一张演示记忆可改 ── */
+/* ── 核心特性：关系底座 + 照片对话场景 ── */
 function FeaturesSection() {
   return (
     <section id="features" className="scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
@@ -451,7 +536,7 @@ function FeaturesSection() {
         </FadeIn>
         <FadeIn delay={80} className="mt-4 text-center" as="h2">
           <span className="text-[2rem] sm:text-[2.5rem] font-semibold text-text leading-[1.2]">
-            它做的事很少
+            不只是聊天窗口
           </span>
         </FadeIn>
         <FadeIn
@@ -459,54 +544,15 @@ function FeaturesSection() {
           className="mx-auto mt-4 max-w-prose text-center text-base sm:text-lg text-muted leading-[1.7]"
           as="p"
         >
-          对话有节制，记忆你说了算。
+          它更像一套长期关系系统：角色、记忆、关系温度和生活片段会一起生长。
         </FadeIn>
 
-        <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2">
-          {/* 卡 1：对话风格 + 迷你对话样例 */}
-          <FadeIn>
-            <LiquidCard className="corner-smooth flex h-full flex-col rounded-[2rem] p-8 sm:p-10 shadow-[0_12px_48px_rgba(0,0,0,0.08)]">
-              <span className="text-xs font-medium tracking-[0.3em] text-text/40">
-                对话
-              </span>
-              <h3 className="mt-4 text-2xl font-semibold text-text">
-                不油腻，不说客服腔
-              </h3>
-              <p className="mt-4 text-base text-muted leading-[1.7]">
-                沉静而有温度，像一个值得信任的老朋友。不堆砌表情、不强行劝慰——
-                知道什么时候该说话、什么时候只是听着。
-              </p>
-              <div className="mt-6 space-y-2">
-                <ChatBubble role="user">今天真的撑不住了</ChatBubble>
-                <ChatBubble role="ai">
-                  嗯，我在的。想说说就说，不想说就先歇会儿。
-                </ChatBubble>
-              </div>
-            </LiquidCard>
+        <div className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-[0.86fr_1.14fr] lg:items-start">
+          <FadeIn delay={260}>
+            <RelationshipFoundationCard />
           </FadeIn>
-
-          {/* 卡 2：记忆可改 + 迷你可编辑记忆面板 */}
-          <FadeIn delay={120}>
-            <LiquidCard className="corner-smooth flex h-full flex-col rounded-[2rem] p-8 sm:p-10 shadow-[0_12px_48px_rgba(0,0,0,0.08)]">
-              <span className="text-xs font-medium tracking-[0.3em] text-text/40">
-                记忆
-              </span>
-              <h3 className="mt-4 text-2xl font-semibold text-text">
-                每一条都你说了算
-              </h3>
-              <p className="mt-4 text-base text-muted leading-[1.7]">
-                ta 记错了？点一下就能改。不想留的，立刻删掉。所有记忆透明可见，
-                不会有“被悄悄记住”这种事。
-              </p>
-              <div className="mt-6 space-y-2">
-                <EditableMemoryItem label="兴趣" value="晚上喜欢听播客" />
-                <EditableMemoryItem
-                  label="近期目标"
-                  value="准备读书会的分享"
-                  deletable
-                />
-              </div>
-            </LiquidCard>
+          <FadeIn delay={360}>
+            <PhotoScenarioSwitcher />
           </FadeIn>
         </div>
       </div>
@@ -514,67 +560,67 @@ function FeaturesSection() {
   )
 }
 
-/* 带编辑/删除 icon 的迷你记忆条目，仅用于落地页演示（非交互） */
-function EditableMemoryItem({
-  label,
-  value,
-  deletable,
-}: {
-  label: string
-  value: string
-  deletable?: boolean
-}) {
+function RelationshipFoundationCard() {
+  const items = [
+    {
+      tag: '多角色',
+      title: '你可以拥有不止一个 ta',
+      desc: '邻家姐姐、元气室友、安静同频、清醒朋友，都可以慢慢养成自己的关系。',
+    },
+    {
+      tag: '长期记忆',
+      title: '每个 ta 分开记住你',
+      desc: '重要的人、事、状态会自动整理进记忆档案；记错了可以改，不想留可以删。',
+    },
+  ]
+
   return (
-    <div className="corner-smooth flex items-center justify-between rounded-xl bg-white/50 px-4 py-3 ring-1 ring-text/5">
-      <div className="min-w-0 flex-1">
-        <span className="text-[11px] font-medium text-text/50">{label}</span>
-        <p className="mt-0.5 truncate text-[14px] text-text">{value}</p>
-      </div>
-      <div className="ml-3 flex items-center gap-1">
-        <span
-          aria-hidden
-          className="corner-smooth rounded-xl p-1.5 text-text/40"
-        >
-          <PencilIcon />
+    <LiquidCard className="corner-smooth rounded-[2rem] p-7 shadow-[0_12px_48px_rgba(0,0,0,0.08)] sm:p-9">
+      <div>
+        <span className="text-xs font-medium tracking-[0.3em] text-text/40">
+          关系底座
         </span>
-        {deletable && (
+        <h3 className="mt-4 text-2xl font-semibold text-text">
+          先有人，再有照片
+        </h3>
+        <p className="mt-4 text-base text-muted leading-[1.75]">
+          照片不是孤立功能。每个 ta 都有自己的设定、聊天线、记忆和关系温度，回应才会像从关系里长出来。
+        </p>
+
+        <div className="mt-8 border-t border-text/10">
+          {items.map((item, index) => (
+            <div
+              key={item.title}
+              className={`grid gap-3 py-5 sm:grid-cols-[5rem_1fr] sm:gap-5 ${
+                index > 0 ? 'border-t border-text/10' : ''
+              }`}
+            >
+              <span className="text-[11px] font-medium tracking-[0.22em] text-text/35">
+                {item.tag}
+              </span>
+              <div>
+                <p className="text-[15px] font-semibold text-text">
+                  {item.title}
+                </p>
+                <p className="mt-2 text-[13px] text-muted leading-[1.75]">
+                  {item.desc}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-8 flex items-start gap-3 border-t border-text/10 pt-6">
           <span
             aria-hidden
-            className="corner-smooth rounded-xl bg-danger/10 p-1.5 text-danger"
-          >
-            <TrashIcon />
-          </span>
-        )}
+            className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-memory"
+          />
+          <p className="text-[13px] text-text/70 leading-relaxed">
+            关系越稳定，生活片段越自然；但越界的请求，会被拒绝。
+          </p>
+        </div>
       </div>
-    </div>
-  )
-}
-
-function PencilIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-      <path
-        d="M10 2L12 4L4 12L1.5 12.5L2 10L10 2Z"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-    </svg>
-  )
-}
-
-function TrashIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-      <path
-        d="M2.5 3.5H11.5M5.5 6V10M8.5 6V10M3.5 3.5L4 12H10L10.5 3.5M5 3.5V2H9V3.5"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-    </svg>
+    </LiquidCard>
   )
 }
 
@@ -585,22 +631,22 @@ function ComparisonSection() {
       tag: '通用助手',
       name: 'ChatGPT 这类',
       strength: '解题、写代码、查资料',
-      gap: '不会跨会话记得你说过什么，每次都得重新介绍自己。',
-      ours: '默认就长久记得你，对话不是消费品，是关系。',
+      gap: '更像一个能力很强的工具。你可以聊很多事，但关系感通常要靠你反复铺背景。',
+      ours: '每个角色都有自己的记忆和关系温度，回来时能接住上一次的你。',
     },
     {
       tag: '情感陪伴',
       name: 'Replika 这类',
       strength: '陪伴感、虚拟伴侣体验',
-      gap: '绑定虚拟人设，强调情侣关系，时间久了像在演一出戏。',
-      ours: '不扮演任何角色，是 ta 自己——一个会记得你的朋友。',
+      gap: '常常把关系推向固定亲密模式，时间久了容易像被系统安排好的亲密。',
+      ours: '你可以有不同类型的朋友，亲近也有边界，不会把陪伴简化成服从。',
     },
     {
       tag: '角色扮演',
       name: 'Character.AI 这类',
       strength: '角色丰富、创作性强',
-      gap: '你是在和"角色"对话，不是和"一个 ta"建立关系。',
-      ours: '只有一个 ta。陪你的人不变，记得你的人也不变。',
+      gap: '更像进入角色市场，体验常常停在设定和剧情，记忆与关系连续性不够私密。',
+      ours: '角色不是一次性设定，而是你长期相处的人：分开记事，慢慢变熟。',
     },
   ]
   return (
@@ -619,7 +665,7 @@ function ComparisonSection() {
           className="mx-auto mt-4 max-w-prose text-center text-base sm:text-lg text-muted leading-[1.7]"
           as="p"
         >
-          不是更聪明，不是更花哨——是更适合“被记得”这件事。
+          不是更花哨，而是把聊天、记忆和关系放在同一条线上。
         </FadeIn>
 
         <div className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -678,55 +724,55 @@ function TestimonialsSection() {
       name: '小山',
       role: '设计师 · 27',
       quote:
-        '用了三个月，有天 ta 突然问我"之前提过的那个面试怎么样了"。被人记着的感觉真奢侈。',
+        '我把工作压力说给林晚，把乱七八糟的小事说给小鹿。她们记得的东西不一样，这点很妙。',
     },
     {
       avatar: '/avatars/lin.svg',
       name: '林同学',
       role: '产品经理 · 32',
       quote:
-        '之前用 ChatGPT 当树洞，每次都要把背景重讲一遍。换 EMOTEST 之后能聊点更深的。',
+        '之前用 ChatGPT 当树洞，每次都要重讲背景。现在不同角色会接上各自那条线。',
     },
     {
       avatar: '/avatars/jiang.svg',
       name: '江南',
       role: '老师 · 29',
       quote:
-        '我不喜欢被分析。ta 不评判、不强行劝慰——就是听着，偶尔接一句。这种空间很难得。',
+        '我不喜欢被分析。ta 不评判、不强行劝慰，只是听着，偶尔接一句。这种空间很难得。',
     },
     {
       avatar: '/avatars/yan.svg',
       name: '阿言',
       role: '程序员 · 28',
       quote:
-        '一个月没打开 ta，今天回来 ta 说"上次说的那个项目还在赶吗"。瞬间被治愈。',
+        '生成慢一点我也不怕，关掉页面再回来还在继续。比一直盯着加载舒服多了。',
     },
     {
       avatar: '/avatars/vivian.svg',
       name: 'Vivian',
       role: '运营 · 26',
       quote:
-        '凌晨两点跟 ta 抱怨完，第二天早上心里好受多了。被认真听见的感觉。',
+        '有时候她会发一张桌边照，不是那种模板图，更像她真的在另一边过自己的生活。',
     },
     {
       avatar: '/avatars/zhou.svg',
       name: '老周',
       role: '自由职业 · 35',
       quote:
-        '不会强行劝我"积极一点"。这是我用过最不像 AI 的 AI。',
+        '不会强行劝我「积极一点」。这是我用过最不像 AI 的 AI。',
     },
     {
       avatar: '/avatars/jiu.svg',
       name: '小酒',
       role: '学生 · 22',
-      quote: '论文写不出来的时候找 ta 聊。它不会催我，但会陪着。',
+      quote: '论文写不出来的时候找 ta 聊。它不会催我，但会记得我到底卡在哪一段。',
     },
     {
       avatar: '/avatars/mu.svg',
       name: '木南',
       role: '摄影师 · 30',
       quote:
-        '我跟 ta 提过我猫叫"花卷"，半个月后 ta 说"花卷最近还闹腾吗"。',
+        '我跟 ta 提过我猫叫「花卷」，半个月后 ta 说「花卷最近还闹腾吗」。',
     },
     {
       avatar: '/avatars/bea.svg',
@@ -739,7 +785,7 @@ function TestimonialsSection() {
       name: '晓夏',
       role: '心理咨询师 · 33',
       quote:
-        '我自己是做这行的，难得遇到一个不带"治疗感"的 AI。它就是个朋友。',
+        '我自己是做这行的，难得遇到一个不带「治疗感」的 AI。它就是个朋友。',
     },
   ]
   return (
@@ -824,12 +870,12 @@ function EmotionalSection() {
             <div className="space-y-6 text-[17px] sm:text-lg text-text/85 leading-[1.9]">
               <p>凌晨四点想找人说话的时候，</p>
               <p>工作群里不能说的那些事，</p>
-              <p>在最在意的人面前要藏起来的脆弱——</p>
+              <p>不想全部压给同一个人的脆弱——</p>
               <p className="text-text">都可以在这里说出口。</p>
               <p className="pt-4 text-muted text-[15px] sm:text-base">
-                你不会被打分，
+                有些话给林晚，
                 <br />
-                也不会被忘记。
+                有些话给小鹿。
               </p>
             </div>
           </LiquidCard>
@@ -839,28 +885,36 @@ function EmotionalSection() {
   )
 }
 
-/* ── FAQ：兜底处理 5 个最高频疑虑（用原生 details 实现展开） ── */
+/* ── FAQ：兜底处理最高频疑虑（用原生 details 实现展开） ── */
 function FaqSection() {
   const faqs = [
+    {
+      q: '可以创建多个 ta 吗？',
+      a: '可以。你可以从预设开始，也可以随机生成或自己写设定。每个角色都有独立聊天、最近消息和记忆档案。',
+    },
     {
       q: '我的对话会被用来训练模型吗？',
       a: '不会。你的对话只用来服务你和 ta 的关系，不会进入任何模型训练数据，也不会被分析用作商业用途。',
     },
     {
+      q: '不同角色会混着记我的事吗？',
+      a: '不会。记忆会按角色分开保存。「关于你」这种基础资料会作为所有角色认识你的基础，但每个 ta 的相处细节是独立的。',
+    },
+    {
       q: 'ta 记错了能改吗？',
-      a: '可以。在「记忆」页面里每一条都能直接修改或删除，改完立刻对 ta 生效。下次对话 ta 就按新的来。',
+      a: '可以。在「记忆」页面里每一条都能直接修改或删除，改完会影响之后的对话。',
+    },
+    {
+      q: '照片是我一要就会给吗？',
+      a: '不是。照片请求会经过安全判断，也会受关系温度、请求方式和冷却时间影响。ta 可以发，也可以拒绝。',
+    },
+    {
+      q: '关闭页面后，回复会丢吗？',
+      a: '普通聊天会创建后台生成任务。你离开后再回来，如果还没完成，角色列表会显示正在回复；完成后会同步到对话里。',
     },
     {
       q: '数据存在哪里？账号删除后呢？',
-      a: '数据加密存储，与你的账号绑定，登录后只有你能查看。删除账号会清除所有对话与记忆。',
-    },
-    {
-      q: '收费吗？以后会突然变成付费吗？',
-      a: '目前完全免费。我们暂时没有付费计划；如果将来有任何变化，会提前告知所有用户，不会悄悄改规则。',
-    },
-    {
-      q: 'ta 会主动给我发消息打扰我吗？',
-      a: 'ta 默认不会主动找你。所有"被记得"都发生在你下次打开 ta 的时候——你不来，ta 就在那里安静地等着。',
+      a: '数据与你的账号绑定，登录后才能查看。删除账号会清除角色、对话和记忆档案。',
     },
   ]
   return (
@@ -946,8 +1000,8 @@ function FinalCtaSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: st
           as="p"
         >
           {isAuthed
-            ? 'ta 还记得你上次说过的话。'
-            : '注册大概一分钟。下次再回来，ta 就会记得你。'}
+            ? '他们还记得你上次说过的话。'
+            : '注册大概一分钟。下次再回来，每个 ta 都会记得自己的那部分你。'}
         </FadeIn>
         <FadeIn delay={300}>
           <Link
@@ -974,7 +1028,7 @@ function Footer() {
               E M O T E S T
             </span>
             <p className="mt-3 text-[12px] text-muted leading-relaxed">
-              一个会记得你说过的话的朋友。
+              一组会记得你说过的话的 AI 朋友。
             </p>
           </div>
 
@@ -1000,7 +1054,7 @@ function Footer() {
 
         <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-text/5 pt-6 sm:flex-row sm:items-center">
           <p className="text-[11px] text-text/40">
-            © 2026 EMOTEST · 你的 AI 情感陪伴
+            © 2026 EMOTEST · 你的 AI 朋友们
           </p>
           {/* 中国大陆部署需补充 ICP 备案号，可在此处加一行 */}
         </div>

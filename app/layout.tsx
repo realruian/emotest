@@ -32,10 +32,10 @@ export const metadata: Metadata = {
      不设置会用 Vercel 默认域名，分享出去的预览图就走旧域 */
   metadataBase: new URL('https://realruian.com'),
   title: 'EMOTEST',
-  description: '你的 AI 情感陪伴，随时倾听，永远记得你说过的话。',
+  description: '一组会记得你的 AI 朋友。每个 ta 都有独立聊天、长期记忆和慢慢变熟的关系。',
   openGraph: {
     title: 'EMOTEST',
-    description: '你的 AI 情感陪伴，随时倾听，永远记得你说过的话。',
+    description: '一组会记得你的 AI 朋友。每个 ta 都有独立聊天、长期记忆和慢慢变熟的关系。',
     url: 'https://realruian.com',
     type: 'website',
   },
