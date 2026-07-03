@@ -18,7 +18,7 @@ export function Landing({ isAuthed = false }: { isAuthed?: boolean }) {
      登录次级链接独立走 /auth（默认 signin 模式） */
   const ctaHref = isAuthed ? '/chat' : '/auth?mode=signup'
   return (
-    <div className="noise-overlay relative min-h-dvh">
+    <div className="landing-shell noise-overlay relative isolate min-h-dvh">
       <TopNav isAuthed={isAuthed} ctaHref={ctaHref} />
       <main>
         <HeroSection isAuthed={isAuthed} ctaHref={ctaHref} />
@@ -172,7 +172,7 @@ function PrivacyPromise() {
     { title: '不用于训练', desc: '你的对话不会成为模型语料' },
   ]
   return (
-    <section className="px-5 py-24 sm:px-8 sm:py-32">
+    <section className="landing-render-chunk landing-section-privacy px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-4xl">
         <FadeIn>
           <SectionEyebrow num="05" />
@@ -244,7 +244,7 @@ function ProductPreviewSection({
   ctaHref: string
 }) {
   return (
-    <section className="px-5 py-16 sm:px-8 sm:py-20">
+    <section className="landing-render-chunk landing-section-product px-5 py-16 sm:px-8 sm:py-20">
       <div className="mx-auto max-w-5xl">
         <FadeIn>
           <SectionEyebrow num="01" />
@@ -528,7 +528,10 @@ function PreviewCapabilityNotes() {
 /* ── 核心特性：关系底座 + 照片对话场景 ── */
 function FeaturesSection() {
   return (
-    <section id="features" className="scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
+    <section
+      id="features"
+      className="landing-render-chunk landing-section-features scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32"
+    >
       <div className="mx-auto max-w-5xl">
         <FadeIn>
           <SectionEyebrow num="02" />
@@ -649,7 +652,7 @@ function ComparisonSection() {
     },
   ]
   return (
-    <section className="px-5 py-24 sm:px-8 sm:py-32">
+    <section className="landing-render-chunk landing-section-comparison px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-6xl">
         <FadeIn>
           <SectionEyebrow num="03" />
@@ -788,7 +791,7 @@ function TestimonialsSection() {
     },
   ]
   return (
-    <section className="py-24 sm:py-32">
+    <section className="landing-render-chunk landing-section-testimonials py-24 sm:py-32">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <FadeIn>
           <SectionEyebrow num="04" />
@@ -862,7 +865,7 @@ function TestimonialCard({
 /* ── 情感独白段：一段独白文字 ── */
 function EmotionalSection() {
   return (
-    <section className="px-5 py-24 sm:px-8 sm:py-32">
+    <section className="landing-render-chunk landing-section-emotional px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-3xl">
         <FadeIn>
           <LiquidCard className="corner-smooth rounded-[2rem] sm:rounded-[2.5rem] px-8 py-14 sm:px-16 sm:py-20 shadow-[0_12px_48px_rgba(0,0,0,0.08)]">
@@ -917,7 +920,10 @@ function FaqSection() {
     },
   ]
   return (
-    <section id="faq" className="scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32">
+    <section
+      id="faq"
+      className="landing-render-chunk landing-section-faq scroll-mt-24 px-5 py-24 sm:px-8 sm:py-32"
+    >
       <div className="mx-auto max-w-3xl">
         <FadeIn>
           <SectionEyebrow num="06" />
@@ -986,7 +992,7 @@ function ChevronIcon({ className = '' }: { className?: string }) {
 /* ── 终态 CTA：再邀请一次 ── */
 function FinalCtaSection({ isAuthed, ctaHref }: { isAuthed: boolean; ctaHref: string }) {
   return (
-    <section className="px-5 py-24 sm:px-8 sm:py-32">
+    <section className="landing-render-chunk landing-section-final px-5 py-24 sm:px-8 sm:py-32">
       <div className="mx-auto max-w-3xl text-center">
         <FadeIn as="h2">
           <span className="text-[2rem] sm:text-[2.5rem] font-semibold text-text leading-[1.2]">

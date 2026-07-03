@@ -46,7 +46,7 @@ export function FadeIn({
     <Tag
       ref={ref as never}
       className={cn(
-        'transition-all duration-[700ms] ease-out',
+        'transition-[opacity,transform] duration-[700ms] ease-out',
         visible ? 'opacity-100 translate-y-0' : 'opacity-0',
         className,
       )}

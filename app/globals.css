@@ -73,33 +73,9 @@ html {
   height: 100%;
 }
 
-/* 可动画的渐变中心点坐标。布局：g1 暖橙左下 / g2 淡绿右中 / g3 淡紫中上 */
-@property --g1x { syntax: '<percentage>'; inherits: false; initial-value: 12%; }
-@property --g1y { syntax: '<percentage>'; inherits: false; initial-value: 62%; }
-@property --g2x { syntax: '<percentage>'; inherits: false; initial-value: 90%; }
-@property --g2y { syntax: '<percentage>'; inherits: false; initial-value: 55%; }
-@property --g3x { syntax: '<percentage>'; inherits: false; initial-value: 55%; }
-@property --g3y { syntax: '<percentage>'; inherits: false; initial-value: 28%; }
-
-@keyframes bgFloat {
-  0%   { --g1x: 12%; --g1y: 62%; --g2x: 90%; --g2y: 55%; --g3x: 55%; --g3y: 28%; }
-  33%  { --g1x: 15%; --g1y: 58%; --g2x: 86%; --g2y: 60%; --g3x: 58%; --g3y: 25%; }
-  66%  { --g1x: 10%; --g1y: 66%; --g2x: 92%; --g2y: 50%; --g3x: 52%; --g3y: 32%; }
-  100% { --g1x: 12%; --g1y: 62%; --g2x: 90%; --g2y: 55%; --g3x: 55%; --g3y: 28%; }
-}
-
 body {
-  height: 100%;
-  /* 三色 Mesh 渐变背景（暖粉橙左下、淡绿右、淡紫中），缓慢漂移。
-     注意：每条渐变的终止色必须是「同色 + alpha 0」，不要用 transparent——
-     transparent = rgba(0,0,0,0)，与彩色 lerp 会经过深灰过渡区，造成生硬边界 */
+  min-height: 100%;
   background-color: #FBF5F2;
-  background-image:
-    radial-gradient(ellipse 65% 80% at var(--g1x) var(--g1y), rgba(244, 188, 170, 0.95) 0%, rgba(244, 188, 170, 0) 55%),
-    radial-gradient(ellipse 60% 70% at var(--g2x) var(--g2y), rgba(180, 215, 200, 0.85) 0%, rgba(180, 215, 200, 0) 55%),
-    radial-gradient(ellipse 85% 95% at var(--g3x) var(--g3y), rgba(200, 185, 220, 0.80) 0%, rgba(200, 185, 220, 0) 60%);
-  background-attachment: fixed;
-  animation: bgFloat 24s ease-in-out infinite;
   color: #2C2C2C;
 }
 
@@ -220,22 +196,61 @@ body {
 }
 
 /* ─── 落地页专用：纸感噪点纹理 ──────────────────────────────
-   SVG turbulence + 黑色 alpha + overlay 混合模式，让平面渐变背景获得纸张/胶片质感。
-   opacity 8%：浅色暖背景下的温和档；如果不明显可继续升到 12% + multiply。 */
+   固定噪点只做低透明度覆盖；避免 mix-blend-mode 让滚动时整屏重新混合。 */
+.landing-shell::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  /* 静态 Mesh 背景放在官网根容器层，避免 body 背景按视口/文档拼接出横线。 */
+  background-color: #FBF5F2;
+  background-image:
+    radial-gradient(ellipse 65% 80% at 12% 62%, rgba(244, 188, 170, 0.95) 0%, rgba(244, 188, 170, 0) 55%),
+    radial-gradient(ellipse 60% 70% at 90% 55%, rgba(180, 215, 200, 0.85) 0%, rgba(180, 215, 200, 0) 55%),
+    radial-gradient(ellipse 85% 95% at 55% 28%, rgba(200, 185, 220, 0.80) 0%, rgba(200, 185, 220, 0) 60%);
+}
+
 .noise-overlay::before {
   content: '';
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 50;
-  opacity: 0.08;
-  mix-blend-mode: overlay;
+  opacity: 0.035;
   background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 220px 220px;
 }
 
 /* ─── 落地页专用动效 ──────────────────────────────
    仅在 components/landing/* 使用；避免污染产品页样式。 */
+
+@layer utilities {
+  /* 长落地页分段渲染：离屏 section 暂停布局/绘制，靠近视口再恢复。 */
+  .landing-render-chunk {
+    content-visibility: auto;
+    contain-intrinsic-size: auto var(--landing-section-size, 900px);
+  }
+  .landing-section-product { --landing-section-size: 1100px; }
+  .landing-section-features { --landing-section-size: 1150px; }
+  .landing-section-comparison { --landing-section-size: 850px; }
+  .landing-section-testimonials { --landing-section-size: 720px; }
+  .landing-section-emotional { --landing-section-size: 740px; }
+  .landing-section-privacy { --landing-section-size: 560px; }
+  .landing-section-faq { --landing-section-size: 980px; }
+  .landing-section-final { --landing-section-size: 480px; }
+
+  @media (max-width: 640px) {
+    .landing-section-product { --landing-section-size: 1650px; }
+    .landing-section-features { --landing-section-size: 1850px; }
+    .landing-section-comparison { --landing-section-size: 1550px; }
+    .landing-section-testimonials { --landing-section-size: 650px; }
+    .landing-section-emotional { --landing-section-size: 620px; }
+    .landing-section-privacy { --landing-section-size: 620px; }
+    .landing-section-faq { --landing-section-size: 900px; }
+    .landing-section-final { --landing-section-size: 430px; }
+  }
+}
 
 /* Hero 柔光球：错峰漂移 + 缩放呼吸，两个球用不同周期避免同步 */
 @keyframes orb-drift-a {
