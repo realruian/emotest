@@ -8,13 +8,13 @@
 -- =============================================
 
 -- ─── 步骤 1（先跑这一句，确认 user_id 取到）───
--- SELECT id, email FROM auth.users WHERE email = 'realruian@gmail.com';
+-- SELECT id, email FROM auth.users WHERE email = 'your-email@example.com';
 -- 应该返回一行你的 user。如果不是，把下面所有 email 替换成你的。
 
 
 -- ─── 步骤 2：插入 17 条假记忆（覆盖 fact / event / state，分布在过去 30 天）───
 WITH me AS (
-  SELECT id FROM auth.users WHERE email = 'realruian@gmail.com'
+  SELECT id FROM auth.users WHERE email = 'your-email@example.com'
 )
 INSERT INTO public.memories
   (user_id, title, summary, source_quote, memory_type, importance, created_at, updated_at)
@@ -48,7 +48,7 @@ FROM me, (VALUES
 
 -- ─── 步骤 3：插入 30 天 × ~8 条/天 的假用户消息（带情绪标签）───
 WITH me AS (
-  SELECT id FROM auth.users WHERE email = 'realruian@gmail.com'
+  SELECT id FROM auth.users WHERE email = 'your-email@example.com'
 ),
 templates(emotion, content) AS (
   VALUES
@@ -105,13 +105,13 @@ FROM me,
 -- 看记忆按类型分布：
 -- SELECT memory_type, count(*), avg(importance)::numeric(4,1) AS avg_imp
 -- FROM public.memories
--- WHERE user_id = (SELECT id FROM auth.users WHERE email = 'realruian@gmail.com')
+-- WHERE user_id = (SELECT id FROM auth.users WHERE email = 'your-email@example.com')
 --   AND title LIKE '%' || chr(8203) || '%'
 -- GROUP BY memory_type;
 
 -- 看情绪每日聚合：
 -- SELECT day, emotion, cnt FROM public.user_emotion_daily
--- WHERE user_id = (SELECT id FROM auth.users WHERE email = 'realruian@gmail.com')
+-- WHERE user_id = (SELECT id FROM auth.users WHERE email = 'your-email@example.com')
 -- ORDER BY day DESC, cnt DESC;
 
 
@@ -121,9 +121,9 @@ FROM me,
 -- =============================================
 
 -- DELETE FROM public.memories
--- WHERE user_id = (SELECT id FROM auth.users WHERE email = 'realruian@gmail.com')
+-- WHERE user_id = (SELECT id FROM auth.users WHERE email = 'your-email@example.com')
 --   AND title LIKE '%' || chr(8203) || '%';
 
 -- DELETE FROM public.messages
--- WHERE user_id = (SELECT id FROM auth.users WHERE email = 'realruian@gmail.com')
+-- WHERE user_id = (SELECT id FROM auth.users WHERE email = 'your-email@example.com')
 --   AND content LIKE '%' || chr(8203) || '%';

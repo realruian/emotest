@@ -1049,7 +1049,7 @@ function Footer() {
             <FooterLink href="/terms">用户协议</FooterLink>
           </FooterColumn>
 
-          {/* 联系：mailto 占位，正式上线请替换为真实邮箱 */}
+          {/* 联系：使用公开联系邮箱，避免暴露私人邮箱 */}
           <FooterColumn title="联系">
             <FooterLink href="mailto:hello@emotest.app">
               hello@emotest.app
