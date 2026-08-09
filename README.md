@@ -125,4 +125,4 @@ Pushes to `main` can be deployed through the connected Vercel project. A manual 
 
 ## License
 
-This repository does not currently include an open-source license.
+[MIT](LICENSE) © 2026 realruian.

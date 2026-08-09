@@ -425,6 +425,6 @@ emotest/
 
 ---
 
-## License
+## 许可证
 
-本仓库目前没有附带开源许可证。
+[MIT](LICENSE) © 2026 realruian。
