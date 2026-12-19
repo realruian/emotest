@@ -6,6 +6,8 @@
 
 EMOTEST treats conversation as the surface and long-term memory as the relationship layer.
 
+[Standalone Remotion class demo](examples/emotest-remotion-class-demo/README.md) · The 30-second portrait video has its own dependencies and public sample assets. Run `npm ci` and `npm run typecheck` inside the example directory. No backend credentials are needed.
+
 ## Product direction
 
 Many general assistants are capable but require users to repeat their context. Character products often center role-play. EMOTEST instead presents one consistent companion whose tone and memory can be personalized without turning every conversation into a performance.

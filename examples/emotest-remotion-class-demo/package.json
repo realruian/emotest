@@ -1,0 +1,23 @@
+{
+  "name": "emotest-remotion-class-demo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "remotion studio src/index.ts",
+    "dev": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts emotest-launch out/emotest-xhs-launch.mp4",
+    "still": "remotion still src/index.ts emotest-launch out/frame.png --frame=120 --scale=0.5",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.484",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "remotion": "4.0.484"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "typescript": "6.0.3"
+  }
+}
